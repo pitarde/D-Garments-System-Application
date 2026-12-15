@@ -1,0 +1,18 @@
+{
+  "@@locale": "fil",
+  "appTitle": "D-Garments",
+  "appFullName": "Sistema ng Bayad-Kada-Piraso ng Dina's Garments",
+  "loginTitle": "Mag-sign in",
+  "usernameLabel": "Username",
+  "pinLabel": "6-digit na PIN",
+  "pinHelp": "Ilagay ang 6-digit na PIN na ibinigay ng Super Admin.",
+  "signInButton": "Mag-sign in",
+  "usernameRequired": "Pakilagay ang iyong username.",
+  "pinInvalid": "Dapat eksaktong 6 na numero ang PIN.",
+  "loginComingSoon": "Gagana ang pag-sign in sa Sprint 1 (Accounts at Login).",
+  "languageLabel": "Wika",
+  "serverChecking": "Sinusuri ang koneksyon sa server…",
+  "serverOnline": "Nakakonekta sa server",
+  "serverOffline": "Walang koneksyon sa server",
+  "serverNotConfigured": "Hindi pa naka-set up ang server (walang env.json)"
+}

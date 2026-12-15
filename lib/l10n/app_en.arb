@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appTitle": "D-Garments",
+  "@appTitle": {"description": "Short app name shown in the title bar"},
+  "appFullName": "Dina's Garments Piece-Rate System",
+  "loginTitle": "Sign in",
+  "usernameLabel": "Username",
+  "pinLabel": "6-digit PIN",
+  "pinHelp": "Enter the 6-digit PIN given by the Super Admin.",
+  "signInButton": "Sign in",
+  "usernameRequired": "Please enter your username.",
+  "pinInvalid": "The PIN must be exactly 6 digits.",
+  "loginComingSoon": "Sign-in will work in Sprint 1 (Accounts and Login).",
+  "languageLabel": "Language",
+  "serverChecking": "Checking server connection…",
+  "serverOnline": "Server connected",
+  "serverOffline": "No connection to the server",
+  "serverNotConfigured": "Server not set up (env.json missing)"
+}
