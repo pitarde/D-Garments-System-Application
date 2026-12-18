@@ -1,0 +1,224 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/i18n/locale_provider.dart';
+import '../../core/startup/backend_ready.dart';
+import 'data/device_store.dart';
+import 'data/models.dart';
+import 'data/repositories.dart';
+
+sealed class AuthState {
+  const AuthState();
+}
+
+class AuthLoading extends AuthState {
+  const AuthLoading();
+}
+
+/// Not signed in. [notice] explains why, when the app signed the user out.
+class SignedOut extends AuthState {
+  const SignedOut([this.notice]);
+  final AppError? notice;
+}
+
+class SignedIn extends AuthState {
+  const SignedIn(this.profile);
+  final Profile profile;
+}
+
+/// Lets tests control "now" for the 15-day rule.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
+
+/// Ken's login rules (Sprint 1): the registered Gmail with its password, or
+/// Google sign-in (the quick way); Forgot password emails a code;
+/// stay signed in until Log out; automatic log-out after 15 days unused;
+/// deactivated or unregistered accounts are signed out with a clear reason.
+class AuthController extends Notifier<AuthState> {
+  AuthRepository get _auth => ref.read(authRepositoryProvider);
+  DeviceStore get _store => ref.read(deviceStoreProvider);
+
+  @override
+  AuthState build() {
+    Future.microtask(_restore);
+    return const AuthLoading();
+  }
+
+  /// App opening: keep the saved session unless it is older than 15 days.
+  Future<void> _restore() async {
+    try {
+      // Supabase starts in the background while the loading screen shows.
+      await ref.read(backendReadyProvider.future);
+    } catch (_) {
+      state = const SignedOut(AppError.generic);
+      return;
+    }
+    final userId = _auth.currentUserId();
+    if (userId == null) {
+      state = const SignedOut();
+      return;
+    }
+    if (_store.isExpired(userId, ref.read(clockProvider)())) {
+      await _end(const SignedOut(AppError.autoLoggedOut));
+      return;
+    }
+    await _resolve(userId, fromSavedSession: true);
+  }
+
+  /// The login screen stays behind Google's account picker (Ken,
+  /// 2026-12-17: no white loading screen); the Google button shows a spinner.
+  Future<void> signInWithGoogle() async {
+    try {
+      await _auth.signInWithGoogle();
+    } on AppException catch (e) {
+      state = SignedOut(e.error);
+      return;
+    }
+    final userId = _auth.currentUserId();
+    if (userId == null) {
+      state = const SignedOut(AppError.generic);
+      return;
+    }
+    await _resolve(userId, fromSavedSession: false);
+  }
+
+  /// Email + password. Wrong password, no internet etc. are thrown back to
+  /// the form (so the typed Gmail stays); account problems (not registered,
+  /// deactivated) end in [SignedOut] with a notice like Google sign-in.
+  Future<void> signInWithPassword(String email, String password) async {
+    await _auth.signInWithPassword(email, password);
+    final userId = _auth.currentUserId();
+    if (userId == null) throw const AppException(AppError.generic);
+    await _resolve(userId, fromSavedSession: false);
+  }
+
+  Future<void> sendResetCode(String email) => _auth.sendResetCode(email);
+
+  /// Forgot password (also used to set a first password): checks the emailed
+  /// code, saves the new password and signs in.
+  Future<void> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    if (!PasswordRules.ok(newPassword)) {
+      throw const AppException(AppError.weakPassword);
+    }
+    await _auth.verifyResetCode(email, code);
+    try {
+      await _auth.updatePassword(newPassword);
+    } catch (_) {
+      await _auth.signOut(); // never leave a half-finished sign-in behind
+      rethrow;
+    }
+    await _auth.passwordChanged(); // their own password now
+    final userId = _auth.currentUserId();
+    if (userId == null) throw const AppException(AppError.generic);
+    await _resolve(userId, fromSavedSession: false);
+  }
+
+  /// Signed in: set a new password (Profile -> Change password, or the forced
+  /// screen after a temporary password). It replaces the old one – including
+  /// one the Super Admin generated – and clears the "temporary" mark.
+  /// The old password must be typed and is checked first (Ken, 2026-12-17).
+  Future<void> changePassword(String oldPassword, String newPassword) async {
+    if (!PasswordRules.ok(newPassword)) {
+      throw const AppException(AppError.weakPassword);
+    }
+    if (newPassword == oldPassword) {
+      throw const AppException(AppError.samePassword);
+    }
+    final s = state;
+    if (s is! SignedIn) throw const AppException(AppError.generic);
+    await _auth.verifyPassword(s.profile.email, oldPassword);
+    await _auth.updatePassword(newPassword);
+    await _auth.passwordChanged();
+    final profile = await _auth.loadProfile();
+    await _store.cacheProfile(profile);
+    state = SignedIn(profile);
+  }
+
+  Future<void> _resolve(String userId, {required bool fromSavedSession}) async {
+    try {
+      final accountState = await _auth.accountState();
+      if (accountState != AccountState.active) {
+        await _end(
+          SignedOut(
+            accountState == AccountState.inactive
+                ? AppError.inactive
+                : AppError.notRegistered,
+          ),
+        );
+        return;
+      }
+      final profile = await _auth.loadProfile();
+      await _signedIn(profile);
+    } on AppException catch (e) {
+      // Offline-first: a saved session opens with the cached profile.
+      final cached = _store.cachedProfile(userId);
+      if (fromSavedSession &&
+          e.error == AppError.noInternet &&
+          cached != null) {
+        await _store.markUsed(userId, ref.read(clockProvider)());
+        _applyLanguage(cached.language);
+        state = SignedIn(cached);
+        return;
+      }
+      await _end(SignedOut(e.error));
+    }
+  }
+
+  Future<void> _signedIn(Profile profile) async {
+    await _store.cacheProfile(profile);
+    await _store.markUsed(profile.id, ref.read(clockProvider)());
+    await _store.rememberAccount(
+      RecentAccount(email: profile.email, name: profile.fullName),
+    );
+    _applyLanguage(profile.language);
+    state = SignedIn(profile);
+    await _auth.touchLastSeen();
+  }
+
+  void _applyLanguage(String code) => ref
+      .read(localeProvider.notifier)
+      .set(Locale(code == 'fil' ? 'fil' : 'en'));
+
+  /// The person's own Log out needs internet (Ken, 2026-12-17 – like
+  /// Facebook): offline it throws noInternet and they stay signed in, so
+  /// nothing waiting to be uploaded (Sprint 3 output) is left behind.
+  /// Automatic log-outs (15 days, deactivated) do not need internet.
+  Future<void> logOut() async {
+    await _auth.checkOnline();
+    await _end(const SignedOut());
+  }
+
+  Future<void> _end(SignedOut next) async {
+    await _auth.signOut();
+    await _store.clearProfile();
+    state = next;
+  }
+
+  /// Saves the fields an employee may change (Ken's rule) and refreshes.
+  Future<void> saveProfile({
+    required String? mobileNo,
+    required String? address,
+    required PaymentMethod paymentMethod,
+    required String? gcashNo,
+    required String language,
+  }) async {
+    await _auth.updateMyProfile(
+      mobileNo: mobileNo,
+      address: address,
+      paymentMethod: paymentMethod,
+      gcashNo: gcashNo,
+      language: language,
+    );
+    final profile = await _auth.loadProfile();
+    await _store.cacheProfile(profile);
+    _applyLanguage(profile.language);
+    state = SignedIn(profile);
+  }
+}

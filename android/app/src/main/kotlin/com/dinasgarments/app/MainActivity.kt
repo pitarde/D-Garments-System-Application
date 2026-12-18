@@ -1,4 +1,4 @@
-package com.dinasgarments.d_garments_app
+package com.dinasgarments.app
 
 import io.flutter.embedding.android.FlutterActivity
 

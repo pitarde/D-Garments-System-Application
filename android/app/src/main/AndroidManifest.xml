@@ -2,7 +2,7 @@
     <!-- Needed to reach Supabase in release builds -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="D-Garments"
+        android:label="Dina's Garments"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

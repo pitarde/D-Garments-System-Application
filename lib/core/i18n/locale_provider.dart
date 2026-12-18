@@ -1,18 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/data/device_store.dart';
+
 /// Supported UI languages: English and Filipino.
 const supportedAppLocales = [Locale('en'), Locale('fil')];
 
-/// The language chosen on this device. Defaults to English.
-/// Sprint 1 will save it per user profile (`profiles.language`).
+/// The language shown. Before sign-in it is the one chosen on this phone;
+/// after sign-in it follows the user's profile.
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 
 class LocaleNotifier extends Notifier<Locale> {
   @override
-  Locale build() => const Locale('en');
+  Locale build() {
+    final saved = ref.read(deviceStoreProvider).language();
+    return Locale(saved == 'fil' ? 'fil' : 'en');
+  }
 
-  void set(Locale locale) => state = locale;
+  void set(Locale locale) {
+    state = locale;
+    ref.read(deviceStoreProvider).saveLanguage(locale.languageCode);
+  }
 }
