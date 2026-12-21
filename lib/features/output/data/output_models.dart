@@ -263,10 +263,19 @@ class OutputCatalog {
     },
   );
 
-  List<String> get styleNames => styles.keys.toList();
+  /// Styles A–Z (Ken, M3-17 note: no manual order; capitals don't matter).
+  List<String> get styleNames => sortAZ(styles.keys);
 
+  /// A style's operations A–Z (same rule as the portal).
   List<String> operationsFor(String? style) =>
-      style == null ? const [] : (styles[style]?.keys.toList() ?? const []);
+      style == null ? const [] : sortAZ(styles[style]?.keys ?? const []);
+
+  /// A–Z, ignoring capitals (ties: exact text), like the portal and server.
+  static List<String> sortAZ(Iterable<String> names) => [...names]
+    ..sort((a, b) {
+      final c = a.toLowerCase().compareTo(b.toLowerCase());
+      return c != 0 ? c : a.compareTo(b);
+    });
 
   double? rateFor(String style, String operation) => styles[style]?[operation];
 

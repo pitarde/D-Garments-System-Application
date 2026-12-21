@@ -44,6 +44,20 @@ void main() {
     expect(snap.catalog.rateFor('Polo Straight', 'Pocket'), 1);
   });
 
+  test('M3-17: styles and operations are listed A–Z (no manual order)', () {
+    const catalog = OutputCatalog({
+      'polo Straight': {'Trim': 1, 'attach Sleeve': 1, 'Button Hole': 1},
+      'Blouse': {'Hem': 1},
+      'Polo Jack': {},
+    });
+    expect(catalog.styleNames, ['Blouse', 'Polo Jack', 'polo Straight']);
+    expect(catalog.operationsFor('polo Straight'), [
+      'attach Sleeve',
+      'Button Hole',
+      'Trim',
+    ]);
+  });
+
   testWidgets('M2-11: the same style + operation is one line (pieces added)', (
     t,
   ) async {

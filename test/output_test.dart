@@ -704,7 +704,8 @@ void main() {
         sampleCatalog.forJobRole(role).operationsFor('Polo Straight');
 
     test('Trimmer/Folder sees only Marking, Trim, Packing and QC', () {
-      expect(ops('Trimmer/Folder'), ['Marking', 'Trim', 'Packing', 'QC']);
+      // A–Z (Ken's M3-17 note).
+      expect(ops('Trimmer/Folder'), ['Marking', 'Packing', 'QC', 'Trim']);
     });
     test('Sewer sees the other 10, never the Trimmer/Folder ones', () {
       expect(ops('Sewer'), hasLength(10));

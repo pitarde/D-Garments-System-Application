@@ -10,6 +10,14 @@ import '../../auth/data/models.dart';
 import '../../auth/data/repositories.dart';
 import 'output_models.dart';
 
+/// Catalog tables the apps listen to in real time (Module 3).
+const catalogTables = [
+  'garments',
+  'operations',
+  'operation_rates',
+  'job_role_operations',
+];
+
 /// Everything the employee's output screens need, in one read.
 class OutputSnapshot {
   const OutputSnapshot({
@@ -299,6 +307,17 @@ class SupabaseOutputRepository implements OutputRepository {
           column: 'employee_id',
           value: me,
         ),
+        callback: (_) => onChange(),
+      );
+    }
+    // Module 3 (2026-12-21): the Super Admin changed the catalog in the
+    // portal (a new style or operation, a price, a job role) – read again so
+    // Add output and the prices are current without reopening the app.
+    for (final table in catalogTables) {
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
         callback: (_) => onChange(),
       );
     }

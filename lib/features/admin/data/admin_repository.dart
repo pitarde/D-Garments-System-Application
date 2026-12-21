@@ -87,6 +87,9 @@ class SupabaseAdminRepository implements AdminRepository {
       'output_lines',
       'payment_requests',
       'profiles',
+      // Module 3: the Super Admin changed styles, operations, prices or
+      // job roles in the portal.
+      ...catalogTables,
     ]) {
       channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
