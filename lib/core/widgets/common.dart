@@ -136,6 +136,96 @@ class LanguageMenu extends ConsumerWidget {
 
 /// Asks before a destructive or leaving action; the safe choice is first
 /// and focused (screen layout check, point 7). Width capped at 420 dp.
+/// A confirm pop-up with the buttons side by side (Ken's rule, same as
+/// Add output): Cancel on the left with a red outline, the action on the
+/// right – navy, or red when [destructive]. Optional [extra] content (e.g.
+/// a payment method choice) goes between the text and the buttons; the
+/// middle scrolls on a short screen.
+Future<bool> confirmSideBySide(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  bool destructive = false,
+  Widget? extra,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final l10n = AppLocalizations.of(context);
+      final t = Theme.of(context).textTheme;
+      final red = Theme.of(context).colorScheme.error;
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: kContentMaxWidth,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: t.titleLarge?.copyWith(
+                      color: Brand.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(body, style: t.bodyLarge),
+                        ?extra,
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        autofocus: true,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: red,
+                          side: BorderSide(color: red, width: 1.4),
+                        ),
+                        onPressed: () => Navigator.pop(context, false),
+                        child: Text(l10n.cancel),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        style: destructive
+                            ? FilledButton.styleFrom(backgroundColor: red)
+                            : null,
+                        onPressed: () => Navigator.pop(context, true),
+                        child: Text(confirmLabel),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  return result ?? false;
+}
+
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
@@ -204,6 +294,17 @@ String errorText(AppLocalizations l10n, AppError error) => switch (error) {
   AppError.weakPassword => l10n.weakPassword,
   AppError.wrongOldPassword => l10n.wrongOldPassword,
   AppError.samePassword => l10n.samePassword,
+  AppError.alreadyTimedOut => l10n.errAlreadyTimedOut,
+  AppError.dayClosed => l10n.errDayClosed,
+  AppError.zeroReasonRequired => l10n.zeroReasonRequired,
+  AppError.requestOpen => l10n.waitForPayment,
+  AppError.nothingToRequest => l10n.nothingToRequest,
+  AppError.operationNotAllowed => l10n.errOperationNotAllowed,
+  AppError.piecesInvalid => l10n.piecesInvalid,
+  AppError.notYourRequest => l10n.notYourRequest,
+  AppError.ratePending => l10n.errRatePending,
+  AppError.alreadyPaid => l10n.errAlreadyPaid,
+  AppError.noRateForPaid => l10n.noRateForPaid,
   AppError.generic => l10n.errorGeneric,
 };
 
@@ -484,6 +585,49 @@ class _AnimatedDropdownFieldState<T> extends State<_AnimatedDropdownField<T>>
 /// everywhere (Ken, 2026-12-17): navy pill (theme), ripple on tap, and while
 /// [busy] the label turns smoothly into a white spinner. It stays navy while
 /// busy (not greyed out) and ignores taps.
+/// Round icon-only action button (Ken, 2026-12-19: Add output and Request
+/// payment). 64 dp, navy like the main button. [tooltip] is shown on long
+/// press and read by screen readers, because there is no text on it.
+/// [busy] shows a spinner and ignores taps.
+class RoundActionButton extends StatelessWidget {
+  const RoundActionButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.busy = false,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: 64,
+      child: FloatingActionButton(
+        heroTag: null,
+        tooltip: tooltip,
+        shape: const CircleBorder(),
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        onPressed: busy ? null : onPressed,
+        child: busy
+            ? SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.6,
+                  color: scheme.onPrimary,
+                ),
+              )
+            : Icon(icon, size: 32),
+      ),
+    );
+  }
+}
+
 class MainButton extends StatelessWidget {
   const MainButton({
     super.key,
@@ -588,6 +732,7 @@ abstract final class FieldLimits {
   static const code = 10;
   static const reason = 200;
   static const search = 60;
+  static const payNote = 120;
 }
 
 /// Shows "58/60" under a text box only when it is close to its limit (80%+),

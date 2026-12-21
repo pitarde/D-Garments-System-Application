@@ -480,4 +480,738 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutOfflineBody =>
       'Logging out needs internet, so nothing on this phone is lost. Connect to Wi-Fi or mobile data, then tap Log out again.';
+
+  @override
+  String get navRecordInput => 'Record Input';
+
+  @override
+  String get navYourOutput => 'Your Output';
+
+  @override
+  String get recordSubtitle =>
+      'Time in, record your finished work, then time out to save your day.';
+
+  @override
+  String todayDate(String date) {
+    return 'Today · $date';
+  }
+
+  @override
+  String get notTimedIn => 'Not timed in yet';
+
+  @override
+  String get notTimedInHelp => 'Time in when you start work.';
+
+  @override
+  String get recordingToday => 'Recording today';
+
+  @override
+  String get statusNotStarted => 'Not started';
+
+  @override
+  String get statusRecording => 'Recording';
+
+  @override
+  String get statusAwaitingDina => 'Awaiting Dina';
+
+  @override
+  String timedInAt(String time) {
+    return 'Time in · $time';
+  }
+
+  @override
+  String timeInOut(String start, String end) {
+    return 'Time in $start · Time out $end';
+  }
+
+  @override
+  String get timeIn => 'Time in';
+
+  @override
+  String get timeOutSubmit => 'Time out';
+
+  @override
+  String get addOutput => 'Add output';
+
+  @override
+  String get editOutput => 'Edit output';
+
+  @override
+  String get editEntry => 'Edit';
+
+  @override
+  String get todaysOutput => 'Today\'s output';
+
+  @override
+  String entryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+      zero: 'No entries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noOutputYet =>
+      'No output recorded yet. Add your work as you finish it.';
+
+  @override
+  String get recordStartHint => 'Time in first to start recording your work.';
+
+  @override
+  String get recordingHint => 'You can still edit entries until you time out.';
+
+  @override
+  String piecesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get styleLabel => 'Style';
+
+  @override
+  String get operationLabel => 'Operation';
+
+  @override
+  String get piecesLabel => 'Finished pieces';
+
+  @override
+  String get piecesHint => 'Number of pieces';
+
+  @override
+  String get piecesInvalid => 'Enter a whole number above 0.';
+
+  @override
+  String get chooseStyle => 'Choose a style';
+
+  @override
+  String get chooseOperation => 'Choose an operation';
+
+  @override
+  String get chooseStyleFirst => 'Choose a style first';
+
+  @override
+  String get saveOutput => 'Save output';
+
+  @override
+  String get deleteEntry => 'Delete entry';
+
+  @override
+  String get deleteEntryTitle => 'Delete this entry?';
+
+  @override
+  String deleteEntryBody(String operation, String pieces) {
+    return '$operation · $pieces will be removed from today.';
+  }
+
+  @override
+  String get searchLabel => 'Search';
+
+  @override
+  String get pickerRecent => 'Recent';
+
+  @override
+  String get pickerAllStyles => 'All styles';
+
+  @override
+  String get pickerAllOperations => 'All operations';
+
+  @override
+  String pickerOperationsFor(String style) {
+    return 'Operations for $style';
+  }
+
+  @override
+  String get pickerNoMatch => 'Nothing matches your search.';
+
+  @override
+  String get pickerNoOperations =>
+      'This style has no operations yet. Ask Dina to add them.';
+
+  @override
+  String get timeOutTitle => 'Time out?';
+
+  @override
+  String get timeOutBody =>
+      'Your entries are saved to your record. You can\'t change them after this, and you can\'t time in again today.';
+
+  @override
+  String get keepWorking => 'Keep working';
+
+  @override
+  String get zeroTitle => 'Time out with no output?';
+
+  @override
+  String get zeroBody => 'You recorded no pieces today. Tell Dina why.';
+
+  @override
+  String get zeroReasonLabel => 'Reason';
+
+  @override
+  String get zeroReasonHint => 'Example: no cut pieces were ready';
+
+  @override
+  String get zeroReasonRequired => 'Enter a reason before timing out.';
+
+  @override
+  String submittedReceipt(String time) {
+    return 'Day saved at $time. When you want to be paid, tap the payment button on Your Output.';
+  }
+
+  @override
+  String submittedZeroReceipt(String time) {
+    return 'Your day with no output was saved at $time.';
+  }
+
+  @override
+  String get submitFailed =>
+      'Not saved. Check your internet, then tap Time out again. Your entries are kept.';
+
+  @override
+  String get daySubmitted => 'Day recorded';
+
+  @override
+  String get todayPaidNote =>
+      'Today\'s output is paid. You can see it in History.';
+
+  @override
+  String get dayPaidHint => 'You can time in again tomorrow.';
+
+  @override
+  String get daySubmittedHint =>
+      'You can time in again tomorrow. This day is in Your Output.';
+
+  @override
+  String get sampleDataNote =>
+      'Sample data for testing the design: nothing is saved yet, and the rates are not final.';
+
+  @override
+  String get outputSubtitle => 'Your work and earnings, day by day.';
+
+  @override
+  String thisWeek(String range) {
+    return 'This week · $range';
+  }
+
+  @override
+  String get estimatedLabel => 'Estimated';
+
+  @override
+  String get colPieces => 'Pieces';
+
+  @override
+  String get colRate => 'Rate';
+
+  @override
+  String get colAmount => 'Amount';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get ratePending => 'Rate pending';
+
+  @override
+  String get ratePendingNote =>
+      'Some operations have no rate yet, so they are not in the total.';
+
+  @override
+  String correctedFrom(String was, String now) {
+    return 'Changed $was to $now';
+  }
+
+  @override
+  String zeroDayNote(String reason) {
+    return 'No pieces recorded. Reason: $reason';
+  }
+
+  @override
+  String get noDaysYet =>
+      'No days recorded yet. Time in on Record Input to start.';
+
+  @override
+  String get stillRecording =>
+      'Still recording. Time out on Record Input to save this day.';
+
+  @override
+  String get estimatedNote => 'Estimated until Dina pays it.';
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterLabel => 'Show days';
+
+  @override
+  String get noDaysForFilter => 'No days with this status.';
+
+  @override
+  String openDayDetails(String date) {
+    return 'Open the details for $date';
+  }
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get scrollForMore => 'Scroll to see all outputs.';
+
+  @override
+  String get submitShort => 'Submit';
+
+  @override
+  String get statusRecorded => 'Recorded';
+
+  @override
+  String get statusPaid => 'Paid';
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get unpaidLabel => 'Not yet paid';
+
+  @override
+  String get askPaymentNote =>
+      'To get paid, tap the round payment button below.';
+
+  @override
+  String get requestPayment => 'Request payment';
+
+  @override
+  String get requestTitle => 'Request payment?';
+
+  @override
+  String requestBody(String days, String amount) {
+    return '$days ($amount) go to Dina for review. You can\'t cancel after sending.';
+  }
+
+  @override
+  String get openRequestTitle => 'Payment request';
+
+  @override
+  String get nothingToRequest =>
+      'Nothing to request yet. Time out a day first.';
+
+  @override
+  String get todayNotIncluded => 'Today is not included until you time out.';
+
+  @override
+  String get waitForPayment =>
+      'You can request again after Dina pays this one.';
+
+  @override
+  String get requestFailed => 'Not sent. Check your internet and try again.';
+
+  @override
+  String get paidHistory => 'Paid history';
+
+  @override
+  String get noPaymentsYet => 'No payments yet.';
+
+  @override
+  String paidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get requestTotal => 'Total';
+
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get daysIncluded => 'Days included';
+
+  @override
+  String get sampleTools =>
+      'Test tools – sample only, removed when the app is connected:';
+
+  @override
+  String get sampleDinaCorrects => 'Dina corrects a number';
+
+  @override
+  String get sampleDinaPays => 'Dina pays';
+
+  @override
+  String seeAllPaid(int count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get historySubtitle => 'What Dina has paid you, newest first.';
+
+  @override
+  String get navRequests => 'Requests';
+
+  @override
+  String get navEmployees => 'Employees';
+
+  @override
+  String get adminHomeSubtitle => 'What needs your attention today.';
+
+  @override
+  String get requestsWaiting => 'Payment requests waiting';
+
+  @override
+  String pricedSoFar(String amount) {
+    return '$amount priced so far';
+  }
+
+  @override
+  String get todayRecording => 'Recording';
+
+  @override
+  String get todayTimedOut => 'Timed out';
+
+  @override
+  String get todayNotIn => 'Not timed in';
+
+  @override
+  String get warningsTitle => 'Warnings';
+
+  @override
+  String ratePendingWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests have',
+      one: '1 request has',
+    );
+    return '$_temp0 a line without a price. It can\'t be paid until the Super Admin sets the price.';
+  }
+
+  @override
+  String zeroDaysWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 with no output (reason given) in waiting requests.';
+  }
+
+  @override
+  String get noWarnings => 'Nothing needs attention.';
+
+  @override
+  String get requestsTitle => 'Payment requests';
+
+  @override
+  String get requestsSubtitle =>
+      'Check the output, then pay. Oldest requests first.';
+
+  @override
+  String get filterAwaiting => 'Awaiting';
+
+  @override
+  String get searchEmployee => 'Search employee';
+
+  @override
+  String get noRequestsWaiting => 'No requests waiting.';
+
+  @override
+  String ratePendingCount(int count) {
+    return '$count without price';
+  }
+
+  @override
+  String adjustedBy(String name) {
+    return 'Adjusted by $name';
+  }
+
+  @override
+  String get reviewerLabel => 'Reviewing';
+
+  @override
+  String get nobodyYet => 'Nobody yet';
+
+  @override
+  String get requestTotalLabel => 'Request total';
+
+  @override
+  String paidLine(String amount, String date) {
+    return 'Paid $amount · $date';
+  }
+
+  @override
+  String adjustedNote(String date, String amount) {
+    return 'Adjusted $date · was $amount';
+  }
+
+  @override
+  String ratePendingBlock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines have',
+      one: '1 line has',
+    );
+    return '$_temp0 no price. Ask the Super Admin to set it before payment.';
+  }
+
+  @override
+  String otherReviewing(String name) {
+    return '$name is reviewing this request. You can look, but you can\'t change or pay it.';
+  }
+
+  @override
+  String get daysInRequest => 'Days in this request';
+
+  @override
+  String get markAsPaid => 'Mark as paid';
+
+  @override
+  String get tapToCheck => 'Tap to check the lines';
+
+  @override
+  String get pricedForDay => 'Priced output for this day';
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get operationsRecorded => 'Operations recorded';
+
+  @override
+  String get ratePerPiece => 'Rate / piece';
+
+  @override
+  String lineActions(String operation) {
+    return 'Actions for $operation';
+  }
+
+  @override
+  String get editLine => 'Edit line';
+
+  @override
+  String get deleteLine => 'Delete line';
+
+  @override
+  String get addMissingLine => 'Add missing line';
+
+  @override
+  String get editLineTitle => 'Edit output line';
+
+  @override
+  String get lineFormNote =>
+      'The employee will see this change and get a notification.';
+
+  @override
+  String get deleteLineTitle => 'Delete this line?';
+
+  @override
+  String deleteLineBody(String line) {
+    return '$line will be removed. The employee will see this change.';
+  }
+
+  @override
+  String get addedInReview => 'Added in review';
+
+  @override
+  String changedFromLine(String what) {
+    return 'Changed from $what';
+  }
+
+  @override
+  String removedLine(String what) {
+    return 'Removed: $what';
+  }
+
+  @override
+  String get noRateForPaid =>
+      'This line has no price. Ask the Super Admin to set it before changing a paid request.';
+
+  @override
+  String get notYourRequest => 'Another admin is reviewing this request.';
+
+  @override
+  String get markPaidTitle => 'Mark request as paid?';
+
+  @override
+  String markPaidBody(String amount, String name) {
+    return 'Full payment of $amount to $name. Today\'s date is saved as the paid date. This can\'t be undone.';
+  }
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get noteHint => 'e.g. GCash reference';
+
+  @override
+  String paidSuccess(String amount, String name) {
+    return 'Paid $amount to $name.';
+  }
+
+  @override
+  String get payFailed =>
+      'Not saved. Check your internet and try again. Nothing was paid twice.';
+
+  @override
+  String get employeesSubtitle => 'Find an employee and check their records.';
+
+  @override
+  String get searchName => 'Search name';
+
+  @override
+  String get allJobRoles => 'All job roles';
+
+  @override
+  String get noEmployeesMatch => 'No employees match.';
+
+  @override
+  String get requestWaitingBadge => 'Request waiting';
+
+  @override
+  String unpaidAmount(String amount) {
+    return 'Not yet paid: $amount';
+  }
+
+  @override
+  String get profileReadOnly =>
+      'Profile (read only – the Super Admin edits accounts)';
+
+  @override
+  String get unrequestedDays => 'Days not yet requested';
+
+  @override
+  String get noUnrequestedDays => 'No days waiting to be requested.';
+
+  @override
+  String get noOpenRequest => 'No request waiting.';
+
+  @override
+  String get openRequestTitleAdmin => 'Request waiting for payment';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get changedBadge => 'Changed in review';
+
+  @override
+  String get todayAll => 'Today · all workers';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get errAlreadyTimedOut => 'You already timed out today.';
+
+  @override
+  String get errDayClosed => 'This day is already saved and can\'t be changed.';
+
+  @override
+  String get errOperationNotAllowed =>
+      'This operation is not in your job role\'s list.';
+
+  @override
+  String get errRatePending =>
+      'Some lines have no price yet. Ask the Super Admin to set it first.';
+
+  @override
+  String get errAlreadyPaid => 'This request is already paid.';
+
+  @override
+  String get loadFailed =>
+      'Could not load your data. Check your internet and try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get notSavedTryAgain =>
+      'Not saved. Check your internet and try again.';
+
+  @override
+  String get noticesTitle => 'Changes by the admin';
+
+  @override
+  String get noticesNone => 'No changes yet.';
+
+  @override
+  String noticeEdited(String name, String date) {
+    return '$name changed your output on $date.';
+  }
+
+  @override
+  String noticeAdded(String name, String date) {
+    return '$name added a line to your output on $date.';
+  }
+
+  @override
+  String noticeRemoved(String name, String date) {
+    return '$name removed a line from your output on $date.';
+  }
+
+  @override
+  String noticesButton(int count) {
+    return 'Changes by the admin ($count new)';
+  }
+
+  @override
+  String get allowTimeInAgain => 'Allow time in again (testing)';
+
+  @override
+  String timeInAgainAllowed(String name) {
+    return '$name can time in again today.';
+  }
+
+  @override
+  String get timeInAgainWaiting =>
+      'Time in again allowed – waiting for the employee';
+
+  @override
+  String get testingOnly => 'Testing only – will be removed after testing.';
+
+  @override
+  String waitingToSync(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count changes are saved on this phone. They will be sent when you\'re online.',
+      one: '1 change is saved on this phone. It will be sent when you\'re online.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBar => 'You\'re offline';
+
+  @override
+  String get savedOffline => 'Saved offline';
 }

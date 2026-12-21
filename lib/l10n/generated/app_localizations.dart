@@ -964,6 +964,1164 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logging out needs internet, so nothing on this phone is lost. Connect to Wi-Fi or mobile data, then tap Log out again.'**
   String get logoutOfflineBody;
+
+  /// No description provided for @navRecordInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Input'**
+  String get navRecordInput;
+
+  /// No description provided for @navYourOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Output'**
+  String get navYourOutput;
+
+  /// No description provided for @recordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in, record your finished work, then time out to save your day.'**
+  String get recordSubtitle;
+
+  /// No description provided for @todayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String todayDate(String date);
+
+  /// No description provided for @notTimedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not timed in yet'**
+  String get notTimedIn;
+
+  /// No description provided for @notTimedInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in when you start work.'**
+  String get notTimedInHelp;
+
+  /// No description provided for @recordingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording today'**
+  String get recordingToday;
+
+  /// No description provided for @statusNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get statusNotStarted;
+
+  /// No description provided for @statusRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get statusRecording;
+
+  /// No description provided for @statusAwaitingDina.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting Dina'**
+  String get statusAwaitingDina;
+
+  /// No description provided for @timedInAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in · {time}'**
+  String timedInAt(String time);
+
+  /// No description provided for @timeInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in {start} · Time out {end}'**
+  String timeInOut(String start, String end);
+
+  /// No description provided for @timeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in'**
+  String get timeIn;
+
+  /// No description provided for @timeOutSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time out'**
+  String get timeOutSubmit;
+
+  /// No description provided for @addOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Add output'**
+  String get addOutput;
+
+  /// No description provided for @editOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit output'**
+  String get editOutput;
+
+  /// No description provided for @editEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editEntry;
+
+  /// No description provided for @todaysOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s output'**
+  String get todaysOutput;
+
+  /// No description provided for @entryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}'**
+  String entryCount(int count);
+
+  /// No description provided for @noOutputYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No output recorded yet. Add your work as you finish it.'**
+  String get noOutputYet;
+
+  /// No description provided for @recordStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in first to start recording your work.'**
+  String get recordStartHint;
+
+  /// No description provided for @recordingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still edit entries until you time out.'**
+  String get recordingHint;
+
+  /// No description provided for @piecesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece} other{{count} pieces}}'**
+  String piecesCount(int count);
+
+  /// No description provided for @styleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get styleLabel;
+
+  /// No description provided for @operationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get operationLabel;
+
+  /// No description provided for @piecesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished pieces'**
+  String get piecesLabel;
+
+  /// No description provided for @piecesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of pieces'**
+  String get piecesHint;
+
+  /// No description provided for @piecesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number above 0.'**
+  String get piecesInvalid;
+
+  /// No description provided for @chooseStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a style'**
+  String get chooseStyle;
+
+  /// No description provided for @chooseOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an operation'**
+  String get chooseOperation;
+
+  /// No description provided for @chooseStyleFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a style first'**
+  String get chooseStyleFirst;
+
+  /// No description provided for @saveOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Save output'**
+  String get saveOutput;
+
+  /// No description provided for @deleteEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get deleteEntry;
+
+  /// No description provided for @deleteEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get deleteEntryTitle;
+
+  /// No description provided for @deleteEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{operation} · {pieces} will be removed from today.'**
+  String deleteEntryBody(String operation, String pieces);
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchLabel;
+
+  /// No description provided for @pickerRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get pickerRecent;
+
+  /// No description provided for @pickerAllStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'All styles'**
+  String get pickerAllStyles;
+
+  /// No description provided for @pickerAllOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'All operations'**
+  String get pickerAllOperations;
+
+  /// No description provided for @pickerOperationsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations for {style}'**
+  String pickerOperationsFor(String style);
+
+  /// No description provided for @pickerNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search.'**
+  String get pickerNoMatch;
+
+  /// No description provided for @pickerNoOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'This style has no operations yet. Ask Dina to add them.'**
+  String get pickerNoOperations;
+
+  /// No description provided for @timeOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time out?'**
+  String get timeOutTitle;
+
+  /// No description provided for @timeOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries are saved to your record. You can\'t change them after this, and you can\'t time in again today.'**
+  String get timeOutBody;
+
+  /// No description provided for @keepWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep working'**
+  String get keepWorking;
+
+  /// No description provided for @zeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time out with no output?'**
+  String get zeroTitle;
+
+  /// No description provided for @zeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded no pieces today. Tell Dina why.'**
+  String get zeroBody;
+
+  /// No description provided for @zeroReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get zeroReasonLabel;
+
+  /// No description provided for @zeroReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: no cut pieces were ready'**
+  String get zeroReasonHint;
+
+  /// No description provided for @zeroReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason before timing out.'**
+  String get zeroReasonRequired;
+
+  /// No description provided for @submittedReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Day saved at {time}. When you want to be paid, tap the payment button on Your Output.'**
+  String submittedReceipt(String time);
+
+  /// No description provided for @submittedZeroReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day with no output was saved at {time}.'**
+  String submittedZeroReceipt(String time);
+
+  /// No description provided for @submitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Check your internet, then tap Time out again. Your entries are kept.'**
+  String get submitFailed;
+
+  /// No description provided for @daySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Day recorded'**
+  String get daySubmitted;
+
+  /// No description provided for @todayPaidNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s output is paid. You can see it in History.'**
+  String get todayPaidNote;
+
+  /// No description provided for @dayPaidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can time in again tomorrow.'**
+  String get dayPaidHint;
+
+  /// No description provided for @daySubmittedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can time in again tomorrow. This day is in Your Output.'**
+  String get daySubmittedHint;
+
+  /// No description provided for @sampleDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data for testing the design: nothing is saved yet, and the rates are not final.'**
+  String get sampleDataNote;
+
+  /// No description provided for @outputSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your work and earnings, day by day.'**
+  String get outputSubtitle;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week · {range}'**
+  String thisWeek(String range);
+
+  /// No description provided for @estimatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get estimatedLabel;
+
+  /// No description provided for @colPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get colPieces;
+
+  /// No description provided for @colRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get colRate;
+
+  /// No description provided for @colAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get colAmount;
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// No description provided for @ratePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate pending'**
+  String get ratePending;
+
+  /// No description provided for @ratePendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some operations have no rate yet, so they are not in the total.'**
+  String get ratePendingNote;
+
+  /// No description provided for @correctedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed {was} to {now}'**
+  String correctedFrom(String was, String now);
+
+  /// No description provided for @zeroDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No pieces recorded. Reason: {reason}'**
+  String zeroDayNote(String reason);
+
+  /// No description provided for @noDaysYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No days recorded yet. Time in on Record Input to start.'**
+  String get noDaysYet;
+
+  /// No description provided for @stillRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Still recording. Time out on Record Input to save this day.'**
+  String get stillRecording;
+
+  /// No description provided for @estimatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated until Dina pays it.'**
+  String get estimatedNote;
+
+  /// No description provided for @dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String dayCount(int count);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show days'**
+  String get filterLabel;
+
+  /// No description provided for @noDaysForFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No days with this status.'**
+  String get noDaysForFilter;
+
+  /// No description provided for @openDayDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the details for {date}'**
+  String openDayDetails(String date);
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @scrollForMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to see all outputs.'**
+  String get scrollForMore;
+
+  /// No description provided for @submitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitShort;
+
+  /// No description provided for @statusRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get statusRecorded;
+
+  /// No description provided for @statusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get statusPaid;
+
+  /// No description provided for @paidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidLabel;
+
+  /// No description provided for @unpaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet paid'**
+  String get unpaidLabel;
+
+  /// No description provided for @askPaymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To get paid, tap the round payment button below.'**
+  String get askPaymentNote;
+
+  /// No description provided for @requestPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Request payment'**
+  String get requestPayment;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request payment?'**
+  String get requestTitle;
+
+  /// No description provided for @requestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} ({amount}) go to Dina for review. You can\'t cancel after sending.'**
+  String requestBody(String days, String amount);
+
+  /// No description provided for @openRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment request'**
+  String get openRequestTitle;
+
+  /// No description provided for @nothingToRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to request yet. Time out a day first.'**
+  String get nothingToRequest;
+
+  /// No description provided for @todayNotIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is not included until you time out.'**
+  String get todayNotIncluded;
+
+  /// No description provided for @waitForPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'You can request again after Dina pays this one.'**
+  String get waitForPayment;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Check your internet and try again.'**
+  String get requestFailed;
+
+  /// No description provided for @paidHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid history'**
+  String get paidHistory;
+
+  /// No description provided for @noPaymentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get noPaymentsYet;
+
+  /// No description provided for @paidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String paidOn(String date);
+
+  /// No description provided for @requestTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get requestTotal;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteLabel;
+
+  /// No description provided for @daysIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Days included'**
+  String get daysIncluded;
+
+  /// No description provided for @sampleTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Test tools – sample only, removed when the app is connected:'**
+  String get sampleTools;
+
+  /// No description provided for @sampleDinaCorrects.
+  ///
+  /// In en, this message translates to:
+  /// **'Dina corrects a number'**
+  String get sampleDinaCorrects;
+
+  /// No description provided for @sampleDinaPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Dina pays'**
+  String get sampleDinaPays;
+
+  /// No description provided for @seeAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'See all ({count})'**
+  String seeAllPaid(int count);
+
+  /// No description provided for @navHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// No description provided for @historySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What Dina has paid you, newest first.'**
+  String get historySubtitle;
+
+  /// No description provided for @navRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get navRequests;
+
+  /// No description provided for @navEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get navEmployees;
+
+  /// No description provided for @adminHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs your attention today.'**
+  String get adminHomeSubtitle;
+
+  /// No description provided for @requestsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment requests waiting'**
+  String get requestsWaiting;
+
+  /// No description provided for @pricedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} priced so far'**
+  String pricedSoFar(String amount);
+
+  /// No description provided for @todayRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get todayRecording;
+
+  /// No description provided for @todayTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get todayTimedOut;
+
+  /// No description provided for @todayNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not timed in'**
+  String get todayNotIn;
+
+  /// No description provided for @warningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get warningsTitle;
+
+  /// No description provided for @ratePendingWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request has} other{{count} requests have}} a line without a price. It can\'t be paid until the Super Admin sets the price.'**
+  String ratePendingWarning(int count);
+
+  /// No description provided for @zeroDaysWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}} with no output (reason given) in waiting requests.'**
+  String zeroDaysWarning(int count);
+
+  /// No description provided for @noWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention.'**
+  String get noWarnings;
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment requests'**
+  String get requestsTitle;
+
+  /// No description provided for @requestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the output, then pay. Oldest requests first.'**
+  String get requestsSubtitle;
+
+  /// No description provided for @filterAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting'**
+  String get filterAwaiting;
+
+  /// No description provided for @searchEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employee'**
+  String get searchEmployee;
+
+  /// No description provided for @noRequestsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests waiting.'**
+  String get noRequestsWaiting;
+
+  /// No description provided for @ratePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} without price'**
+  String ratePendingCount(int count);
+
+  /// No description provided for @adjustedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted by {name}'**
+  String adjustedBy(String name);
+
+  /// No description provided for @reviewerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewing'**
+  String get reviewerLabel;
+
+  /// No description provided for @nobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get nobodyYet;
+
+  /// No description provided for @requestTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request total'**
+  String get requestTotalLabel;
+
+  /// No description provided for @paidLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} · {date}'**
+  String paidLine(String amount, String date);
+
+  /// No description provided for @adjustedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted {date} · was {amount}'**
+  String adjustedNote(String date, String amount);
+
+  /// No description provided for @ratePendingBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line has} other{{count} lines have}} no price. Ask the Super Admin to set it before payment.'**
+  String ratePendingBlock(int count);
+
+  /// No description provided for @otherReviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is reviewing this request. You can look, but you can\'t change or pay it.'**
+  String otherReviewing(String name);
+
+  /// No description provided for @daysInRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Days in this request'**
+  String get daysInRequest;
+
+  /// No description provided for @markAsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid'**
+  String get markAsPaid;
+
+  /// No description provided for @tapToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to check the lines'**
+  String get tapToCheck;
+
+  /// No description provided for @pricedForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Priced output for this day'**
+  String get pricedForDay;
+
+  /// No description provided for @lineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String lineCount(int count);
+
+  /// No description provided for @operationsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations recorded'**
+  String get operationsRecorded;
+
+  /// No description provided for @ratePerPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate / piece'**
+  String get ratePerPiece;
+
+  /// No description provided for @lineActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {operation}'**
+  String lineActions(String operation);
+
+  /// No description provided for @editLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit line'**
+  String get editLine;
+
+  /// No description provided for @deleteLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete line'**
+  String get deleteLine;
+
+  /// No description provided for @addMissingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add missing line'**
+  String get addMissingLine;
+
+  /// No description provided for @editLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit output line'**
+  String get editLineTitle;
+
+  /// No description provided for @lineFormNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The employee will see this change and get a notification.'**
+  String get lineFormNote;
+
+  /// No description provided for @deleteLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this line?'**
+  String get deleteLineTitle;
+
+  /// No description provided for @deleteLineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{line} will be removed. The employee will see this change.'**
+  String deleteLineBody(String line);
+
+  /// No description provided for @addedInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Added in review'**
+  String get addedInReview;
+
+  /// No description provided for @changedFromLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed from {what}'**
+  String changedFromLine(String what);
+
+  /// No description provided for @removedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {what}'**
+  String removedLine(String what);
+
+  /// No description provided for @noRateForPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This line has no price. Ask the Super Admin to set it before changing a paid request.'**
+  String get noRateForPaid;
+
+  /// No description provided for @notYourRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Another admin is reviewing this request.'**
+  String get notYourRequest;
+
+  /// No description provided for @markPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark request as paid?'**
+  String get markPaidTitle;
+
+  /// No description provided for @markPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Full payment of {amount} to {name}. Today\'s date is saved as the paid date. This can\'t be undone.'**
+  String markPaidBody(String amount, String name);
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. GCash reference'**
+  String get noteHint;
+
+  /// No description provided for @paidSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} to {name}.'**
+  String paidSuccess(String amount, String name);
+
+  /// No description provided for @payFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Check your internet and try again. Nothing was paid twice.'**
+  String get payFailed;
+
+  /// No description provided for @employeesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an employee and check their records.'**
+  String get employeesSubtitle;
+
+  /// No description provided for @searchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name'**
+  String get searchName;
+
+  /// No description provided for @allJobRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'All job roles'**
+  String get allJobRoles;
+
+  /// No description provided for @noEmployeesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No employees match.'**
+  String get noEmployeesMatch;
+
+  /// No description provided for @requestWaitingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Request waiting'**
+  String get requestWaitingBadge;
+
+  /// No description provided for @unpaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet paid: {amount}'**
+  String unpaidAmount(String amount);
+
+  /// No description provided for @profileReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile (read only – the Super Admin edits accounts)'**
+  String get profileReadOnly;
+
+  /// No description provided for @unrequestedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days not yet requested'**
+  String get unrequestedDays;
+
+  /// No description provided for @noUnrequestedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days waiting to be requested.'**
+  String get noUnrequestedDays;
+
+  /// No description provided for @noOpenRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'No request waiting.'**
+  String get noOpenRequest;
+
+  /// No description provided for @openRequestTitleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Request waiting for payment'**
+  String get openRequestTitleAdmin;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @changedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed in review'**
+  String get changedBadge;
+
+  /// No description provided for @todayAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · all workers'**
+  String get todayAll;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @errAlreadyTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You already timed out today.'**
+  String get errAlreadyTimedOut;
+
+  /// No description provided for @errDayClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is already saved and can\'t be changed.'**
+  String get errDayClosed;
+
+  /// No description provided for @errOperationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation is not in your job role\'s list.'**
+  String get errOperationNotAllowed;
+
+  /// No description provided for @errRatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Some lines have no price yet. Ask the Super Admin to set it first.'**
+  String get errRatePending;
+
+  /// No description provided for @errAlreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is already paid.'**
+  String get errAlreadyPaid;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your data. Check your internet and try again.'**
+  String get loadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @notSavedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Check your internet and try again.'**
+  String get notSavedTryAgain;
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes by the admin'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet.'**
+  String get noticesNone;
+
+  /// No description provided for @noticeEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed your output on {date}.'**
+  String noticeEdited(String name, String date);
+
+  /// No description provided for @noticeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added a line to your output on {date}.'**
+  String noticeAdded(String name, String date);
+
+  /// No description provided for @noticeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed a line from your output on {date}.'**
+  String noticeRemoved(String name, String date);
+
+  /// No description provided for @noticesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes by the admin ({count} new)'**
+  String noticesButton(int count);
+
+  /// No description provided for @allowTimeInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow time in again (testing)'**
+  String get allowTimeInAgain;
+
+  /// No description provided for @timeInAgainAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can time in again today.'**
+  String timeInAgainAllowed(String name);
+
+  /// No description provided for @timeInAgainWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in again allowed – waiting for the employee'**
+  String get timeInAgainWaiting;
+
+  /// No description provided for @testingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing only – will be removed after testing.'**
+  String get testingOnly;
+
+  /// No description provided for @waitingToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change is saved on this phone. It will be sent when you\'re online.} other{{count} changes are saved on this phone. They will be sent when you\'re online.}}'**
+  String waitingToSync(int count);
+
+  /// No description provided for @offlineBar.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get offlineBar;
+
+  /// No description provided for @savedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved offline'**
+  String get savedOffline;
 }
 
 class _AppLocalizationsDelegate

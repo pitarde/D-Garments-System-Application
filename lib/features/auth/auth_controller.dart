@@ -201,6 +201,18 @@ class AuthController extends Notifier<AuthState> {
     state = next;
   }
 
+  /// Reads the person's profile again (Profile pull-down: e.g. after the
+  /// Super Admin changed their account). Offline it keeps what is shown.
+  Future<void> reloadProfile() async {
+    try {
+      final profile = await _auth.loadProfile();
+      await _store.cacheProfile(profile);
+      state = SignedIn(profile);
+    } on AppException {
+      // No internet: keep the profile on screen.
+    }
+  }
+
   /// Saves the fields an employee may change (Ken's rule) and refreshes.
   Future<void> saveProfile({
     required String? mobileNo,

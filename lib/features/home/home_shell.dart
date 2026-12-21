@@ -1,124 +1,102 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/common.dart';
-import '../../core/widgets/screen_frame.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../auth/auth_controller.dart';
+import '../admin/screens/admin_home_screen.dart';
+import '../admin/screens/employees_screen.dart';
+import '../admin/screens/requests_screen.dart';
 import '../auth/data/models.dart';
+import '../output/screens/history_screen.dart';
+import '../output/screens/record_input_screen.dart';
+import '../output/screens/your_output_screen.dart';
 import '../profile/profile_screen.dart';
 
-/// Signed-in area for Employees and the Admin: Home and Profile tabs.
-/// (Output and review tabs arrive in later sprints.)
-class HomeShell extends StatefulWidget {
+/// Signed-in area. Employees: Record Input, Your Output (with the round
+/// Request payment button), History (paid only) and Profile (Module 2,
+/// Ken 2026-12-19). The Admin (Dina): Home, Requests, Employees and
+/// Profile (Module 2 Admin draft, sample data until the backend).
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.profile});
   final Profile profile;
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final nav = NavigationBar(
+    // Toasts and "You're offline" float at the top (ToastHost, app.dart).
+    final isAdmin = widget.profile.role == UserRole.admin;
+    final profileTab = NavigationDestination(
+      icon: const Icon(Icons.person_outline),
+      selectedIcon: const Icon(Icons.person),
+      label: l10n.navProfile,
+    );
+    final bar = NavigationBar(
       selectedIndex: _tab,
       onDestinationSelected: (i) => setState(() => _tab = i),
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Icons.home_outlined),
-          selectedIcon: const Icon(Icons.home),
-          label: l10n.navHome,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.person_outline),
-          selectedIcon: const Icon(Icons.person),
-          label: l10n.navProfile,
-        ),
-      ],
-    );
-    return _tab == 0
-        ? HomeScreen(profile: widget.profile, navigationBar: nav)
-        : ProfileScreen(profile: widget.profile, navigationBar: nav);
-  }
-}
-
-/// Placeholder home for Sprint 1 (Employee home or Admin home).
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({
-    super.key,
-    required this.profile,
-    required this.navigationBar,
-  });
-  final Profile profile;
-  final Widget navigationBar;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final isAdmin = profile.role == UserRole.admin;
-    final details = [
-      isAdmin ? l10n.roleAdmin : l10n.roleEmployee,
-      if (profile.workerType != null)
-        profile.workerType == WorkerType.inside
-            ? l10n.workerInside
-            : l10n.workerOutside,
-      ?profile.jobRoleName,
-    ].join(' · ');
-
-    return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        leading: const Padding(
-          padding: EdgeInsets.all(8),
-          child: AppLogo(height: 32),
-        ),
-      ),
-      bottomNavigationBar: navigationBar,
-      title: l10n.homeHello(profile.fullName),
-      subtitle: details,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StatusBadge(
-                    isAdmin ? l10n.roleAdmin : l10n.roleEmployee,
-                    kind: BadgeKind.ok,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    isAdmin ? l10n.adminHomeBody : l10n.employeeHomeBody,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.signedInAs(profile.email),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+      destinations: isAdmin
+          ? [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.navHome,
               ),
-            ),
-          ),
-        ],
-      ),
-      secondary: [
-        OutlinedButton.icon(
-          icon: const Icon(Icons.logout),
-          label: Text(l10n.logout),
-          onPressed: () => confirmAndLogOut(
-            context,
-            ref.read(authControllerProvider.notifier).logOut,
-          ),
-        ),
-      ],
+              NavigationDestination(
+                icon: const Icon(Icons.request_page_outlined),
+                selectedIcon: const Icon(Icons.request_page),
+                label: l10n.navRequests,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.groups_outlined),
+                selectedIcon: const Icon(Icons.groups),
+                label: l10n.navEmployees,
+              ),
+              profileTab,
+            ]
+          : [
+              NavigationDestination(
+                icon: const Icon(Icons.add_task_outlined),
+                selectedIcon: const Icon(Icons.add_task),
+                label: l10n.navRecordInput,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.receipt_long_outlined),
+                selectedIcon: const Icon(Icons.receipt_long),
+                label: l10n.navYourOutput,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.history),
+                selectedIcon: const Icon(Icons.history),
+                label: l10n.navHistory,
+              ),
+              profileTab,
+            ],
     );
+    final nav = bar;
+    final profile = ProfileScreen(profile: widget.profile, navigationBar: nav);
+    if (isAdmin) {
+      // Dina (Module 2 Admin draft): Home · Requests · Employees · Profile.
+      return switch (_tab) {
+        0 => AdminHomeScreen(
+          profile: widget.profile,
+          navigationBar: nav,
+          onOpenRequests: () => setState(() => _tab = 1),
+        ),
+        1 => RequestsScreen(profile: widget.profile, navigationBar: nav),
+        2 => EmployeesScreen(profile: widget.profile, navigationBar: nav),
+        _ => profile,
+      };
+    }
+    return switch (_tab) {
+      0 => RecordInputScreen(profile: widget.profile, navigationBar: nav),
+      1 => YourOutputScreen(profile: widget.profile, navigationBar: nav),
+      2 => HistoryScreen(navigationBar: nav),
+      _ => profile,
+    };
   }
 }

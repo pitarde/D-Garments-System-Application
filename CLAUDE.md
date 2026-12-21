@@ -53,8 +53,9 @@ Every new or changed screen, card or dialog must pass this check before it count
 
 ## Project rules
 - **Text box limits (Ken, 2026-12-17):** every text box sets `maxLength: FieldLimits.<kind>` and `buildCounter: nearLimitCounter` (`lib/core/widgets/common.dart`): name 60, email 50, mobile 20, GCash 20, address 200, password 64, code 10, reason 200, search 60 – at or below the database limits. The counter shows only from 80% of the limit. New text boxes must do the same.
-- Three separate folders/repos: `D-Garments-System-Documentation` = documentation only; this folder = Android app (GitHub pitarde/D-Garments-System-Application); `D-Garments-System-SuperAdmin` = Super Admin web portal (Flutter Web, Netlify; GitHub pitarde/D-Garments-System-Super_Admin).
-- Shared code (Supabase setup, theme, translations, business rules) is currently copied in both projects: when you change it here, make the same change in the portal.
+- Three separate folders/repos: `D-Garments-System-Documentation` = documentation only; this folder = Android app (GitHub pitarde/D-Garments-System-Application); `D-Garments-System-SuperAdmin` = Super Admin web portal (React + Vite in its `portal/` folder since 2026-12-17, Netlify; GitHub pitarde/D-Garments-System-Super_Admin).
+- Rules, limits and texts exist in both projects (portal: `portal/src/lib/models.js`, `portal/src/i18n/*.json`): when you change one here, make the same change in the portal.
+- **Module 2 screens (2026-12-19, UI test version):** employees' bottom bar = Record Input · Your Output · Profile (Log out is on Profile); the Admin keeps Home · Profile. Code in `lib/features/output/` – sample data in memory only (`output_controller.dart`, `sampleCatalog` in `data/output_models.dart`); nothing is saved until the Supabase part is built. Never show a money amount without a real rate ("Rate pending").
 - Flutter 3.50: import `package:material_ui/material_ui.dart` (not flutter/material); `GlobalCupertinoLocalizations` comes from `package:cupertino_ui/cupertino_ui.dart`.
 - Supabase URL + publishable key (+ app: `GOOGLE_WEB_CLIENT_ID`) come from git-ignored `env.json` (`--dart-define-from-file=env.json`). Never use the secret key or DB password in the app.
 - Free software and services only.

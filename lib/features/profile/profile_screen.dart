@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/connection/connection.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/screen_frame.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -37,8 +38,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late PaymentMethod _payment = widget.profile.paymentMethod;
   late String _language = widget.profile.language;
   bool _saving = false;
-  AppError? _error;
-  bool _saved = false;
+
+  /// After a pull-down (or the Super Admin's change) brings a newer
+  /// profile, the boxes show it – unless the person is typing.
+  @override
+  void didUpdateWidget(ProfileScreen old) {
+    super.didUpdateWidget(old);
+    final p = widget.profile;
+    if (_saving || identical(p, old.profile)) return;
+    _mobile.text = p.mobileNo ?? '';
+    _address.text = p.address ?? '';
+    _gcash.text = p.gcashNo ?? '';
+    _payment = p.paymentMethod;
+    _language = p.language;
+  }
+
+  /// Messages show as a toast (Ken, 2026-12-20).
+  void _toast(String text) =>
+      ref.read(toastProvider.notifier).show((_) => text);
 
   @override
   void dispose() {
@@ -49,10 +66,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _save() async {
-    setState(() {
-      _error = null;
-      _saved = false;
-    });
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
@@ -67,9 +80,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 : null,
             language: _language,
           );
-      if (mounted) setState(() => _saved = true);
+      if (mounted) _toast(AppLocalizations.of(context).profileSaved);
     } on AppException catch (e) {
-      if (mounted) setState(() => _error = e.error);
+      if (mounted) _toast(errorText(AppLocalizations.of(context), e.error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -99,6 +112,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return ScreenFrame(
       appBar: AppBar(title: Text(l10n.profileTitle)),
       bottomNavigationBar: widget.navigationBar,
+      // Not real time (Ken): pull down to get account changes.
+      onRefresh: () =>
+          ref.read(authControllerProvider.notifier).reloadProfile(),
       title: l10n.profileTitle,
       subtitle: l10n.profileSubtitle,
       body: Form(
@@ -106,14 +122,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_error != null) ...[
-              NoticeBox(errorText(l10n, _error!), kind: BadgeKind.error),
-              const SizedBox(height: 12),
-            ],
-            if (_saved) ...[
-              NoticeBox(l10n.profileSaved, kind: BadgeKind.ok),
-              const SizedBox(height: 12),
-            ],
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -175,58 +183,63 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               controller: _address,
               maxLength: FieldLimits.address,
               buildCounter: nearLimitCounter,
-              maxLines: 2,
+              // One line, the same size as Mobile number and Language (Ken).
+              textInputAction: TextInputAction.next,
               decoration: InputDecoration(labelText: l10n.addressLabel),
               validator: (v) =>
                   (v == null || v.trim().isEmpty || v.trim().length >= 3)
                   ? null
                   : l10n.addressInvalid,
             ),
-            const SizedBox(height: 14),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.paymentMethodLabel,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<PaymentMethod>(
-              segments: [
-                ButtonSegment(
-                  value: PaymentMethod.cash,
-                  label: Text(l10n.paymentCash),
-                  icon: const Icon(Icons.payments_outlined),
+            // Ken (M2-25): an Admin is not paid through the app, so her
+            // profile has no payment method or GCash number.
+            if (p.role != UserRole.admin) ...[
+              const SizedBox(height: 14),
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.paymentMethodLabel,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-                ButtonSegment(
-                  value: PaymentMethod.gcash,
-                  label: Text(l10n.paymentGcash),
-                  icon: const Icon(Icons.phone_android),
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<PaymentMethod>(
+                segments: [
+                  ButtonSegment(
+                    value: PaymentMethod.cash,
+                    label: Text(l10n.paymentCash),
+                    icon: const Icon(Icons.payments_outlined),
+                  ),
+                  ButtonSegment(
+                    value: PaymentMethod.gcash,
+                    label: Text(l10n.paymentGcash),
+                    icon: const Icon(Icons.phone_android),
+                  ),
+                ],
+                selected: {_payment},
+                onSelectionChanged: (s) => setState(() => _payment = s.first),
+              ),
+              if (_payment == PaymentMethod.gcash) ...[
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _gcash,
+                  maxLength: FieldLimits.gcash,
+                  buildCounter: nearLimitCounter,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9 +()-]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l10n.gcashLabel,
+                    hintText: l10n.gcashHint,
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? l10n.gcashRequired
+                      : (SignupRules.mobile.hasMatch(v.trim())
+                            ? null
+                            : l10n.mobileInvalid),
                 ),
               ],
-              selected: {_payment},
-              onSelectionChanged: (s) => setState(() => _payment = s.first),
-            ),
-            if (_payment == PaymentMethod.gcash) ...[
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _gcash,
-                maxLength: FieldLimits.gcash,
-                buildCounter: nearLimitCounter,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9 +()-]')),
-                ],
-                decoration: InputDecoration(
-                  labelText: l10n.gcashLabel,
-                  hintText: l10n.gcashHint,
-                ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? l10n.gcashRequired
-                    : (SignupRules.mobile.hasMatch(v.trim())
-                          ? null
-                          : l10n.mobileInvalid),
-              ),
             ],
             const SizedBox(height: 14),
             AppDropdown<String>(
@@ -245,6 +258,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               label: Text(l10n.changePasswordTitle),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+              ),
+            ),
+            // Employees have no Home tab since Module 2 (Record Input and
+            // Your Output instead), so Log out lives here – red, apart from
+            // the main button, and it always asks first.
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              icon: const Icon(Icons.logout),
+              label: Text(l10n.logout),
+              onPressed: () => confirmAndLogOut(
+                context,
+                ref.read(authControllerProvider.notifier).logOut,
               ),
             ),
           ],

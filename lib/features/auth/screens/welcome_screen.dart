@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
@@ -44,12 +45,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   void _showNotice(AppError notice) {
     final l10n = AppLocalizations.of(context);
     if (notice == AppError.canceled) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(l10n.signInCanceled),
-        ),
-      );
+      ref.read(toastProvider.notifier).show((l10n) => l10n.signInCanceled);
       return;
     }
     final info = notice == AppError.autoLoggedOut;

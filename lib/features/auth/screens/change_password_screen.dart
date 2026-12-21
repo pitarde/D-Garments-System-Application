@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
@@ -52,11 +53,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           .read(authControllerProvider.notifier)
           .changePassword(_old.text, _password.text);
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
       if (!widget.forced) Navigator.of(context).pop();
       // Forced: the app moves on to Home by itself (the mark is cleared).
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.passwordChangedDone)));
+      ref.read(toastProvider.notifier).show((l10n) => l10n.passwordChangedDone);
     } on AppException catch (e) {
       if (mounted) setState(() => _error = e.error);
     } finally {

@@ -25,6 +25,8 @@ class ScreenFrame extends StatelessWidget {
     this.secondary = const [],
     this.appBar,
     this.bottomNavigationBar,
+    this.floatingActionButton,
+    this.onRefresh,
   });
 
   final String title;
@@ -42,6 +44,22 @@ class ScreenFrame extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget? bottomNavigationBar;
 
+  /// Pull down to refresh (Ken, 2026-12-20: screens without real-time
+  /// updates, e.g. History and Profile). Null = no pull-down.
+  final Future<void> Function()? onRefresh;
+
+  /// Wraps [scroll] so pulling it down calls [onRefresh].
+  Widget _pullable(Widget scroll) => onRefresh == null
+      ? scroll
+      : RefreshIndicator(onRefresh: onRefresh!, child: scroll);
+
+  ScrollPhysics? get _physics =>
+      onRefresh == null ? null : const AlwaysScrollableScrollPhysics();
+
+  /// A round action button in the bottom-right corner (e.g. Add output).
+  /// The content gets extra space at the end so nothing hides under it.
+  final Widget? floatingActionButton;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,6 +67,7 @@ class ScreenFrame extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       appBar: appBar,
       bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, c) {
@@ -104,7 +123,13 @@ class ScreenFrame extends StatelessWidget {
     final actions = _actions();
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final content = SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      physics: _physics,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        floatingActionButton == null ? 16 : 96,
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
@@ -118,7 +143,7 @@ class ScreenFrame extends StatelessWidget {
     return CustomMultiChildLayout(
       delegate: _PinnedActionsLayout(keyboard),
       children: [
-        LayoutId(id: _Slot.body, child: content),
+        LayoutId(id: _Slot.body, child: _pullable(content)),
         if (actions != null)
           LayoutId(
             id: _Slot.actions,
@@ -144,44 +169,59 @@ class ScreenFrame extends StatelessWidget {
 
   Widget _landscape(BuildContext context, BoxConstraints c) {
     final actions = _actions();
-    return Row(
-      children: [
-        SizedBox(
-          width: c.maxWidth * 0.40,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+    // Ken (M2-21): the pull-down works anywhere on the screen, so the whole
+    // two-pane row is one pull area and both panes can be dragged.
+    return _pullable(
+      Row(
+        children: [
+          SizedBox(
+            width: c.maxWidth * 0.40,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: SingleChildScrollView(
+                    physics: _physics,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
                     child: _titleBlock(context, compact: true),
                   ),
                 ),
-                if (actions != null) ...[const SizedBox(height: 12), actions],
+                if (actions != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 12, 16),
+                    child: actions,
+                  ),
               ],
             ),
           ),
-        ),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 20, 16),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-                  child: body,
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: SingleChildScrollView(
+                physics: _physics,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  20,
+                  floatingActionButton == null ? 16 : 96,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: kContentMaxWidth,
+                    ),
+                    child: body,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

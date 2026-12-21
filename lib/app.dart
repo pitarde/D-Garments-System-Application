@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/i18n/locale_provider.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/toast_host.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/screens/welcome_screen.dart';
 import 'features/auth/screens/change_password_screen.dart';
@@ -34,6 +35,11 @@ class DGarmentsApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      // Toasts and the offline pill float at the top, over every screen.
+      builder: (context, child) => ToastHost(
+        showOffline: ref.watch(authControllerProvider) is SignedIn,
+        child: child ?? const SizedBox.shrink(),
+      ),
       // Animated opening screen first, then the right screen for sign-in.
       home: const StartupSplash(child: AuthGate()),
     );

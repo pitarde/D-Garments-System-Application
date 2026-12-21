@@ -63,6 +63,23 @@ AppException mapError(Object e) {
   if (text.contains('GCASH_NUMBER_REQUIRED')) {
     return const AppException(AppError.gcashRequired);
   }
+  // Module 2 server rules (migration 20261219000002).
+  const codes = {
+    'ALREADY_TIMED_OUT': AppError.alreadyTimedOut,
+    'DAY_CLOSED': AppError.dayClosed,
+    'ZERO_REASON_REQUIRED': AppError.zeroReasonRequired,
+    'REQUEST_OPEN': AppError.requestOpen,
+    'NOTHING_TO_REQUEST': AppError.nothingToRequest,
+    'OPERATION_NOT_ALLOWED': AppError.operationNotAllowed,
+    'PIECES_INVALID': AppError.piecesInvalid,
+    'NOT_YOUR_REQUEST': AppError.notYourRequest,
+    'RATE_PENDING': AppError.ratePending,
+    'ALREADY_PAID': AppError.alreadyPaid,
+    'NO_RATE_FOR_PAID': AppError.noRateForPaid,
+  };
+  for (final MapEntry(key: code, value: error) in codes.entries) {
+    if (text.contains(code)) return AppException(error);
+  }
   return const AppException(AppError.generic);
 }
 

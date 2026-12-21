@@ -1,0 +1,348 @@
+/// Module 2 – Record Input and Your Output (UI test version, 2026-12-19).
+///
+/// These are the shapes the screens need. For now they are filled with
+/// SAMPLE data kept in memory only (Ken: "create the UI for testing the
+/// design before we connect to the back-end"). Nothing here is saved.
+library;
+
+/// One working day's state for one employee (one session per day – Ken).
+/// Payment flow (Ken, 2026-12-19): no fixed payday. Time out only records
+/// the day; the employee asks to be paid from the Payment tab; Dina reviews
+/// (and may correct numbers), then pays.
+enum DayStatus {
+  /// Not timed in yet today.
+  notStarted,
+
+  /// Timed in; entries can still be added and edited.
+  recording,
+
+  /// Timed out: saved to the employee's record, locked, not yet requested.
+  recorded,
+
+  /// In a payment request that Dina has not paid yet. If Dina changes a
+  /// number while reviewing, the day stays "Awaiting Dina"; the change shows
+  /// only in the day's details ("Dina changed 30 to 28") – Ken, 2026-12-19.
+  awaiting,
+
+  /// Dina paid the request this day was in.
+  paid,
+}
+
+/// Unpaid days: they count in the balance.
+const unpaidStatuses = {DayStatus.recorded, DayStatus.awaiting};
+
+/// One line of finished work: style, operation and pieces. No boss (Ken,
+/// 2026-12-19): the price depends only on the style and operation.
+class OutputEntry {
+  const OutputEntry({
+    required this.id,
+    required this.style,
+    required this.operation,
+    required this.pieces,
+    this.originalPieces,
+    this.originalLabel,
+    this.addedInReview = false,
+  });
+
+  final String id;
+  final String style;
+  final String operation;
+
+  /// Pieces counted now (Dina's number after a correction).
+  final int pieces;
+
+  /// What the employee entered, when Dina corrected it (else null).
+  final int? originalPieces;
+
+  /// "Style · Operation" as the employee entered it, when Dina
+  /// changed any of them in her review (else null).
+  final String? originalLabel;
+
+  /// Dina added this line in her review (the employee forgot it).
+  final bool addedInReview;
+
+  bool get wasCorrected => originalPieces != null && originalPieces != pieces;
+
+  bool get wasRelabelled => originalLabel != null && originalLabel != label;
+
+  /// "Style · Operation".
+  String get label => '$style · $operation';
+
+  OutputEntry copyWith({String? style, String? operation, int? pieces}) =>
+      OutputEntry(
+        id: id,
+        style: style ?? this.style,
+        operation: operation ?? this.operation,
+        pieces: pieces ?? this.pieces,
+        originalPieces: originalPieces,
+        originalLabel: originalLabel,
+        addedInReview: addedInReview,
+      );
+
+  /// The same line after Dina's review change: keeps what the employee
+  /// first entered so the change can be shown ("Changed 30 to 28").
+  OutputEntry reviewedAs({
+    required String style,
+    required String operation,
+    required int pieces,
+  }) => OutputEntry(
+    id: id,
+    style: style,
+    operation: operation,
+    pieces: pieces,
+    originalPieces: addedInReview ? null : (originalPieces ?? this.pieces),
+    originalLabel: addedInReview ? null : (originalLabel ?? label),
+    addedInReview: addedInReview,
+  );
+}
+
+/// One date in the employee's record.
+class WorkDay {
+  const WorkDay({
+    this.id,
+    this.sessionNo = 1,
+    this.savedOffline = false,
+    required this.date,
+    required this.status,
+    this.timeIn,
+    this.timeOut,
+    this.entries = const [],
+    this.zeroReason,
+    this.removed = const [],
+  });
+
+  /// Server id of this day (null before Time in).
+  final String? id;
+
+  /// 1 normally; 2+ when Dina allowed one more session (testing only).
+  final int sessionNo;
+
+  /// Recorded without internet and synced later: the times are the phone's
+  /// (Ken, 2026-12-20). Dina sees a "Saved offline" mark.
+  final bool savedOffline;
+
+  /// The business date (Asia/Manila), time part ignored.
+  final DateTime date;
+  final DayStatus status;
+  final DateTime? timeIn;
+  final DateTime? timeOut;
+  final List<OutputEntry> entries;
+
+  /// Why nothing was recorded (required for a zero-output day – Ken).
+  final String? zeroReason;
+
+  /// Lines Dina deleted in her review (shown so the employee sees it).
+  final List<OutputEntry> removed;
+
+  int get totalPieces => entries.fold(0, (sum, e) => sum + e.pieces);
+
+  bool get isEditable => status == DayStatus.recording;
+
+  WorkDay copyWith({
+    DayStatus? status,
+    DateTime? timeIn,
+    DateTime? timeOut,
+    List<OutputEntry>? entries,
+    String? zeroReason,
+    List<OutputEntry>? removed,
+  }) => WorkDay(
+    id: id,
+    sessionNo: sessionNo,
+    savedOffline: savedOffline,
+    date: date,
+    status: status ?? this.status,
+    timeIn: timeIn ?? this.timeIn,
+    timeOut: timeOut ?? this.timeOut,
+    entries: entries ?? this.entries,
+    zeroReason: zeroReason ?? this.zeroReason,
+    removed: removed ?? this.removed,
+  );
+}
+
+/// How Dina paid (from the employee's profile; Dina can change it).
+enum PayMethod { cash, gcash }
+
+/// One "Request payment": every unpaid timed-out day at that moment. Only
+/// one is open at a time and the employee cannot cancel it. Dina always pays
+/// the full total (Ken, 2026-12-19).
+class PaymentRequest {
+  const PaymentRequest({
+    required this.id,
+    required this.requestedAt,
+    required this.dates,
+    this.dayIds = const [],
+    this.paidAt,
+    this.method,
+    this.note,
+    this.paidAmount,
+  });
+
+  final String id;
+  final DateTime requestedAt;
+
+  /// The business dates of the days in this request.
+  final List<DateTime> dates;
+
+  /// The server ids of those days (a date can have two sessions).
+  final List<String> dayIds;
+
+  /// What the payment record says was paid (server; null in sample data).
+  final double? paidAmount;
+
+  final DateTime? paidAt;
+  final PayMethod? method;
+  final String? note;
+
+  bool get isPaid => paidAt != null;
+
+  PaymentRequest paid({
+    required DateTime at,
+    required PayMethod method,
+    String? note,
+  }) => PaymentRequest(
+    id: id,
+    requestedAt: requestedAt,
+    dates: dates,
+    dayIds: dayIds,
+    paidAt: at,
+    method: method,
+    note: note,
+  );
+}
+
+/// Earnings for a list of entries. A missing rate is never guessed: those
+/// rows show "Rate pending" and are left out of the total ([hasPending]).
+class Earnings {
+  const Earnings(this.total, {required this.hasPending, required this.pieces});
+  final double total;
+  final bool hasPending;
+  final int pieces;
+
+  static Earnings of(List<OutputEntry> entries, OutputCatalog catalog) {
+    var total = 0.0;
+    var pending = false;
+    var pieces = 0;
+    for (final e in entries) {
+      pieces += e.pieces;
+      final rate = catalog.rateFor(e.style, e.operation);
+      if (rate == null) {
+        pending = true;
+      } else {
+        total += rate * e.pieces;
+      }
+    }
+    return Earnings(total, hasPending: pending, pieces: pieces);
+  }
+}
+
+/// Styles, each style's operations and per-piece rates.
+///
+/// Ken/Dina (2026-12-19): the price of an operation depends only on the
+/// STYLE and the operation – the same for everyone, no boss. Each style has
+/// its own operations and prices; only the Super Admin sets them.
+class OutputCatalog {
+  const OutputCatalog(this.styles, {this.ids = const {}});
+
+  /// Style -> operation -> per-piece rate (null = rate pending).
+  final Map<String, Map<String, double?>> styles;
+
+  /// Style -> operation -> server operation id (empty for sample data).
+  final Map<String, Map<String, String>> ids;
+
+  String? idFor(String style, String operation) => ids[style]?[operation];
+
+  /// This catalog plus [other]'s styles and rates (other wins on clashes).
+  OutputCatalog merge(OutputCatalog other) => OutputCatalog(
+    {
+      for (final k in {...styles.keys, ...other.styles.keys})
+        k: {...?styles[k], ...?other.styles[k]},
+    },
+    ids: {
+      for (final k in {...ids.keys, ...other.ids.keys})
+        k: {...?ids[k], ...?other.ids[k]},
+    },
+  );
+
+  List<String> get styleNames => styles.keys.toList();
+
+  List<String> operationsFor(String? style) =>
+      style == null ? const [] : (styles[style]?.keys.toList() ?? const []);
+
+  double? rateFor(String style, String operation) => styles[style]?[operation];
+
+  /// Operations only a Trimmer/Folder records (Ken, 2026-12-19). A Sewer
+  /// records every other one; an All Around records all of them. This is
+  /// sample logic only: the real list will come from the server's
+  /// job role -> operation assignments.
+  static const trimmerFolderOperations = {'Marking', 'Trim', 'Packing', 'QC'};
+
+  /// The catalog as an employee with [jobRole] sees it in Add output.
+  /// An unknown job role sees nothing to record rather than everything.
+  OutputCatalog forJobRole(String? jobRole) {
+    bool allowed(String operation) => switch (jobRole) {
+      'All Around' => true,
+      'Sewer' => !trimmerFolderOperations.contains(operation),
+      'Trimmer/Folder' => trimmerFolderOperations.contains(operation),
+      _ => false,
+    };
+    return OutputCatalog({
+      for (final MapEntry(key: style, value: ops) in styles.entries)
+        style: {
+          for (final MapEntry(key: op, value: rate) in ops.entries)
+            if (allowed(op)) op: rate,
+        },
+    }, ids: ids);
+  }
+}
+
+/// SAMPLE catalog for the design test. Polo Straight uses the per-piece
+/// numbers from Ken's price-list sheet; Polo Jack has no rates yet, to show
+/// "Rate pending"; Garter Pants has no operations yet (empty picker).
+const sampleCatalog = OutputCatalog({
+  'Polo Straight': {
+    'Collar Prep to Body': 6,
+    'Join Shoulder': 0.5,
+    'Attach Sleeve': 1,
+    'Side Close': 1,
+    'Prep Sleeve': 1,
+    'Overlock Placket': 1,
+    'Pocket': 1,
+    'Hemming': 1.5,
+    'Button Hole': 1.08,
+    'Marking': 0.33,
+    'Button Sew': 1,
+    'Trim': 0.83,
+    'Packing': 0.83,
+    'QC': 0.42,
+  },
+  'Polo Jack': {
+    'Collar Prep to Body': null,
+    'Join Shoulder': null,
+    'Attach Sleeve': null,
+    'Side Close': null,
+    'Hemming': null,
+  },
+  'Garter Pants': {},
+});
+
+/// What Dina did to one of the employee's lines (shown inside the app).
+enum NoticeKind { edited, added, removed }
+
+class OutputNotice {
+  const OutputNotice({
+    required this.id,
+    required this.kind,
+    required this.workDate,
+    required this.by,
+    required this.at,
+    this.read = false,
+  });
+  final String id;
+  final NoticeKind kind;
+  final DateTime workDate;
+
+  /// The admin who made the change.
+  final String by;
+  final DateTime at;
+  final bool read;
+}

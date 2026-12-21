@@ -487,4 +487,745 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get logoutOfflineBody =>
       'Kailangan ng internet para mag-log out, para walang mawala sa phone na ito. Kumonekta sa Wi-Fi o mobile data, saka pindutin muli ang Log out.';
+
+  @override
+  String get navRecordInput => 'Itala ang Gawa';
+
+  @override
+  String get navYourOutput => 'Iyong Output';
+
+  @override
+  String get recordSubtitle =>
+      'Mag-time in, itala ang natapos mong gawa, saka mag-time out para i-save ang araw mo.';
+
+  @override
+  String todayDate(String date) {
+    return 'Ngayon · $date';
+  }
+
+  @override
+  String get notTimedIn => 'Hindi pa naka-time in';
+
+  @override
+  String get notTimedInHelp => 'Mag-time in pagsimula mo ng trabaho.';
+
+  @override
+  String get recordingToday => 'Nagtatala ngayon';
+
+  @override
+  String get statusNotStarted => 'Hindi pa nagsisimula';
+
+  @override
+  String get statusRecording => 'Nagtatala';
+
+  @override
+  String get statusAwaitingDina => 'Hinihintay si Dina';
+
+  @override
+  String timedInAt(String time) {
+    return 'Time in · $time';
+  }
+
+  @override
+  String timeInOut(String start, String end) {
+    return 'Time in $start · Time out $end';
+  }
+
+  @override
+  String get timeIn => 'Mag-time in';
+
+  @override
+  String get timeOutSubmit => 'Mag-time out';
+
+  @override
+  String get addOutput => 'Magdagdag ng output';
+
+  @override
+  String get editOutput => 'Baguhin ang output';
+
+  @override
+  String get editEntry => 'Baguhin';
+
+  @override
+  String get todaysOutput => 'Output ngayong araw';
+
+  @override
+  String entryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entry',
+      one: '1 entry',
+      zero: 'Walang entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noOutputYet =>
+      'Wala pang naitalang output. Idagdag ang gawa mo pagkatapos mo ito.';
+
+  @override
+  String get recordStartHint =>
+      'Mag-time in muna para makapagsimulang magtala.';
+
+  @override
+  String get recordingHint =>
+      'Puwede mo pang baguhin ang mga entry hanggang mag-time out ka.';
+
+  @override
+  String piecesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piraso',
+      one: '1 piraso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get styleLabel => 'Estilo';
+
+  @override
+  String get operationLabel => 'Operasyon';
+
+  @override
+  String get piecesLabel => 'Natapos na piraso';
+
+  @override
+  String get piecesHint => 'Bilang ng piraso';
+
+  @override
+  String get piecesInvalid => 'Maglagay ng buong bilang na higit sa 0.';
+
+  @override
+  String get chooseStyle => 'Pumili ng estilo';
+
+  @override
+  String get chooseOperation => 'Pumili ng operasyon';
+
+  @override
+  String get chooseStyleFirst => 'Pumili muna ng estilo';
+
+  @override
+  String get saveOutput => 'I-save ang output';
+
+  @override
+  String get deleteEntry => 'Burahin ang entry';
+
+  @override
+  String get deleteEntryTitle => 'Burahin ang entry na ito?';
+
+  @override
+  String deleteEntryBody(String operation, String pieces) {
+    return 'Aalisin sa araw na ito ang $operation · $pieces.';
+  }
+
+  @override
+  String get searchLabel => 'Maghanap';
+
+  @override
+  String get pickerRecent => 'Kamakailan';
+
+  @override
+  String get pickerAllStyles => 'Lahat ng estilo';
+
+  @override
+  String get pickerAllOperations => 'Lahat ng operasyon';
+
+  @override
+  String pickerOperationsFor(String style) {
+    return 'Mga operasyon para sa $style';
+  }
+
+  @override
+  String get pickerNoMatch => 'Walang tumugma sa hinanap mo.';
+
+  @override
+  String get pickerNoOperations =>
+      'Wala pang operasyon ang estilong ito. Sabihan si Dina na idagdag ang mga ito.';
+
+  @override
+  String get timeOutTitle => 'Mag-time out?';
+
+  @override
+  String get timeOutBody =>
+      'Mase-save ang mga entry mo sa iyong talaan. Hindi mo na ito mababago, at hindi ka na makakapag-time in ulit ngayong araw.';
+
+  @override
+  String get keepWorking => 'Magpatuloy';
+
+  @override
+  String get zeroTitle => 'Mag-time out nang walang output?';
+
+  @override
+  String get zeroBody =>
+      'Wala kang naitalang piraso ngayon. Sabihin kay Dina kung bakit.';
+
+  @override
+  String get zeroReasonLabel => 'Dahilan';
+
+  @override
+  String get zeroReasonHint => 'Halimbawa: walang handang gupit na piraso';
+
+  @override
+  String get zeroReasonRequired => 'Maglagay ng dahilan bago mag-time out.';
+
+  @override
+  String submittedReceipt(String time) {
+    return 'Na-save ang araw noong $time. Kapag gusto mo nang mabayaran, pindutin ang button ng bayad sa Iyong Output.';
+  }
+
+  @override
+  String submittedZeroReceipt(String time) {
+    return 'Na-save ang araw mong walang output noong $time.';
+  }
+
+  @override
+  String get submitFailed =>
+      'Hindi na-save. Tingnan ang internet, saka pindutin ulit ang Mag-time out. Nakatabi ang mga entry mo.';
+
+  @override
+  String get daySubmitted => 'Naitala na ang araw';
+
+  @override
+  String get todayPaidNote =>
+      'Bayad na ang output mo ngayong araw. Makikita mo ito sa Kasaysayan.';
+
+  @override
+  String get dayPaidHint => 'Puwede kang mag-time in ulit bukas.';
+
+  @override
+  String get daySubmittedHint =>
+      'Puwede kang mag-time in ulit bukas. Nasa Iyong Output ang araw na ito.';
+
+  @override
+  String get sampleDataNote =>
+      'Sample na datos para subukan ang disenyo: wala pang nase-save, at hindi pa pinal ang mga presyo.';
+
+  @override
+  String get outputSubtitle => 'Ang iyong gawa at kita, araw-araw.';
+
+  @override
+  String thisWeek(String range) {
+    return 'Ngayong linggo · $range';
+  }
+
+  @override
+  String get estimatedLabel => 'Tantiya';
+
+  @override
+  String get colPieces => 'Piraso';
+
+  @override
+  String get colRate => 'Presyo';
+
+  @override
+  String get colAmount => 'Halaga';
+
+  @override
+  String get totalLabel => 'Kabuuan';
+
+  @override
+  String get ratePending => 'Wala pang presyo';
+
+  @override
+  String get ratePendingNote =>
+      'May mga operasyong wala pang presyo, kaya hindi pa kasama sa kabuuan.';
+
+  @override
+  String correctedFrom(String was, String now) {
+    return 'Binago: $was naging $now';
+  }
+
+  @override
+  String zeroDayNote(String reason) {
+    return 'Walang naitalang piraso. Dahilan: $reason';
+  }
+
+  @override
+  String get noDaysYet =>
+      'Wala pang naitalang araw. Mag-time in sa Itala ang Gawa para magsimula.';
+
+  @override
+  String get stillRecording =>
+      'Nagtatala pa. Mag-time out sa Itala ang Gawa para i-save ang araw na ito.';
+
+  @override
+  String get estimatedNote => 'Tantiya hanggang bayaran ni Dina.';
+
+  @override
+  String dayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count araw',
+      one: '1 araw',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAll => 'Lahat';
+
+  @override
+  String get filterLabel => 'Ipakita ang mga araw';
+
+  @override
+  String get noDaysForFilter => 'Walang araw na may ganitong status.';
+
+  @override
+  String openDayDetails(String date) {
+    return 'Buksan ang detalye ng $date';
+  }
+
+  @override
+  String get closeLabel => 'Isara';
+
+  @override
+  String get scrollForMore => 'Mag-scroll para makita ang lahat ng output.';
+
+  @override
+  String get submitShort => 'Ipasa';
+
+  @override
+  String get statusRecorded => 'Naitala';
+
+  @override
+  String get statusPaid => 'Bayad na';
+
+  @override
+  String get paidLabel => 'Bayad na';
+
+  @override
+  String get unpaidLabel => 'Hindi pa bayad';
+
+  @override
+  String get askPaymentNote =>
+      'Para mabayaran, pindutin ang bilog na button ng bayad sa ibaba.';
+
+  @override
+  String get requestPayment => 'Humingi ng bayad';
+
+  @override
+  String get requestTitle => 'Humingi ng bayad?';
+
+  @override
+  String requestBody(String days, String amount) {
+    return 'Ipapadala kay Dina ang $days ($amount) para suriin. Hindi na ito makakansela.';
+  }
+
+  @override
+  String get openRequestTitle => 'Hiling na bayad';
+
+  @override
+  String get nothingToRequest =>
+      'Wala pang mahihiling. Mag-time out muna ng isang araw.';
+
+  @override
+  String get todayNotIncluded =>
+      'Hindi kasama ang ngayong araw hangga\'t hindi ka nagta-time out.';
+
+  @override
+  String get waitForPayment =>
+      'Makakahiling ka ulit kapag nabayaran na ito ni Dina.';
+
+  @override
+  String get requestFailed =>
+      'Hindi naipadala. Tingnan ang internet at subukang muli.';
+
+  @override
+  String get paidHistory => 'Mga nabayaran';
+
+  @override
+  String get noPaymentsYet => 'Wala pang bayad.';
+
+  @override
+  String paidOn(String date) {
+    return 'Binayaran $date';
+  }
+
+  @override
+  String get requestTotal => 'Kabuuan';
+
+  @override
+  String get noteLabel => 'Paalala';
+
+  @override
+  String get daysIncluded => 'Mga araw na kasama';
+
+  @override
+  String get sampleTools =>
+      'Pansubok – sample lang, aalisin kapag nakakonekta na ang app:';
+
+  @override
+  String get sampleDinaCorrects => 'Itatama ni Dina ang isang bilang';
+
+  @override
+  String get sampleDinaPays => 'Magbabayad si Dina';
+
+  @override
+  String seeAllPaid(int count) {
+    return 'Tingnan lahat ($count)';
+  }
+
+  @override
+  String get navHistory => 'Kasaysayan';
+
+  @override
+  String get historySubtitle =>
+      'Ang mga ibinayad sa iyo ni Dina, pinakabago muna.';
+
+  @override
+  String get navRequests => 'Kahilingan';
+
+  @override
+  String get navEmployees => 'Empleyado';
+
+  @override
+  String get adminHomeSubtitle => 'Mga dapat mong asikasuhin ngayon.';
+
+  @override
+  String get requestsWaiting => 'Naghihintay ng bayad';
+
+  @override
+  String pricedSoFar(String amount) {
+    return '$amount na may presyo sa ngayon';
+  }
+
+  @override
+  String get todayRecording => 'Nagtatala';
+
+  @override
+  String get todayTimedOut => 'Nag-time out';
+
+  @override
+  String get todayNotIn => 'Hindi pa nag-time in';
+
+  @override
+  String get warningsTitle => 'Babala';
+
+  @override
+  String ratePendingWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hiling ang may',
+      one: '1 hiling ang may',
+    );
+    return '$_temp0 linyang walang presyo. Hindi ito mababayaran hangga\'t hindi naglalagay ng presyo ang Super Admin.';
+  }
+
+  @override
+  String zeroDaysWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count araw',
+      one: '1 araw',
+    );
+    return '$_temp0 na walang output (may dahilan) sa mga naghihintay na hiling.';
+  }
+
+  @override
+  String get noWarnings => 'Walang kailangang asikasuhin.';
+
+  @override
+  String get requestsTitle => 'Mga hiling na bayad';
+
+  @override
+  String get requestsSubtitle =>
+      'Suriin ang output, saka magbayad. Pinakaluma muna.';
+
+  @override
+  String get filterAwaiting => 'Naghihintay';
+
+  @override
+  String get searchEmployee => 'Maghanap ng empleyado';
+
+  @override
+  String get noRequestsWaiting => 'Walang naghihintay na hiling.';
+
+  @override
+  String ratePendingCount(int count) {
+    return '$count walang presyo';
+  }
+
+  @override
+  String adjustedBy(String name) {
+    return 'Inayos ni $name';
+  }
+
+  @override
+  String get reviewerLabel => 'Sumusuri';
+
+  @override
+  String get nobodyYet => 'Wala pa';
+
+  @override
+  String get requestTotalLabel => 'Kabuuan ng hiling';
+
+  @override
+  String paidLine(String amount, String date) {
+    return 'Binayaran $amount · $date';
+  }
+
+  @override
+  String adjustedNote(String date, String amount) {
+    return 'Inayos $date · dati ay $amount';
+  }
+
+  @override
+  String ratePendingBlock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linya ang',
+      one: '1 linya ang',
+    );
+    return '$_temp0 walang presyo. Ipalagay muna ito sa Super Admin bago magbayad.';
+  }
+
+  @override
+  String otherReviewing(String name) {
+    return 'Sinusuri ni $name ang hiling na ito. Puwede mong tingnan pero hindi mo ito mababago o mababayaran.';
+  }
+
+  @override
+  String get daysInRequest => 'Mga araw sa hiling na ito';
+
+  @override
+  String get markAsPaid => 'Markahan bilang bayad';
+
+  @override
+  String get tapToCheck => 'I-tap para suriin ang mga linya';
+
+  @override
+  String get pricedForDay => 'May presyong output sa araw na ito';
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linya',
+      one: '1 linya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get operationsRecorded => 'Mga naitalang operasyon';
+
+  @override
+  String get ratePerPiece => 'Presyo / piraso';
+
+  @override
+  String lineActions(String operation) {
+    return 'Mga aksyon para sa $operation';
+  }
+
+  @override
+  String get editLine => 'Baguhin ang linya';
+
+  @override
+  String get deleteLine => 'Burahin ang linya';
+
+  @override
+  String get addMissingLine => 'Idagdag ang nakalimutang linya';
+
+  @override
+  String get editLineTitle => 'Baguhin ang linya ng output';
+
+  @override
+  String get lineFormNote => 'Makikita ito ng empleyado at aabisuhan siya.';
+
+  @override
+  String get deleteLineTitle => 'Burahin ang linyang ito?';
+
+  @override
+  String deleteLineBody(String line) {
+    return 'Tatanggalin ang $line. Makikita ito ng empleyado.';
+  }
+
+  @override
+  String get addedInReview => 'Idinagdag sa pagsusuri';
+
+  @override
+  String changedFromLine(String what) {
+    return 'Binago mula sa $what';
+  }
+
+  @override
+  String removedLine(String what) {
+    return 'Tinanggal: $what';
+  }
+
+  @override
+  String get noRateForPaid =>
+      'Walang presyo ang linyang ito. Ipalagay muna ito sa Super Admin bago baguhin ang nabayarang hiling.';
+
+  @override
+  String get notYourRequest => 'Ibang admin ang sumusuri sa hiling na ito.';
+
+  @override
+  String get markPaidTitle => 'Markahan bilang bayad ang hiling?';
+
+  @override
+  String markPaidBody(String amount, String name) {
+    return 'Buong bayad na $amount para kay $name. Ang petsa ngayon ang itatalang petsa ng bayad. Hindi na ito maibabalik.';
+  }
+
+  @override
+  String get noteOptional => 'Paalala (hindi kailangan)';
+
+  @override
+  String get noteHint => 'hal. GCash reference';
+
+  @override
+  String paidSuccess(String amount, String name) {
+    return 'Nabayaran si $name ng $amount.';
+  }
+
+  @override
+  String get payFailed =>
+      'Hindi na-save. Tingnan ang internet at subukang muli. Walang nabayaran nang dalawang beses.';
+
+  @override
+  String get employeesSubtitle =>
+      'Hanapin ang empleyado at tingnan ang tala niya.';
+
+  @override
+  String get searchName => 'Maghanap ng pangalan';
+
+  @override
+  String get allJobRoles => 'Lahat ng trabaho';
+
+  @override
+  String get noEmployeesMatch => 'Walang tumugmang empleyado.';
+
+  @override
+  String get requestWaitingBadge => 'May hiling';
+
+  @override
+  String unpaidAmount(String amount) {
+    return 'Hindi pa bayad: $amount';
+  }
+
+  @override
+  String get profileReadOnly =>
+      'Profile (basahin lang – ang Super Admin ang nag-aayos ng account)';
+
+  @override
+  String get unrequestedDays => 'Mga araw na hindi pa hinihiling';
+
+  @override
+  String get noUnrequestedDays => 'Walang araw na naghihintay na hilingin.';
+
+  @override
+  String get noOpenRequest => 'Walang naghihintay na hiling.';
+
+  @override
+  String get openRequestTitleAdmin => 'Hiling na naghihintay ng bayad';
+
+  @override
+  String get notSet => 'Wala';
+
+  @override
+  String get changedBadge => 'Binago sa pagsusuri';
+
+  @override
+  String get todayAll => 'Ngayon · lahat ng manggagawa';
+
+  @override
+  String get todayLabel => 'Ngayon';
+
+  @override
+  String get errAlreadyTimedOut => 'Nakapag-time out ka na ngayong araw.';
+
+  @override
+  String get errDayClosed =>
+      'Naka-save na ang araw na ito at hindi na mababago.';
+
+  @override
+  String get errOperationNotAllowed =>
+      'Wala ang operasyong ito sa listahan ng trabaho mo.';
+
+  @override
+  String get errRatePending =>
+      'May mga linyang wala pang presyo. Ipalagay muna ito sa Super Admin.';
+
+  @override
+  String get errAlreadyPaid => 'Bayad na ang hiling na ito.';
+
+  @override
+  String get loadFailed =>
+      'Hindi makuha ang datos mo. Tingnan ang internet at subukang muli.';
+
+  @override
+  String get tryAgain => 'Subukang muli';
+
+  @override
+  String get notSavedTryAgain =>
+      'Hindi na-save. Tingnan ang internet at subukang muli.';
+
+  @override
+  String get noticesTitle => 'Mga binago ng admin';
+
+  @override
+  String get noticesNone => 'Wala pang binago.';
+
+  @override
+  String noticeEdited(String name, String date) {
+    return 'Binago ni $name ang output mo noong $date.';
+  }
+
+  @override
+  String noticeAdded(String name, String date) {
+    return 'Nagdagdag si $name ng linya sa output mo noong $date.';
+  }
+
+  @override
+  String noticeRemoved(String name, String date) {
+    return 'Nagtanggal si $name ng linya sa output mo noong $date.';
+  }
+
+  @override
+  String noticesButton(int count) {
+    return 'Mga binago ng admin ($count bago)';
+  }
+
+  @override
+  String get allowTimeInAgain => 'Payagang mag-time in ulit (pansubok)';
+
+  @override
+  String timeInAgainAllowed(String name) {
+    return 'Puwede nang mag-time in ulit si $name ngayong araw.';
+  }
+
+  @override
+  String get timeInAgainWaiting =>
+      'Pinayagan nang mag-time in ulit – hinihintay ang empleyado';
+
+  @override
+  String get testingOnly => 'Pansubok lang – aalisin pagkatapos ng testing.';
+
+  @override
+  String waitingToSync(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'May $count pagbabagong naka-save sa phone na ito. Ipapadala ang mga ito kapag may internet na.',
+      one: 'May 1 pagbabagong naka-save sa phone na ito. Ipapadala ito kapag may internet na.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBar => 'Wala kang internet';
+
+  @override
+  String get savedOffline => 'Na-save nang offline';
 }

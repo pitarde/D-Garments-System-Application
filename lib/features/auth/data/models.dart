@@ -167,6 +167,18 @@ enum AppError {
   weakPassword,
   wrongOldPassword,
   samePassword,
+  // Module 2 (server codes from migration 10).
+  alreadyTimedOut,
+  dayClosed,
+  zeroReasonRequired,
+  requestOpen,
+  nothingToRequest,
+  operationNotAllowed,
+  piecesInvalid,
+  notYourRequest,
+  ratePending,
+  alreadyPaid,
+  noRateForPaid,
 }
 
 /// Password rule for app accounts: the same as the Super Admin's (confirmed by

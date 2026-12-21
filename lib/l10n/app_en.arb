@@ -172,5 +172,511 @@
   "forgotOldPassword": "Forgot your old password?",
   "oldPasswordRequired": "Type your old password.",
   "logoutOfflineTitle": "No internet – you are still signed in",
-  "logoutOfflineBody": "Logging out needs internet, so nothing on this phone is lost. Connect to Wi-Fi or mobile data, then tap Log out again."
+  "logoutOfflineBody": "Logging out needs internet, so nothing on this phone is lost. Connect to Wi-Fi or mobile data, then tap Log out again.",
+  "navRecordInput": "Record Input",
+  "navYourOutput": "Your Output",
+  "recordSubtitle": "Time in, record your finished work, then time out to save your day.",
+  "todayDate": "Today · {date}",
+  "@todayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notTimedIn": "Not timed in yet",
+  "notTimedInHelp": "Time in when you start work.",
+  "recordingToday": "Recording today",
+  "statusNotStarted": "Not started",
+  "statusRecording": "Recording",
+  "statusAwaitingDina": "Awaiting Dina",
+  "timedInAt": "Time in · {time}",
+  "@timedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeInOut": "Time in {start} · Time out {end}",
+  "@timeInOut": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "timeIn": "Time in",
+  "timeOutSubmit": "Time out",
+  "addOutput": "Add output",
+  "editOutput": "Edit output",
+  "editEntry": "Edit",
+  "todaysOutput": "Today's output",
+  "entryCount": "{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}",
+  "@entryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noOutputYet": "No output recorded yet. Add your work as you finish it.",
+  "recordStartHint": "Time in first to start recording your work.",
+  "recordingHint": "You can still edit entries until you time out.",
+  "piecesCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@piecesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "styleLabel": "Style",
+  "operationLabel": "Operation",
+  "piecesLabel": "Finished pieces",
+  "piecesHint": "Number of pieces",
+  "piecesInvalid": "Enter a whole number above 0.",
+  "chooseStyle": "Choose a style",
+  "chooseOperation": "Choose an operation",
+  "chooseStyleFirst": "Choose a style first",
+  "saveOutput": "Save output",
+  "deleteEntry": "Delete entry",
+  "deleteEntryTitle": "Delete this entry?",
+  "deleteEntryBody": "{operation} · {pieces} will be removed from today.",
+  "@deleteEntryBody": {
+    "placeholders": {
+      "operation": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "searchLabel": "Search",
+  "pickerRecent": "Recent",
+  "pickerAllStyles": "All styles",
+  "pickerAllOperations": "All operations",
+  "pickerOperationsFor": "Operations for {style}",
+  "@pickerOperationsFor": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerNoMatch": "Nothing matches your search.",
+  "pickerNoOperations": "This style has no operations yet. Ask Dina to add them.",
+  "timeOutTitle": "Time out?",
+  "timeOutBody": "Your entries are saved to your record. You can't change them after this, and you can't time in again today.",
+  "keepWorking": "Keep working",
+  "zeroTitle": "Time out with no output?",
+  "zeroBody": "You recorded no pieces today. Tell Dina why.",
+  "zeroReasonLabel": "Reason",
+  "zeroReasonHint": "Example: no cut pieces were ready",
+  "zeroReasonRequired": "Enter a reason before timing out.",
+  "submittedReceipt": "Day saved at {time}. When you want to be paid, tap the payment button on Your Output.",
+  "@submittedReceipt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "submittedZeroReceipt": "Your day with no output was saved at {time}.",
+  "@submittedZeroReceipt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "submitFailed": "Not saved. Check your internet, then tap Time out again. Your entries are kept.",
+  "daySubmitted": "Day recorded",
+  "todayPaidNote": "Today's output is paid. You can see it in History.",
+  "dayPaidHint": "You can time in again tomorrow.",
+  "daySubmittedHint": "You can time in again tomorrow. This day is in Your Output.",
+  "sampleDataNote": "Sample data for testing the design: nothing is saved yet, and the rates are not final.",
+  "outputSubtitle": "Your work and earnings, day by day.",
+  "thisWeek": "This week · {range}",
+  "@thisWeek": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedLabel": "Estimated",
+  "colPieces": "Pieces",
+  "colRate": "Rate",
+  "colAmount": "Amount",
+  "totalLabel": "Total",
+  "ratePending": "Rate pending",
+  "ratePendingNote": "Some operations have no rate yet, so they are not in the total.",
+  "correctedFrom": "Changed {was} to {now}",
+  "@correctedFrom": {
+    "placeholders": {
+      "was": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "zeroDayNote": "No pieces recorded. Reason: {reason}",
+  "@zeroDayNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "noDaysYet": "No days recorded yet. Time in on Record Input to start.",
+  "stillRecording": "Still recording. Time out on Record Input to save this day.",
+  "estimatedNote": "Estimated until Dina pays it.",
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "filterAll": "All",
+  "filterLabel": "Show days",
+  "noDaysForFilter": "No days with this status.",
+  "openDayDetails": "Open the details for {date}",
+  "closeLabel": "Close",
+  "scrollForMore": "Scroll to see all outputs.",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@openDayDetails": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "submitShort": "Submit",
+  "statusRecorded": "Recorded",
+  "statusPaid": "Paid",
+  "paidLabel": "Paid",
+  "unpaidLabel": "Not yet paid",
+  "askPaymentNote": "To get paid, tap the round payment button below.",
+  "requestPayment": "Request payment",
+  "requestTitle": "Request payment?",
+  "requestBody": "{days} ({amount}) go to Dina for review. You can't cancel after sending.",
+  "openRequestTitle": "Payment request",
+  "nothingToRequest": "Nothing to request yet. Time out a day first.",
+  "todayNotIncluded": "Today is not included until you time out.",
+  "waitForPayment": "You can request again after Dina pays this one.",
+  "requestFailed": "Not sent. Check your internet and try again.",
+  "paidHistory": "Paid history",
+  "noPaymentsYet": "No payments yet.",
+  "paidOn": "Paid {date}",
+  "requestTotal": "Total",
+  "noteLabel": "Note",
+  "daysIncluded": "Days included",
+  "sampleTools": "Test tools – sample only, removed when the app is connected:",
+  "sampleDinaCorrects": "Dina corrects a number",
+  "sampleDinaPays": "Dina pays",
+  "@requestBody": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllPaid": "See all ({count})",
+  "@seeAllPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navHistory": "History",
+  "historySubtitle": "What Dina has paid you, newest first.",
+  "navRequests": "Requests",
+  "navEmployees": "Employees",
+  "adminHomeSubtitle": "What needs your attention today.",
+  "requestsWaiting": "Payment requests waiting",
+  "pricedSoFar": "{amount} priced so far",
+  "todayRecording": "Recording",
+  "todayTimedOut": "Timed out",
+  "todayNotIn": "Not timed in",
+  "warningsTitle": "Warnings",
+  "ratePendingWarning": "{count, plural, =1{1 request has} other{{count} requests have}} a line without a price. It can't be paid until the Super Admin sets the price.",
+  "zeroDaysWarning": "{count, plural, =1{1 day} other{{count} days}} with no output (reason given) in waiting requests.",
+  "noWarnings": "Nothing needs attention.",
+  "requestsTitle": "Payment requests",
+  "requestsSubtitle": "Check the output, then pay. Oldest requests first.",
+  "filterAwaiting": "Awaiting",
+  "searchEmployee": "Search employee",
+  "noRequestsWaiting": "No requests waiting.",
+  "ratePendingCount": "{count} without price",
+  "adjustedBy": "Adjusted by {name}",
+  "reviewerLabel": "Reviewing",
+  "nobodyYet": "Nobody yet",
+  "requestTotalLabel": "Request total",
+  "paidLine": "Paid {amount} · {date}",
+  "adjustedNote": "Adjusted {date} · was {amount}",
+  "ratePendingBlock": "{count, plural, =1{1 line has} other{{count} lines have}} no price. Ask the Super Admin to set it before payment.",
+  "otherReviewing": "{name} is reviewing this request. You can look, but you can't change or pay it.",
+  "daysInRequest": "Days in this request",
+  "markAsPaid": "Mark as paid",
+  "tapToCheck": "Tap to check the lines",
+  "pricedForDay": "Priced output for this day",
+  "lineCount": "{count, plural, =1{1 line} other{{count} lines}}",
+  "operationsRecorded": "Operations recorded",
+  "ratePerPiece": "Rate / piece",
+  "lineActions": "Actions for {operation}",
+  "editLine": "Edit line",
+  "deleteLine": "Delete line",
+  "addMissingLine": "Add missing line",
+  "editLineTitle": "Edit output line",
+  "lineFormNote": "The employee will see this change and get a notification.",
+  "deleteLineTitle": "Delete this line?",
+  "deleteLineBody": "{line} will be removed. The employee will see this change.",
+  "addedInReview": "Added in review",
+  "changedFromLine": "Changed from {what}",
+  "removedLine": "Removed: {what}",
+  "noRateForPaid": "This line has no price. Ask the Super Admin to set it before changing a paid request.",
+  "notYourRequest": "Another admin is reviewing this request.",
+  "markPaidTitle": "Mark request as paid?",
+  "markPaidBody": "Full payment of {amount} to {name}. Today's date is saved as the paid date. This can't be undone.",
+  "noteOptional": "Note (optional)",
+  "noteHint": "e.g. GCash reference",
+  "paidSuccess": "Paid {amount} to {name}.",
+  "payFailed": "Not saved. Check your internet and try again. Nothing was paid twice.",
+  "employeesSubtitle": "Find an employee and check their records.",
+  "searchName": "Search name",
+  "allJobRoles": "All job roles",
+  "noEmployeesMatch": "No employees match.",
+  "requestWaitingBadge": "Request waiting",
+  "unpaidAmount": "Not yet paid: {amount}",
+  "profileReadOnly": "Profile (read only – the Super Admin edits accounts)",
+  "unrequestedDays": "Days not yet requested",
+  "noUnrequestedDays": "No days waiting to be requested.",
+  "noOpenRequest": "No request waiting.",
+  "openRequestTitleAdmin": "Request waiting for payment",
+  "notSet": "Not set",
+  "@pricedSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@ratePendingWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@zeroDaysWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ratePendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adjustedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@paidLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@adjustedNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@ratePendingBlock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@otherReviewing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lineActions": {
+    "placeholders": {
+      "operation": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteLineBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@changedFromLine": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@removedLine": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@markPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@paidSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@unpaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changedBadge": "Changed in review",
+  "todayAll": "Today · all workers",
+  "todayLabel": "Today",
+  "errAlreadyTimedOut": "You already timed out today.",
+  "errDayClosed": "This day is already saved and can't be changed.",
+  "errOperationNotAllowed": "This operation is not in your job role's list.",
+  "errRatePending": "Some lines have no price yet. Ask the Super Admin to set it first.",
+  "errAlreadyPaid": "This request is already paid.",
+  "loadFailed": "Could not load your data. Check your internet and try again.",
+  "tryAgain": "Try again",
+  "notSavedTryAgain": "Not saved. Check your internet and try again.",
+  "noticesTitle": "Changes by the admin",
+  "noticesNone": "No changes yet.",
+  "noticeEdited": "{name} changed your output on {date}.",
+  "noticeAdded": "{name} added a line to your output on {date}.",
+  "noticeRemoved": "{name} removed a line from your output on {date}.",
+  "noticesButton": "Changes by the admin ({count} new)",
+  "allowTimeInAgain": "Allow time in again (testing)",
+  "timeInAgainAllowed": "{name} can time in again today.",
+  "timeInAgainWaiting": "Time in again allowed – waiting for the employee",
+  "testingOnly": "Testing only – will be removed after testing.",
+  "@noticeEdited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeInAgainAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticesButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingToSync": "{count, plural, =1{1 change is saved on this phone. It will be sent when you're online.} other{{count} changes are saved on this phone. They will be sent when you're online.}}",
+  "offlineBar": "You're offline",
+  "savedOffline": "Saved offline",
+  "@waitingToSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
