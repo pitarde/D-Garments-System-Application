@@ -33,6 +33,18 @@ final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
 
+/// The signed-in person's id (null when signed out).
+///
+/// SECURITY RULE (Ken, M4-09, 2026-12-21 – "save this always"): every
+/// provider that holds a person's data (output, payments, notices, Dina's
+/// requests and employees, counts) must WATCH this, so another account on
+/// the same phone never sees that data. The person's own data comes back
+/// when they sign in again (kept on the phone under their own id).
+final signedInUserIdProvider = Provider<String?>((ref) {
+  final s = ref.watch(authControllerProvider);
+  return s is SignedIn ? s.profile.id : null;
+});
+
 /// Ken's login rules (Sprint 1): the registered Gmail with its password, or
 /// Google sign-in (the quick way); Forgot password emails a code;
 /// stay signed in until Log out; automatic log-out after 15 days unused;

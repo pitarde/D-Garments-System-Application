@@ -76,6 +76,7 @@ AppException mapError(Object e) {
     'RATE_PENDING': AppError.ratePending,
     'ALREADY_PAID': AppError.alreadyPaid,
     'NO_RATE_FOR_PAID': AppError.noRateForPaid,
+    'TIME_IN_TOO_EARLY': AppError.timeInTooEarly,
   };
   for (final MapEntry(key: code, value: error) in codes.entries) {
     if (text.contains(code)) return AppException(error);

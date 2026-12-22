@@ -79,6 +79,7 @@ class DayCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           DayStatusBadge(day.status),
+                          if (day.autoTimedOut) const AutoTimeOutBadge(),
                           Text(
                             l10n.piecesCount(earnings.pieces),
                             style: t.bodySmall?.copyWith(color: Brand.muted),
@@ -153,6 +154,13 @@ class _DayDetailsDialog extends StatelessWidget {
                   DayStatusBadge(day.status),
                 ],
               ),
+              if (day.autoTimedOut) ...[
+                const SizedBox(height: 6),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: AutoTimeOutBadge(),
+                ),
+              ],
               const SizedBox(height: 4),
               Text(
                 [
@@ -180,7 +188,9 @@ class _DayDetailsDialog extends StatelessWidget {
                           Text(
                             day.zeroReason == null
                                 ? l10n.noOutputYet
-                                : l10n.zeroDayNote(day.zeroReason!),
+                                : l10n.zeroDayNote(
+                                    zeroReasonText(l10n, day.zeroReason!),
+                                  ),
                             style: t.bodyMedium,
                           )
                         else

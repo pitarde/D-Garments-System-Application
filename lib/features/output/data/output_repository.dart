@@ -102,10 +102,13 @@ abstract class OutputRepository {
   Future<void> markNoticesRead();
 }
 
+/// One repository per signed-in person (Ken's M4-09 security rule): its
+/// phone copy and waiting actions are stored under that person's id only.
 final outputRepositoryProvider = Provider<OutputRepository>(
   (ref) => SupabaseOutputRepository(
     Supabase.instance.client,
     ref.read(sharedPreferencesProvider),
+    ref.watch(signedInUserIdProvider),
   ),
 );
 
@@ -171,6 +174,7 @@ WorkDay dayFromJson(
     id: m['id'] as String,
     sessionNo: m['session_no'] as int? ?? 1,
     savedOffline: m['saved_offline'] as bool? ?? false,
+    autoTimedOut: m['auto_timed_out'] as bool? ?? false,
     date: _date(m['work_date']),
     status: _status(m['status']),
     timeIn: _time(m['time_in']),
@@ -240,12 +244,15 @@ OutputSnapshot employeeSnapshotFromJson(Map<String, dynamic> j) {
 }
 
 class SupabaseOutputRepository implements OutputRepository {
-  SupabaseOutputRepository(this._db, this._prefs);
+  SupabaseOutputRepository(this._db, this._prefs, this._owner);
   final SupabaseClient _db;
   final SharedPreferences _prefs;
 
-  /// Kept per signed-in person, so two accounts on one phone never mix.
-  String get _me => _db.auth.currentUser?.id ?? 'none';
+  /// The person this repository belongs to (fixed when it is made), so two
+  /// accounts on one phone never mix – also for work still running when
+  /// someone logs out.
+  final String? _owner;
+  String get _me => _owner ?? 'none';
   String get _cacheKey => 'output_cache_$_me';
   String get _pendingKey => 'output_pending_$_me';
 
@@ -294,7 +301,7 @@ class SupabaseOutputRepository implements OutputRepository {
 
   @override
   void Function() listen(void Function() onChange) {
-    final me = _db.auth.currentUser?.id;
+    final me = _owner;
     if (me == null) return () {};
     final channel = _db.channel('employee-$me');
     for (final table in ['work_days', 'payment_requests', 'output_changes']) {

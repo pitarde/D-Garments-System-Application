@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'dart:math' as math;
 
+import 'package:d_garments_app/features/home/badges.dart';
 import 'package:d_garments_app/features/admin/data/admin_repository.dart';
 import 'package:d_garments_app/features/output/data/output_repository.dart';
 import 'package:d_garments_app/app.dart';
@@ -191,6 +192,10 @@ Future<(FakeAuth, FakeSignup, SharedPreferences)> pumpApp(
   final sp = await SharedPreferences.getInstance();
   final a = auth ?? FakeAuth();
   final s = signup ?? FakeSignup();
+  // One stand-in repository per account, like the app (Ken's M4-09 rule).
+  final outputRepos = <String?, SampleOutputRepository>{};
+  final adminRepos = <String?, SampleAdminRepository>{};
+  final badgeRepos = <String?, SampleBadgeRepository>{};
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null, // same as the app: no silent retries
@@ -200,10 +205,22 @@ Future<(FakeAuth, FakeSignup, SharedPreferences)> pumpApp(
         signupRepositoryProvider.overrideWithValue(s),
         if (now != null) clockProvider.overrideWithValue(() => now),
         outputRepositoryProvider.overrideWith(
-          (ref) => SampleOutputRepository(clock: ref.read(clockProvider)),
+          (ref) => outputRepos.putIfAbsent(
+            ref.watch(signedInUserIdProvider),
+            () => SampleOutputRepository(clock: ref.read(clockProvider)),
+          ),
         ),
         adminRepositoryProvider.overrideWith(
-          (ref) => SampleAdminRepository(clock: ref.read(clockProvider)),
+          (ref) => adminRepos.putIfAbsent(
+            ref.watch(signedInUserIdProvider),
+            () => SampleAdminRepository(clock: ref.read(clockProvider)),
+          ),
+        ),
+        badgeRepositoryProvider.overrideWith(
+          (ref) => badgeRepos.putIfAbsent(
+            ref.watch(signedInUserIdProvider),
+            SampleBadgeRepository.new,
+          ),
         ),
       ],
       child: const DGarmentsApp(),
@@ -412,6 +429,51 @@ void main() {
     expect(auth.touches, 1);
     expect(sp.getString('recent_accounts'), contains('maria@gmail.com'));
   });
+
+  testWidgets(
+    "M4-09 security: another account on the same phone never sees the first one's data",
+    (t) async {
+      final auth = FakeAuth()..userId = 'u1';
+      await pumpApp(t, auth: auth, now: DateTime(2026, 12, 19, 8));
+      expect(find.text('Hello, Maria Reyes'), findsOneWidget);
+      await tapOn(t, find.text('Time in'));
+      await t.pumpAndSettle();
+      expect(find.text('Recording today'), findsOneWidget);
+
+      Future<void> logOut() async {
+        await openProfile(t);
+        await tapOn(t, find.text('Log out'));
+        await t.pumpAndSettle();
+        await t.tap(find.widgetWithText(FilledButton, 'Log out'));
+        await t.pumpAndSettle();
+      }
+
+      // Maria logs out; a new account (Apple) signs in on the same phone.
+      await logOut();
+      final maria = auth.profile;
+      auth.profile = const Profile(
+        id: 'u2',
+        fullName: 'Apple Cruz',
+        email: 'apple@gmail.com',
+        role: UserRole.employee,
+        workerType: WorkerType.inside,
+        jobRoleName: 'Sewer',
+      );
+      await tapOn(t, find.text('Sign in with Google'));
+      await t.pumpAndSettle();
+      expect(find.text('Hello, Apple Cruz'), findsOneWidget);
+      expect(find.text('Recording today'), findsNothing);
+      expect(find.text('Not timed in yet'), findsOneWidget);
+
+      // Maria signs in again: her own day is back.
+      await logOut();
+      auth.profile = maria;
+      await tapOn(t, find.text('Sign in with Google'));
+      await t.pumpAndSettle();
+      expect(find.text('Hello, Maria Reyes'), findsOneWidget);
+      expect(find.text('Recording today'), findsOneWidget);
+    },
+  );
 
   testWidgets('Log out asks first, then shows recent accounts', (t) async {
     final auth = FakeAuth()..userId = 'u1';

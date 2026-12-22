@@ -1214,4 +1214,388 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedOffline => 'Saved offline';
+
+  @override
+  String get autoTimeOutBadge => 'Auto time out';
+
+  @override
+  String get autoTimeOutReasonText =>
+      'Forgot to time out (auto time out at 12:00 AM)';
+
+  @override
+  String get timeInOpensAt5 => 'Time in opens at 5:00 AM';
+
+  @override
+  String get navAnalytics => 'Analytics';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get anWorkValue => 'Value of work';
+
+  @override
+  String get anWorkDays => 'Work days';
+
+  @override
+  String get anUnpaidNow => 'Not paid yet (now)';
+
+  @override
+  String anWorkersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count employees',
+      one: '1 employee',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anPaidPeriod(Object amount) {
+    return 'Paid in this period: $amount';
+  }
+
+  @override
+  String anMore(Object percent) {
+    return '$percent% more than before';
+  }
+
+  @override
+  String anLess(Object percent) {
+    return '$percent% less than before';
+  }
+
+  @override
+  String get anSame => 'Same as before';
+
+  @override
+  String get anNoCompare => 'Nothing to compare with yet';
+
+  @override
+  String anComparedWith(Object from, Object to) {
+    return '\"Before\" is $from to $to.';
+  }
+
+  @override
+  String anUnpricedNote(Object count) {
+    return 'Lines without a price are not in the value: $count.';
+  }
+
+  @override
+  String get anHappened => 'What happened';
+
+  @override
+  String get anMeasure => 'Show in the chart';
+
+  @override
+  String get anPerDay => 'Output per day';
+
+  @override
+  String get anPerWeek => 'Output per week';
+
+  @override
+  String anWeekOf(Object date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get anNoWork => 'No output recorded in this period.';
+
+  @override
+  String get anNextWeek => 'What may come next week';
+
+  @override
+  String anAbout(Object value) {
+    return 'About $value';
+  }
+
+  @override
+  String anAboutPieces(Object count) {
+    return 'About $count pieces';
+  }
+
+  @override
+  String anForecastHow(Object count) {
+    return 'Average of the last $count full weeks. An estimate, not a promise.';
+  }
+
+  @override
+  String anNotEnough(Object count) {
+    return 'Not enough data yet. A prediction needs at least 2 full weeks (Monday to Sunday); there are $count now.';
+  }
+
+  @override
+  String get anDo => 'What to do';
+
+  @override
+  String get anNothingToDo => 'Nothing needs action right now.';
+
+  @override
+  String anDoLowOutput(Object name, Object percent) {
+    return 'Ask what slowed $name down: $percent% below their usual per day.';
+  }
+
+  @override
+  String anDoLowOutputZero(Object name, Object percent, Object zeroDays) {
+    return 'Ask what slowed $name down: $percent% below their usual per day. Days without output: $zeroDays.';
+  }
+
+  @override
+  String anDoOperationBehind(
+    Object style,
+    Object operation,
+    Object pieces,
+    Object middle,
+  ) {
+    return 'Put more work on $style · $operation: only $pieces pieces, while the other operations of this style are around $middle.';
+  }
+
+  @override
+  String anDoForgotTimeOut(Object name, Object count) {
+    return 'Remind $name to time out. Times forgotten: $count.';
+  }
+
+  @override
+  String get anWhy => 'Why it changed';
+
+  @override
+  String get anChangeTotal => 'Change in the value of work';
+
+  @override
+  String get anFromDays => 'Because of the number of work days';
+
+  @override
+  String get anFromPerDay => 'Because of the output per work day';
+
+  @override
+  String anBeforeNow(Object before, Object now) {
+    return '($before before, $now now)';
+  }
+
+  @override
+  String get anEmployees => 'Employees against their own usual';
+
+  @override
+  String get anLowRule =>
+      'Low = 20% or more below the employee\'s own average per day in the 4 weeks before. A day still being recorded is not counted.';
+
+  @override
+  String get anPerDayShort => 'Per day';
+
+  @override
+  String get anUsual => 'Usual per day';
+
+  @override
+  String get anLow => 'Low';
+
+  @override
+  String get anNoUsual => 'No usual yet';
+
+  @override
+  String get anOperations => 'Output per operation';
+
+  @override
+  String get anBehind => 'Behind';
+
+  @override
+  String anBefore(Object count) {
+    return '$count before';
+  }
+
+  @override
+  String get repContents =>
+      'The file has the summary, employees, operations, payments, every output line and every work day of the period.';
+
+  @override
+  String get repMaking => 'Making the file…';
+
+  @override
+  String get repFailed => 'The file could not be made. Try again.';
+
+  @override
+  String get repReportTitle => 'Production and payment report';
+
+  @override
+  String get repArchiveTitle => '3-week archive';
+
+  @override
+  String repSubtitle(Object from, Object to, Object made) {
+    return '$from to $to · Records as of $made';
+  }
+
+  @override
+  String repPage(Object page, Object pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get repNothing => 'Nothing in this period';
+
+  @override
+  String get repSummary => 'Summary';
+
+  @override
+  String get repItem => 'Item';
+
+  @override
+  String get repValue => 'Total';
+
+  @override
+  String get repEmployees => 'Employees';
+
+  @override
+  String get repOperations => 'Operations';
+
+  @override
+  String get repPayments => 'Payments';
+
+  @override
+  String get repLines => 'Output lines';
+
+  @override
+  String get repDays => 'Work days (detail)';
+
+  @override
+  String get repUnpriced => 'Lines without a price';
+
+  @override
+  String get repPaidOn => 'Paid on';
+
+  @override
+  String get repMethod => 'Method';
+
+  @override
+  String get repRequestedOn => 'Requested';
+
+  @override
+  String get repPaidBy => 'Paid by';
+
+  @override
+  String repAdjusted(Object name, Object amount) {
+    return 'Adjusted by $name, was PHP $amount';
+  }
+
+  @override
+  String get repTimeIn => 'Time in';
+
+  @override
+  String get repTimeOut => 'Time out';
+
+  @override
+  String get repArchives => 'Automatic 3-week archives';
+
+  @override
+  String get repArchivesHelp =>
+      'Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.';
+
+  @override
+  String repNextArchive(Object from, Object to, Object on) {
+    return 'Next archive: $from to $to, saved on $on.';
+  }
+
+  @override
+  String get repNoArchives => 'No archive yet.';
+
+  @override
+  String get colEmployee => 'Employee';
+
+  @override
+  String get colJobRole => 'Job role';
+
+  @override
+  String get colWorkerType => 'Worker type';
+
+  @override
+  String get colDays => 'Days';
+
+  @override
+  String get colStyle => 'Style';
+
+  @override
+  String get colOperation => 'Operation';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get colDate => 'Date';
+
+  @override
+  String get colNotes => 'Notes';
+
+  @override
+  String get colPaid => 'Paid';
+
+  @override
+  String get filterPeriod => 'Period';
+
+  @override
+  String get periodThisWeek => 'This week (Mon–Sun)';
+
+  @override
+  String get periodLastWeek => 'Last week';
+
+  @override
+  String get periodThisMonth => 'This month';
+
+  @override
+  String get periodLast30 => 'Last 30 days';
+
+  @override
+  String get periodCustom => 'Choose dates';
+
+  @override
+  String get analyticsTitle => 'Analytics';
+
+  @override
+  String get analyticsSubtitle =>
+      'How production is going and what to do next.';
+
+  @override
+  String get reportsSubtitle =>
+      'Share the records of any period as PDF or Excel.';
+
+  @override
+  String anDoPriceMissing(Object style, Object operation, Object count) {
+    return 'Ask the Super Admin to set the price of $style · $operation. Lines that can\'t be paid: $count.';
+  }
+
+  @override
+  String anDoRequestWaiting(Object name, Object days) {
+    return 'Review the payment request of $name. Days waiting: $days.';
+  }
+
+  @override
+  String get anTapBar => 'Tap a bar to see its value.';
+
+  @override
+  String anSeeAll(Object count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String get anShowFewer => 'Show fewer';
+
+  @override
+  String get repShareIt => 'Share PDF';
+
+  @override
+  String get repShareExcel => 'Share Excel';
+
+  @override
+  String repSharePdfOf(Object from, Object to) {
+    return 'PDF of $from to $to';
+  }
+
+  @override
+  String repShareExcelOf(Object from, Object to) {
+    return 'Excel of $from to $to';
+  }
+
+  @override
+  String get periodTooLong => 'Choose at most 366 days.';
+
+  @override
+  String get anOpenRequests => 'Open Requests';
 }

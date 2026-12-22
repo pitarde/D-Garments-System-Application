@@ -93,7 +93,12 @@ class RecordInputScreen extends ConsumerWidget {
     final entries = paid ? const <OutputEntry>[] : day.entries;
 
     final Widget? primary = day.status == DayStatus.notStarted
-        ? MainButton(label: l10n.timeIn, busy: s.loading, onPressed: c.timeIn)
+        ? MainButton(
+            // Before 5:00 AM the button says when Time in opens (Ken).
+            label: c.timeInOpen ? l10n.timeIn : l10n.timeInOpensAt5,
+            busy: s.loading,
+            onPressed: c.timeIn,
+          )
         : null;
     // Add output: a round plus button (Ken, 2026-12-19).
     final Widget? addButton = day.status == DayStatus.recording
@@ -154,7 +159,7 @@ class RecordInputScreen extends ConsumerWidget {
               paid
                   ? l10n.todayPaidNote
                   : day.entries.isEmpty
-                  ? '${l10n.submittedZeroReceipt(formatTime(context, day.timeOut!))}\n${l10n.zeroReasonLabel}: ${day.zeroReason}'
+                  ? '${l10n.submittedZeroReceipt(formatTime(context, day.timeOut!))}\n${l10n.zeroReasonLabel}: ${zeroReasonText(l10n, day.zeroReason ?? '')}'
                   : l10n.submittedReceipt(formatTime(context, day.timeOut!)),
               kind: BadgeKind.ok,
             ),

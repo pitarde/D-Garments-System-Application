@@ -1,4 +1,5 @@
 // Admin (Dina) screens – Module 2 UI test version with sample data.
+import 'package:d_garments_app/features/home/badges.dart';
 import 'package:d_garments_app/core/widgets/toast_host.dart';
 import 'package:d_garments_app/core/theme/app_theme.dart';
 import 'package:d_garments_app/features/admin/data/admin_repository.dart';
@@ -15,7 +16,11 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'output_test.dart' as o;
+
 import 'package:material_ui/material_ui.dart';
 
 const dina = Profile(
@@ -28,7 +33,10 @@ const dina = Profile(
 /// Saturday 19 Dec 2026, 8:00 AM.
 DateTime now = DateTime(2026, 12, 19, 8);
 
-ProviderContainer makeContainer() => ProviderContainer(
+ProviderContainer makeContainer([
+  List<Override> more = const [],
+  AuthController Function()? auth,
+]) => ProviderContainer(
   retry: (_, _) => null,
   overrides: [
     clockProvider.overrideWithValue(() => now),
@@ -39,6 +47,9 @@ ProviderContainer makeContainer() => ProviderContainer(
     adminRepositoryProvider.overrideWith(
       (ref) => SampleAdminRepository(clock: ref.read(clockProvider)),
     ),
+    badgeRepositoryProvider.overrideWith((ref) => SampleBadgeRepository()),
+    authControllerProvider.overrideWith(auth ?? () => o.SignedInAs(dina)),
+    ...more,
   ],
 );
 
@@ -46,11 +57,13 @@ Future<ProviderContainer> pumpAdmin(
   WidgetTester t, {
   Size size = const Size(400, 800),
   Locale locale = const Locale('en'),
+  List<Override> overrides = const [],
+  AuthController Function()? auth,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final container = makeContainer();
+  final container = makeContainer(overrides, auth);
   addTearDown(container.dispose);
   await t.pumpWidget(
     UncontrolledProviderScope(
@@ -94,39 +107,46 @@ FilledButton mainButton(WidgetTester t, String label) => t.widget<FilledButton>(
 );
 
 void main() {
-  testWidgets('Dina has Home, Requests, Employees and Profile; Home overview', (
-    t,
-  ) async {
-    await pumpAdmin(t);
-    for (final tab in ['Home', 'Requests', 'Employees', 'Profile']) {
+  testWidgets(
+    'Dina has Home, Requests, Employees, Analytics and Profile; Home overview',
+    (t) async {
+      await pumpAdmin(t);
+      for (final tab in [
+        'Home',
+        'Requests',
+        'Employees',
+        'Analytics',
+        'Profile',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(tab),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Hello, Dina Pitarde'), findsOneWidget);
+      expect(find.text('Payment requests waiting'), findsOneWidget);
+      expect(find.text('3'), findsWidgets); // 3 waiting; 3 recording
+      // Maria 210 + 67, Ana 120x0.83 + 120x0.83, Joel QC 50x0.42 (Polo Jack
+      // line has no rate) = 277 + 199.20 + 21 = 497.20.
+      expect(find.text('₱497.20 priced so far'), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(tab),
-        ),
+        find.textContaining('1 request has a line without a price'),
         findsOneWidget,
       );
-    }
-    expect(find.text('Hello, Dina Pitarde'), findsOneWidget);
-    expect(find.text('Payment requests waiting'), findsOneWidget);
-    expect(find.text('3'), findsWidgets); // 3 waiting; 3 recording
-    // Maria 210 + 67, Ana 120x0.83 + 120x0.83, Joel QC 50x0.42 (Polo Jack
-    // line has no rate) = 277 + 199.20 + 21 = 497.20.
-    expect(find.text('₱497.20 priced so far'), findsOneWidget);
-    expect(
-      find.textContaining('1 request has a line without a price'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('1 day with no output'), findsOneWidget);
-    // Inside and outside workers both time in (Ken): Recording 4 (Maria,
-    // Joel, Ana, Ben), Timed out 1 (Liza), Not timed in 2 (Mark, Rhea).
-    expect(find.text('Today · all workers'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+      expect(find.textContaining('1 day with no output'), findsOneWidget);
+      // Inside and outside workers both time in (Ken): Recording 4 (Maria,
+      // Joel, Ana, Ben), Timed out 1 (Liza), Not timed in 2 (Mark, Rhea).
+      expect(find.text('Today · all workers'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
 
-    await tapText(t, 'Payment requests waiting');
-    expect(find.text('Payment requests'), findsOneWidget);
-  });
+      await tapText(t, 'Payment requests waiting');
+      expect(find.text('Payment requests'), findsOneWidget);
+    },
+  );
 
   testWidgets('Requests: Awaiting oldest first, Paid 10 then See all, search', (
     t,

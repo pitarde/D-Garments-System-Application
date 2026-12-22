@@ -197,14 +197,26 @@ final outputControllerProvider =
 /// there is internet. The phone's time is used for Time in / Time out. When
 /// online, changes made elsewhere (Dina paying, Dina's corrections) arrive
 /// in real time.
+///
+/// SECURITY (Ken's M4-09 rule, 2026-12-21): every account's data is its own.
+/// The repository belongs to the signed-in person ([outputRepositoryProvider]
+/// watches [signedInUserIdProvider]); switching accounts on the same phone
+/// rebuilds this controller from nothing, and [_gen] stops any work still
+/// running for the previous account from touching the new one.
 class OutputController extends Notifier<OutputState> {
-  OutputRepository get _repo => ref.read(outputRepositoryProvider);
+  late OutputRepository _boundRepo;
+  OutputRepository get _repo => _boundRepo;
   DateTime _now() => ref.read(clockProvider)();
+
+  /// Changes every time the controller is rebuilt (another account signed in).
+  int _gen = 0;
 
   /// The last data from the server (or the copy kept on the phone).
   OutputSnapshot? _base;
   List<Map<String, dynamic>> _queue = [];
-  bool _flushing = false;
+
+  /// The generation whose queue is being sent (-1 = none).
+  int _flushing = -1;
   Timer? _retry;
   Timer? _debounce;
   void Function()? _unlisten;
@@ -215,11 +227,15 @@ class OutputController extends Notifier<OutputState> {
       _retry?.cancel();
       _debounce?.cancel();
       _unlisten?.call();
+      _unlisten = null;
     });
+    _boundRepo = ref.watch(outputRepositoryProvider);
+    final gen = ++_gen;
     final now = _now();
     _queue = _repo.pending();
     _base = _repo.cached();
     Future.microtask(() async {
+      if (gen != _gen) return;
       if (_base != null) _show();
       _unlisten = _repo.listen(_changedElsewhere);
       await sync();
@@ -253,16 +269,22 @@ class OutputController extends Notifier<OutputState> {
 
   /// Sends what is waiting, then reads everything again from the server.
   Future<void> sync() async {
+    final gen = _gen;
+    final repo = _repo;
     await _flush();
+    if (gen != _gen) return; // another account signed in meanwhile
     if (_queue.isNotEmpty) {
       _settle(loadError: false);
       return;
     }
     try {
-      _base = await _repo.load();
+      final snap = await repo.load();
+      if (gen != _gen) return;
+      _base = snap;
       _online(true);
       _show();
     } on AppException catch (e) {
+      if (gen != _gen) return;
       if (e.error == AppError.noInternet) _online(false);
       _settle(loadError: _base == null);
     }
@@ -283,14 +305,18 @@ class OutputController extends Notifier<OutputState> {
   /// reach the server (kept for later); an action the server refuses (its
   /// rules) is dropped with a toast so the rest can go.
   Future<void> _flush() async {
-    if (_flushing) return;
-    _flushing = true;
+    final gen = _gen;
+    if (_flushing == gen) return;
+    _flushing = gen;
+    final repo = _repo;
+    final queue = _queue;
     try {
-      while (_queue.isNotEmpty) {
-        final a = _queue.first;
+      while (queue.isNotEmpty && gen == _gen) {
+        final a = queue.first;
         try {
-          await _send(a);
+          await _send(a, repo);
         } on AppException catch (e) {
+          if (gen != _gen) return;
           if (e.error == AppError.noInternet || e.error == AppError.generic) {
             _online(false);
             return;
@@ -298,26 +324,28 @@ class OutputController extends Notifier<OutputState> {
           final error = e.error;
           _toast((l10n) => errorText(l10n, error));
         }
-        _queue.removeAt(0);
-        await _repo.savePending(_queue);
-        state = state.copyWith(pendingCount: _queue.length);
+        queue.removeAt(0);
+        // Saved under the owner's own key, even if another account signed in.
+        await repo.savePending(queue);
+        if (gen != _gen) return;
+        state = state.copyWith(pendingCount: queue.length);
       }
     } finally {
-      _flushing = false;
+      if (_flushing == gen) _flushing = -1;
     }
   }
 
-  Future<void> _send(Map<String, dynamic> a) {
+  Future<void> _send(Map<String, dynamic> a, OutputRepository repo) {
     DateTime at() => DateTime.parse(a['at'] as String);
     // Sent more than 2 minutes after it happened = recorded offline.
     bool late() => _now().difference(at()) > const Duration(minutes: 2);
     return switch (a['type']) {
-      'time_in' => _repo.timeIn(
+      'time_in' => repo.timeIn(
         id: a['id'] as String,
         at: at(),
         offline: late(),
       ),
-      'save_line' => _repo.saveLine(
+      'save_line' => repo.saveLine(
         id: a['id'] as String,
         dayId: a['day'] as String,
         style: a['style'] as String,
@@ -325,8 +353,8 @@ class OutputController extends Notifier<OutputState> {
         operationId: a['operation_id'] as String?,
         pieces: a['pieces'] as int,
       ),
-      'delete_line' => _repo.deleteLine(a['id'] as String),
-      'time_out' => _repo.timeOut(
+      'delete_line' => repo.deleteLine(a['id'] as String),
+      'time_out' => repo.timeOut(
         a['day'] as String,
         zeroReason: a['reason'] as String?,
         at: at(),
@@ -339,8 +367,10 @@ class OutputController extends Notifier<OutputState> {
   /// Adds an action to the queue (kept on the phone), shows it at once and
   /// tries to send it.
   Future<void> _enqueue(Map<String, dynamic> action) async {
+    final gen = _gen;
     _queue.add(action);
     await _repo.savePending(_queue);
+    if (gen != _gen) return;
     _show();
     await sync();
   }
@@ -438,8 +468,16 @@ class OutputController extends Notifier<OutputState> {
     );
   }
 
+  /// Before 5:00 AM (phone time) Time in is closed (Ken, 2026-12-21); the
+  /// server checks it too.
+  bool get timeInOpen => _now().hour >= timeInOpensHour;
+
   Future<void> timeIn() async {
     if (state.today.status != DayStatus.notStarted) return;
+    if (!timeInOpen) {
+      _toast((l10n) => l10n.timeInOpensAt5);
+      return;
+    }
     await _enqueue({
       'type': 'time_in',
       'id': newId(),
@@ -547,16 +585,22 @@ class OutputController extends Notifier<OutputState> {
   /// time; it cannot be cancelled (Ken).
   Future<bool> requestPayment() async {
     if (!canRequest) return false;
+    final gen = _gen;
+    final repo = _repo;
     state = state.copyWith(requesting: true);
     try {
       await _flush();
+      if (gen != _gen) return false;
       if (_queue.isNotEmpty) throw const AppException(AppError.noInternet);
-      await _repo.requestPayment();
+      await repo.requestPayment();
+      if (gen != _gen) return false;
       _online(true);
       await sync();
+      if (gen != _gen) return false;
       state = state.copyWith(requesting: false);
       return true;
     } catch (e) {
+      if (gen != _gen) return false;
       final error = e is AppException ? e.error : AppError.generic;
       if (error == AppError.noInternet) _online(false);
       _toast(
@@ -572,8 +616,10 @@ class OutputController extends Notifier<OutputState> {
   /// The employee opened the list of Dina's changes.
   Future<void> markNoticesRead() async {
     if (state.unreadNotices == 0) return;
+    final gen = _gen;
     try {
       await _repo.markNoticesRead();
+      if (gen != _gen) return;
       await sync();
     } catch (_) {
       // Marked next time; nothing is lost.

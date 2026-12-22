@@ -245,7 +245,9 @@ class _ReviewDayCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       day.entries.isEmpty && day.zeroReason != null
-                          ? l10n.zeroDayNote(day.zeroReason!)
+                          ? l10n.zeroDayNote(
+                              zeroReasonText(l10n, day.zeroReason!),
+                            )
                           : earnings.hasPending
                           ? l10n.ratePendingNote
                           : l10n.tapToCheck,
@@ -255,7 +257,7 @@ class _ReviewDayCard extends StatelessWidget {
                             : null,
                       ),
                     ),
-                    if (changed || day.savedOffline) ...[
+                    if (changed || day.savedOffline || day.autoTimedOut) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 6,
@@ -271,6 +273,7 @@ class _ReviewDayCard extends StatelessWidget {
                               l10n.savedOffline,
                               kind: BadgeKind.pending,
                             ),
+                          if (day.autoTimedOut) const AutoTimeOutBadge(),
                         ],
                       ),
                     ],

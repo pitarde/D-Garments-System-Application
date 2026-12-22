@@ -179,6 +179,8 @@ enum AppError {
   ratePending,
   alreadyPaid,
   noRateForPaid,
+  // Ken's time rule (2026-12-21).
+  timeInTooEarly,
 }
 
 /// Password rule for app accounts: the same as the Super Admin's (confirmed by

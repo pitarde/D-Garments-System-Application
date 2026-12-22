@@ -920,3 +920,19 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
     );
   }
 }
+
+/// The zero-output reason in the app language: the server's automatic
+/// "Forgot to time out" reason is shown translated (Ken, 2026-12-21).
+String zeroReasonText(AppLocalizations l10n, String reason) =>
+    reason == autoTimeOutReason ? l10n.autoTimeOutReasonText : reason;
+
+/// Marks a day closed automatically at 12:00 AM (Ken, 2026-12-21).
+class AutoTimeOutBadge extends StatelessWidget {
+  const AutoTimeOutBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => StatusBadge(
+    AppLocalizations.of(context).autoTimeOutBadge,
+    kind: BadgeKind.pending,
+  );
+}

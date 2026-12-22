@@ -102,6 +102,7 @@ class WorkDay {
     this.id,
     this.sessionNo = 1,
     this.savedOffline = false,
+    this.autoTimedOut = false,
     required this.date,
     required this.status,
     this.timeIn,
@@ -120,6 +121,10 @@ class WorkDay {
   /// Recorded without internet and synced later: the times are the phone's
   /// (Ken, 2026-12-20). Dina sees a "Saved offline" mark.
   final bool savedOffline;
+
+  /// Forgot to time out: the server closed the day at 12:00 AM (Ken,
+  /// 2026-12-21). Everyone sees an "Auto time out" mark.
+  final bool autoTimedOut;
 
   /// The business date (Asia/Manila), time part ignored.
   final DateTime date;
@@ -149,6 +154,7 @@ class WorkDay {
     id: id,
     sessionNo: sessionNo,
     savedOffline: savedOffline,
+    autoTimedOut: autoTimedOut,
     date: date,
     status: status ?? this.status,
     timeIn: timeIn ?? this.timeIn,
@@ -158,6 +164,12 @@ class WorkDay {
     removed: removed ?? this.removed,
   );
 }
+
+/// The reason the server writes on an auto-timed-out day without output.
+const autoTimeOutReason = 'Forgot to time out (auto time out at 12:00 AM)';
+
+/// Time in opens at 5:00 AM, the garments' opening (Ken, 2026-12-21).
+const timeInOpensHour = 5;
 
 /// How Dina paid (from the employee's profile; Dina can change it).
 enum PayMethod { cash, gcash }
@@ -271,11 +283,11 @@ class OutputCatalog {
       style == null ? const [] : sortAZ(styles[style]?.keys ?? const []);
 
   /// A–Z, ignoring capitals (ties: exact text), like the portal and server.
-  static List<String> sortAZ(Iterable<String> names) => [...names]
-    ..sort((a, b) {
-      final c = a.toLowerCase().compareTo(b.toLowerCase());
-      return c != 0 ? c : a.compareTo(b);
-    });
+  static List<String> sortAZ(Iterable<String> names) =>
+      [...names]..sort((a, b) {
+        final c = a.toLowerCase().compareTo(b.toLowerCase());
+        return c != 0 ? c : a.compareTo(b);
+      });
 
   double? rateFor(String style, String operation) => styles[style]?[operation];
 

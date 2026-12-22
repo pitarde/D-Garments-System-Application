@@ -305,6 +305,7 @@ String errorText(AppLocalizations l10n, AppError error) => switch (error) {
   AppError.ratePending => l10n.errRatePending,
   AppError.alreadyPaid => l10n.errAlreadyPaid,
   AppError.noRateForPaid => l10n.noRateForPaid,
+  AppError.timeInTooEarly => l10n.timeInOpensAt5,
   AppError.generic => l10n.errorGeneric,
 };
 

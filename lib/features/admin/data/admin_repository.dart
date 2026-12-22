@@ -58,15 +58,22 @@ abstract class AdminRepository {
   Future<void> allowTimeInAgain(String employeeId);
 }
 
+/// One repository per signed-in admin (Ken's M4-09 security rule).
 final adminRepositoryProvider = Provider<AdminRepository>(
-  (ref) => SupabaseAdminRepository(Supabase.instance.client),
+  (ref) => SupabaseAdminRepository(
+    Supabase.instance.client,
+    ref.watch(signedInUserIdProvider),
+  ),
 );
 
 // ================================ Supabase ======================================
 
 class SupabaseAdminRepository implements AdminRepository {
-  SupabaseAdminRepository(this._db);
+  SupabaseAdminRepository(this._db, this._owner);
   final SupabaseClient _db;
+
+  /// The admin this repository belongs to (fixed when it is made).
+  final String? _owner;
 
   @override
   bool get isSample => false;
@@ -81,7 +88,7 @@ class SupabaseAdminRepository implements AdminRepository {
 
   @override
   void Function() listen(void Function() onChange) {
-    final channel = _db.channel('admin-${_db.auth.currentUser?.id}');
+    final channel = _db.channel('admin-${_owner ?? 'none'}');
     for (final table in [
       'work_days',
       'output_lines',

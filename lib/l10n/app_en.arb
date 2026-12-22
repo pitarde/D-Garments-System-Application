@@ -678,5 +678,275 @@
         "type": "int"
       }
     }
-  }
+  },
+  "autoTimeOutBadge": "Auto time out",
+  "autoTimeOutReasonText": "Forgot to time out (auto time out at 12:00 AM)",
+  "timeInOpensAt5": "Time in opens at 5:00 AM",
+  "navAnalytics": "Analytics",
+  "navReports": "Reports",
+  "anWorkValue": "Value of work",
+  "anWorkDays": "Work days",
+  "anUnpaidNow": "Not paid yet (now)",
+  "anWorkersCount": "{count, plural, =1{1 employee} other{{count} employees}}",
+  "@anWorkersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anPaidPeriod": "Paid in this period: {amount}",
+  "anMore": "{percent}% more than before",
+  "anLess": "{percent}% less than before",
+  "anSame": "Same as before",
+  "anNoCompare": "Nothing to compare with yet",
+  "anComparedWith": "\"Before\" is {from} to {to}.",
+  "@anComparedWith": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "anUnpricedNote": "Lines without a price are not in the value: {count}.",
+  "anHappened": "What happened",
+  "anMeasure": "Show in the chart",
+  "anPerDay": "Output per day",
+  "anPerWeek": "Output per week",
+  "anWeekOf": "Week of {date}",
+  "anNoWork": "No output recorded in this period.",
+  "anNextWeek": "What may come next week",
+  "anAbout": "About {value}",
+  "anAboutPieces": "About {count} pieces",
+  "anForecastHow": "Average of the last {count} full weeks. An estimate, not a promise.",
+  "anNotEnough": "Not enough data yet. A prediction needs at least 2 full weeks (Monday to Sunday); there are {count} now.",
+  "anDo": "What to do",
+  "anNothingToDo": "Nothing needs action right now.",
+  "anDoLowOutput": "Ask what slowed {name} down: {percent}% below their usual per day.",
+  "@anDoLowOutput": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
+  "anDoLowOutputZero": "Ask what slowed {name} down: {percent}% below their usual per day. Days without output: {zeroDays}.",
+  "@anDoLowOutputZero": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      },
+      "zeroDays": {
+        "type": "Object"
+      }
+    }
+  },
+  "anDoOperationBehind": "Put more work on {style} · {operation}: only {pieces} pieces, while the other operations of this style are around {middle}.",
+  "@anDoOperationBehind": {
+    "placeholders": {
+      "style": {
+        "type": "Object"
+      },
+      "operation": {
+        "type": "Object"
+      },
+      "pieces": {
+        "type": "Object"
+      },
+      "middle": {
+        "type": "Object"
+      }
+    }
+  },
+  "anDoForgotTimeOut": "Remind {name} to time out. Times forgotten: {count}.",
+  "@anDoForgotTimeOut": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "anWhy": "Why it changed",
+  "anChangeTotal": "Change in the value of work",
+  "anFromDays": "Because of the number of work days",
+  "anFromPerDay": "Because of the output per work day",
+  "anBeforeNow": "({before} before, {now} now)",
+  "@anBeforeNow": {
+    "placeholders": {
+      "before": {
+        "type": "Object"
+      },
+      "now": {
+        "type": "Object"
+      }
+    }
+  },
+  "anEmployees": "Employees against their own usual",
+  "anLowRule": "Low = 20% or more below the employee's own average per day in the 4 weeks before. A day still being recorded is not counted.",
+  "anPerDayShort": "Per day",
+  "anUsual": "Usual per day",
+  "anLow": "Low",
+  "anNoUsual": "No usual yet",
+  "anOperations": "Output per operation",
+  "anBehind": "Behind",
+  "anBefore": "{count} before",
+  "repContents": "The file has the summary, employees, operations, payments, every output line and every work day of the period.",
+  "repMaking": "Making the file…",
+  "repFailed": "The file could not be made. Try again.",
+  "repReportTitle": "Production and payment report",
+  "repArchiveTitle": "3-week archive",
+  "repSubtitle": "{from} to {to} · Records as of {made}",
+  "@repSubtitle": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "made": {
+        "type": "Object"
+      }
+    }
+  },
+  "repPage": "Page {page} of {pages}",
+  "@repPage": {
+    "placeholders": {
+      "page": {
+        "type": "Object"
+      },
+      "pages": {
+        "type": "Object"
+      }
+    }
+  },
+  "repNothing": "Nothing in this period",
+  "repSummary": "Summary",
+  "repItem": "Item",
+  "repValue": "Total",
+  "repEmployees": "Employees",
+  "repOperations": "Operations",
+  "repPayments": "Payments",
+  "repLines": "Output lines",
+  "repDays": "Work days (detail)",
+  "repUnpriced": "Lines without a price",
+  "repPaidOn": "Paid on",
+  "repMethod": "Method",
+  "repRequestedOn": "Requested",
+  "repPaidBy": "Paid by",
+  "repAdjusted": "Adjusted by {name}, was PHP {amount}",
+  "@repAdjusted": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "repTimeIn": "Time in",
+  "repTimeOut": "Time out",
+  "repArchives": "Automatic 3-week archives",
+  "repArchivesHelp": "Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.",
+  "repNextArchive": "Next archive: {from} to {to}, saved on {on}.",
+  "@repNextArchive": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "on": {
+        "type": "Object"
+      }
+    }
+  },
+  "repNoArchives": "No archive yet.",
+  "colEmployee": "Employee",
+  "colJobRole": "Job role",
+  "colWorkerType": "Worker type",
+  "colDays": "Days",
+  "colStyle": "Style",
+  "colOperation": "Operation",
+  "colStatus": "Status",
+  "colDate": "Date",
+  "colNotes": "Notes",
+  "colPaid": "Paid",
+  "filterPeriod": "Period",
+  "periodThisWeek": "This week (Mon–Sun)",
+  "periodLastWeek": "Last week",
+  "periodThisMonth": "This month",
+  "periodLast30": "Last 30 days",
+  "periodCustom": "Choose dates",
+  "analyticsTitle": "Analytics",
+  "analyticsSubtitle": "How production is going and what to do next.",
+  "reportsSubtitle": "Share the records of any period as PDF or Excel.",
+  "anDoPriceMissing": "Ask the Super Admin to set the price of {style} · {operation}. Lines that can't be paid: {count}.",
+  "@anDoPriceMissing": {
+    "placeholders": {
+      "style": {
+        "type": "Object"
+      },
+      "operation": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "anDoRequestWaiting": "Review the payment request of {name}. Days waiting: {days}.",
+  "@anDoRequestWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
+  "anTapBar": "Tap a bar to see its value.",
+  "anSeeAll": "See all ({count})",
+  "anShowFewer": "Show fewer",
+  "repShareIt": "Share PDF",
+  "repShareExcel": "Share Excel",
+  "repSharePdfOf": "PDF of {from} to {to}",
+  "@repSharePdfOf": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "repShareExcelOf": "Excel of {from} to {to}",
+  "@repShareExcelOf": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "periodTooLong": "Choose at most 366 days.",
+  "anOpenRequests": "Open Requests"
 }

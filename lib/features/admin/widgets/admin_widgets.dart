@@ -312,14 +312,23 @@ class _AdminDayDialogState extends ConsumerState<_AdminDayDialog> {
                 ),
               ),
               // Recorded without internet: the times are the phone's.
-              if (day.savedOffline)
+              // Auto time out: the day was closed at 12:00 AM (Ken).
+              if (day.savedOffline || day.autoTimedOut)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: StatusBadge(
-                      l10n.savedOffline,
-                      kind: BadgeKind.pending,
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (day.savedOffline)
+                          StatusBadge(
+                            l10n.savedOffline,
+                            kind: BadgeKind.pending,
+                          ),
+                        if (day.autoTimedOut) const AutoTimeOutBadge(),
+                      ],
                     ),
                   ),
                 ),
@@ -387,7 +396,9 @@ class _AdminDayDialogState extends ConsumerState<_AdminDayDialog> {
                             child: Text(
                               day.zeroReason == null
                                   ? l10n.noOutputYet
-                                  : l10n.zeroDayNote(day.zeroReason!),
+                                  : l10n.zeroDayNote(
+                                      zeroReasonText(l10n, day.zeroReason!),
+                                    ),
                               style: t.bodyMedium,
                             ),
                           ),

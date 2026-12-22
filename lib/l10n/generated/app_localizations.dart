@@ -2122,6 +2122,641 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved offline'**
   String get savedOffline;
+
+  /// No description provided for @autoTimeOutBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto time out'**
+  String get autoTimeOutBadge;
+
+  /// No description provided for @autoTimeOutReasonText.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to time out (auto time out at 12:00 AM)'**
+  String get autoTimeOutReasonText;
+
+  /// No description provided for @timeInOpensAt5.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in opens at 5:00 AM'**
+  String get timeInOpensAt5;
+
+  /// No description provided for @navAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get navAnalytics;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get navReports;
+
+  /// No description provided for @anWorkValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of work'**
+  String get anWorkValue;
+
+  /// No description provided for @anWorkDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Work days'**
+  String get anWorkDays;
+
+  /// No description provided for @anUnpaidNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet (now)'**
+  String get anUnpaidNow;
+
+  /// No description provided for @anWorkersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 employee} other{{count} employees}}'**
+  String anWorkersCount(int count);
+
+  /// No description provided for @anPaidPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in this period: {amount}'**
+  String anPaidPeriod(Object amount);
+
+  /// No description provided for @anMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% more than before'**
+  String anMore(Object percent);
+
+  /// No description provided for @anLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less than before'**
+  String anLess(Object percent);
+
+  /// No description provided for @anSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as before'**
+  String get anSame;
+
+  /// No description provided for @anNoCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to compare with yet'**
+  String get anNoCompare;
+
+  /// No description provided for @anComparedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Before\" is {from} to {to}.'**
+  String anComparedWith(Object from, Object to);
+
+  /// No description provided for @anUnpricedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines without a price are not in the value: {count}.'**
+  String anUnpricedNote(Object count);
+
+  /// No description provided for @anHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get anHappened;
+
+  /// No description provided for @anMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the chart'**
+  String get anMeasure;
+
+  /// No description provided for @anPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Output per day'**
+  String get anPerDay;
+
+  /// No description provided for @anPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Output per week'**
+  String get anPerWeek;
+
+  /// No description provided for @anWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}'**
+  String anWeekOf(Object date);
+
+  /// No description provided for @anNoWork.
+  ///
+  /// In en, this message translates to:
+  /// **'No output recorded in this period.'**
+  String get anNoWork;
+
+  /// No description provided for @anNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'What may come next week'**
+  String get anNextWeek;
+
+  /// No description provided for @anAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {value}'**
+  String anAbout(Object value);
+
+  /// No description provided for @anAboutPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} pieces'**
+  String anAboutPieces(Object count);
+
+  /// No description provided for @anForecastHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of the last {count} full weeks. An estimate, not a promise.'**
+  String anForecastHow(Object count);
+
+  /// No description provided for @anNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data yet. A prediction needs at least 2 full weeks (Monday to Sunday); there are {count} now.'**
+  String anNotEnough(Object count);
+
+  /// No description provided for @anDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get anDo;
+
+  /// No description provided for @anNothingToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs action right now.'**
+  String get anNothingToDo;
+
+  /// No description provided for @anDoLowOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask what slowed {name} down: {percent}% below their usual per day.'**
+  String anDoLowOutput(Object name, Object percent);
+
+  /// No description provided for @anDoLowOutputZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask what slowed {name} down: {percent}% below their usual per day. Days without output: {zeroDays}.'**
+  String anDoLowOutputZero(Object name, Object percent, Object zeroDays);
+
+  /// No description provided for @anDoOperationBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Put more work on {style} · {operation}: only {pieces} pieces, while the other operations of this style are around {middle}.'**
+  String anDoOperationBehind(
+    Object style,
+    Object operation,
+    Object pieces,
+    Object middle,
+  );
+
+  /// No description provided for @anDoForgotTimeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name} to time out. Times forgotten: {count}.'**
+  String anDoForgotTimeOut(Object name, Object count);
+
+  /// No description provided for @anWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it changed'**
+  String get anWhy;
+
+  /// No description provided for @anChangeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in the value of work'**
+  String get anChangeTotal;
+
+  /// No description provided for @anFromDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Because of the number of work days'**
+  String get anFromDays;
+
+  /// No description provided for @anFromPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Because of the output per work day'**
+  String get anFromPerDay;
+
+  /// No description provided for @anBeforeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'({before} before, {now} now)'**
+  String anBeforeNow(Object before, Object now);
+
+  /// No description provided for @anEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees against their own usual'**
+  String get anEmployees;
+
+  /// No description provided for @anLowRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Low = 20% or more below the employee\'s own average per day in the 4 weeks before. A day still being recorded is not counted.'**
+  String get anLowRule;
+
+  /// No description provided for @anPerDayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get anPerDayShort;
+
+  /// No description provided for @anUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual per day'**
+  String get anUsual;
+
+  /// No description provided for @anLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get anLow;
+
+  /// No description provided for @anNoUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'No usual yet'**
+  String get anNoUsual;
+
+  /// No description provided for @anOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Output per operation'**
+  String get anOperations;
+
+  /// No description provided for @anBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get anBehind;
+
+  /// No description provided for @anBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} before'**
+  String anBefore(Object count);
+
+  /// No description provided for @repContents.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has the summary, employees, operations, payments, every output line and every work day of the period.'**
+  String get repContents;
+
+  /// No description provided for @repMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the file…'**
+  String get repMaking;
+
+  /// No description provided for @repFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be made. Try again.'**
+  String get repFailed;
+
+  /// No description provided for @repReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Production and payment report'**
+  String get repReportTitle;
+
+  /// No description provided for @repArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3-week archive'**
+  String get repArchiveTitle;
+
+  /// No description provided for @repSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} · Records as of {made}'**
+  String repSubtitle(Object from, Object to, Object made);
+
+  /// No description provided for @repPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String repPage(Object page, Object pages);
+
+  /// No description provided for @repNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get repNothing;
+
+  /// No description provided for @repSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get repSummary;
+
+  /// No description provided for @repItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get repItem;
+
+  /// No description provided for @repValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get repValue;
+
+  /// No description provided for @repEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get repEmployees;
+
+  /// No description provided for @repOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get repOperations;
+
+  /// No description provided for @repPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get repPayments;
+
+  /// No description provided for @repLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Output lines'**
+  String get repLines;
+
+  /// No description provided for @repDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Work days (detail)'**
+  String get repDays;
+
+  /// No description provided for @repUnpriced.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines without a price'**
+  String get repUnpriced;
+
+  /// No description provided for @repPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get repPaidOn;
+
+  /// No description provided for @repMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get repMethod;
+
+  /// No description provided for @repRequestedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get repRequestedOn;
+
+  /// No description provided for @repPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get repPaidBy;
+
+  /// No description provided for @repAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted by {name}, was PHP {amount}'**
+  String repAdjusted(Object name, Object amount);
+
+  /// No description provided for @repTimeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in'**
+  String get repTimeIn;
+
+  /// No description provided for @repTimeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Time out'**
+  String get repTimeOut;
+
+  /// No description provided for @repArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic 3-week archives'**
+  String get repArchives;
+
+  /// No description provided for @repArchivesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.'**
+  String get repArchivesHelp;
+
+  /// No description provided for @repNextArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Next archive: {from} to {to}, saved on {on}.'**
+  String repNextArchive(Object from, Object to, Object on);
+
+  /// No description provided for @repNoArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'No archive yet.'**
+  String get repNoArchives;
+
+  /// No description provided for @colEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get colEmployee;
+
+  /// No description provided for @colJobRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Job role'**
+  String get colJobRole;
+
+  /// No description provided for @colWorkerType.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker type'**
+  String get colWorkerType;
+
+  /// No description provided for @colDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get colDays;
+
+  /// No description provided for @colStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get colStyle;
+
+  /// No description provided for @colOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get colOperation;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get colStatus;
+
+  /// No description provided for @colDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get colDate;
+
+  /// No description provided for @colNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get colNotes;
+
+  /// No description provided for @colPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get colPaid;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get filterPeriod;
+
+  /// No description provided for @periodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week (Mon–Sun)'**
+  String get periodThisWeek;
+
+  /// No description provided for @periodLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get periodLastWeek;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get periodLast30;
+
+  /// No description provided for @periodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose dates'**
+  String get periodCustom;
+
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How production is going and what to do next.'**
+  String get analyticsSubtitle;
+
+  /// No description provided for @reportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the records of any period as PDF or Excel.'**
+  String get reportsSubtitle;
+
+  /// No description provided for @anDoPriceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Super Admin to set the price of {style} · {operation}. Lines that can\'t be paid: {count}.'**
+  String anDoPriceMissing(Object style, Object operation, Object count);
+
+  /// No description provided for @anDoRequestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the payment request of {name}. Days waiting: {days}.'**
+  String anDoRequestWaiting(Object name, Object days);
+
+  /// No description provided for @anTapBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a bar to see its value.'**
+  String get anTapBar;
+
+  /// No description provided for @anSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all ({count})'**
+  String anSeeAll(Object count);
+
+  /// No description provided for @anShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get anShowFewer;
+
+  /// No description provided for @repShareIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get repShareIt;
+
+  /// No description provided for @repShareExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Excel'**
+  String get repShareExcel;
+
+  /// No description provided for @repSharePdfOf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF of {from} to {to}'**
+  String repSharePdfOf(Object from, Object to);
+
+  /// No description provided for @repShareExcelOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel of {from} to {to}'**
+  String repShareExcelOf(Object from, Object to);
+
+  /// No description provided for @periodTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at most 366 days.'**
+  String get periodTooLong;
+
+  /// No description provided for @anOpenRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Requests'**
+  String get anOpenRequests;
 }
 
 class _AppLocalizationsDelegate

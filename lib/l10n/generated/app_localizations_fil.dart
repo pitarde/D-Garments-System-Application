@@ -1228,4 +1228,388 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get savedOffline => 'Na-save nang offline';
+
+  @override
+  String get autoTimeOutBadge => 'Kusang time out';
+
+  @override
+  String get autoTimeOutReasonText =>
+      'Nakalimutang mag-time out (kusang time out nang 12:00 AM)';
+
+  @override
+  String get timeInOpensAt5 => 'Bukas ang Time in mula 5:00 AM';
+
+  @override
+  String get navAnalytics => 'Analytics';
+
+  @override
+  String get navReports => 'Mga ulat';
+
+  @override
+  String get anWorkValue => 'Halaga ng gawa';
+
+  @override
+  String get anWorkDays => 'Mga araw ng trabaho';
+
+  @override
+  String get anUnpaidNow => 'Hindi pa bayad (ngayon)';
+
+  @override
+  String anWorkersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empleyado',
+      one: '1 empleyado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anPaidPeriod(Object amount) {
+    return 'Nabayaran sa panahong ito: $amount';
+  }
+
+  @override
+  String anMore(Object percent) {
+    return '$percent% na mas mataas kaysa dati';
+  }
+
+  @override
+  String anLess(Object percent) {
+    return '$percent% na mas mababa kaysa dati';
+  }
+
+  @override
+  String get anSame => 'Pareho sa dati';
+
+  @override
+  String get anNoCompare => 'Wala pang maihahambing';
+
+  @override
+  String anComparedWith(Object from, Object to) {
+    return 'Ang \"dati\" ay $from hanggang $to.';
+  }
+
+  @override
+  String anUnpricedNote(Object count) {
+    return 'Hindi kasama sa halaga ang mga linyang walang presyo: $count.';
+  }
+
+  @override
+  String get anHappened => 'Ano ang nangyari';
+
+  @override
+  String get anMeasure => 'Ipakita sa tsart';
+
+  @override
+  String get anPerDay => 'Output bawat araw';
+
+  @override
+  String get anPerWeek => 'Output bawat linggo';
+
+  @override
+  String anWeekOf(Object date) {
+    return 'Linggo ng $date';
+  }
+
+  @override
+  String get anNoWork => 'Walang naitalang output sa panahong ito.';
+
+  @override
+  String get anNextWeek => 'Ano ang maaaring mangyari sa susunod na linggo';
+
+  @override
+  String anAbout(Object value) {
+    return 'Mga $value';
+  }
+
+  @override
+  String anAboutPieces(Object count) {
+    return 'Mga $count piraso';
+  }
+
+  @override
+  String anForecastHow(Object count) {
+    return 'Average ng huling $count buong linggo. Tantiya lamang ito, hindi tiyak.';
+  }
+
+  @override
+  String anNotEnough(Object count) {
+    return 'Kulang pa ang datos. Kailangan ng hindi bababa sa 2 buong linggo (Lunes hanggang Linggo); $count pa lang ngayon.';
+  }
+
+  @override
+  String get anDo => 'Ano ang dapat gawin';
+
+  @override
+  String get anNothingToDo => 'Walang kailangang gawin sa ngayon.';
+
+  @override
+  String anDoLowOutput(Object name, Object percent) {
+    return 'Alamin kung ano ang nagpabagal kay $name: $percent% na mas mababa sa karaniwan niya bawat araw.';
+  }
+
+  @override
+  String anDoLowOutputZero(Object name, Object percent, Object zeroDays) {
+    return 'Alamin kung ano ang nagpabagal kay $name: $percent% na mas mababa sa karaniwan niya bawat araw. Mga araw na walang output: $zeroDays.';
+  }
+
+  @override
+  String anDoOperationBehind(
+    Object style,
+    Object operation,
+    Object pieces,
+    Object middle,
+  ) {
+    return 'Dagdagan ang gawa sa $style · $operation: $pieces piraso lang, habang nasa $middle ang ibang operasyon ng estilong ito.';
+  }
+
+  @override
+  String anDoForgotTimeOut(Object name, Object count) {
+    return 'Ipaalala kay $name na mag-time out. Ilang beses nakalimutan: $count.';
+  }
+
+  @override
+  String get anWhy => 'Bakit nagbago';
+
+  @override
+  String get anChangeTotal => 'Pagbabago sa halaga ng gawa';
+
+  @override
+  String get anFromDays => 'Dahil sa dami ng araw ng trabaho';
+
+  @override
+  String get anFromPerDay => 'Dahil sa output bawat araw ng trabaho';
+
+  @override
+  String anBeforeNow(Object before, Object now) {
+    return '($before dati, $now ngayon)';
+  }
+
+  @override
+  String get anEmployees => 'Mga empleyado kumpara sa sarili nilang karaniwan';
+
+  @override
+  String get anLowRule =>
+      'Mababa = 20% o higit pang mas mababa sa sariling average ng empleyado bawat araw sa nakaraang 4 na linggo. Hindi binibilang ang araw na nagtatala pa.';
+
+  @override
+  String get anPerDayShort => 'Bawat araw';
+
+  @override
+  String get anUsual => 'Karaniwan bawat araw';
+
+  @override
+  String get anLow => 'Mababa';
+
+  @override
+  String get anNoUsual => 'Wala pang karaniwan';
+
+  @override
+  String get anOperations => 'Output bawat operasyon';
+
+  @override
+  String get anBehind => 'Nahuhuli';
+
+  @override
+  String anBefore(Object count) {
+    return '$count dati';
+  }
+
+  @override
+  String get repContents =>
+      'Nasa file ang buod, mga empleyado, mga operasyon, mga bayad, bawat linya ng output at bawat araw ng trabaho sa panahong ito.';
+
+  @override
+  String get repMaking => 'Ginagawa ang file…';
+
+  @override
+  String get repFailed => 'Hindi nagawa ang file. Subukan muli.';
+
+  @override
+  String get repReportTitle => 'Ulat ng produksyon at bayad';
+
+  @override
+  String get repArchiveTitle => '3-linggong archive';
+
+  @override
+  String repSubtitle(Object from, Object to, Object made) {
+    return '$from hanggang $to · Mga tala noong $made';
+  }
+
+  @override
+  String repPage(Object page, Object pages) {
+    return 'Pahina $page ng $pages';
+  }
+
+  @override
+  String get repNothing => 'Wala sa panahong ito';
+
+  @override
+  String get repSummary => 'Buod';
+
+  @override
+  String get repItem => 'Aytem';
+
+  @override
+  String get repValue => 'Kabuuan';
+
+  @override
+  String get repEmployees => 'Mga empleyado';
+
+  @override
+  String get repOperations => 'Mga operasyon';
+
+  @override
+  String get repPayments => 'Mga bayad';
+
+  @override
+  String get repLines => 'Mga linya ng output';
+
+  @override
+  String get repDays => 'Mga araw ng trabaho (detalye)';
+
+  @override
+  String get repUnpriced => 'Mga linyang walang presyo';
+
+  @override
+  String get repPaidOn => 'Binayaran noong';
+
+  @override
+  String get repMethod => 'Paraan';
+
+  @override
+  String get repRequestedOn => 'Hiniling';
+
+  @override
+  String get repPaidBy => 'Nagbayad';
+
+  @override
+  String repAdjusted(Object name, Object amount) {
+    return 'Inayos ni $name, dating PHP $amount';
+  }
+
+  @override
+  String get repTimeIn => 'Time in';
+
+  @override
+  String get repTimeOut => 'Time out';
+
+  @override
+  String get repArchives => 'Awtomatikong 3-linggong archive';
+
+  @override
+  String get repArchivesHelp =>
+      'Kusang nase-save pagkatapos ng bawat 3 buong linggo at hindi na nababago. Nananatili sa sistema ang iyong mga tala.';
+
+  @override
+  String repNextArchive(Object from, Object to, Object on) {
+    return 'Susunod na archive: $from hanggang $to, mase-save sa $on.';
+  }
+
+  @override
+  String get repNoArchives => 'Wala pang archive.';
+
+  @override
+  String get colEmployee => 'Empleyado';
+
+  @override
+  String get colJobRole => 'Trabaho';
+
+  @override
+  String get colWorkerType => 'Uri ng manggagawa';
+
+  @override
+  String get colDays => 'Araw';
+
+  @override
+  String get colStyle => 'Style';
+
+  @override
+  String get colOperation => 'Operasyon';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get colDate => 'Petsa';
+
+  @override
+  String get colNotes => 'Tala';
+
+  @override
+  String get colPaid => 'Bayad';
+
+  @override
+  String get filterPeriod => 'Panahon';
+
+  @override
+  String get periodThisWeek => 'Ngayong linggo (Lun–Lin)';
+
+  @override
+  String get periodLastWeek => 'Nakaraang linggo';
+
+  @override
+  String get periodThisMonth => 'Ngayong buwan';
+
+  @override
+  String get periodLast30 => 'Huling 30 araw';
+
+  @override
+  String get periodCustom => 'Pumili ng petsa';
+
+  @override
+  String get analyticsTitle => 'Analytics';
+
+  @override
+  String get analyticsSubtitle =>
+      'Kumusta ang produksyon at ano ang susunod na gagawin.';
+
+  @override
+  String get reportsSubtitle =>
+      'Ibahagi ang mga tala ng anumang panahon bilang PDF o Excel.';
+
+  @override
+  String anDoPriceMissing(Object style, Object operation, Object count) {
+    return 'Hilingin sa Super Admin na lagyan ng presyo ang $style · $operation. Mga linyang hindi mabayaran: $count.';
+  }
+
+  @override
+  String anDoRequestWaiting(Object name, Object days) {
+    return 'Suriin ang hiling sa bayad ni $name. Mga araw na naghihintay: $days.';
+  }
+
+  @override
+  String get anTapBar => 'Pindutin ang isang bar para makita ang halaga.';
+
+  @override
+  String anSeeAll(Object count) {
+    return 'Tingnan lahat ($count)';
+  }
+
+  @override
+  String get anShowFewer => 'Ipakita ang mas kaunti';
+
+  @override
+  String get repShareIt => 'Ibahagi ang PDF';
+
+  @override
+  String get repShareExcel => 'Ibahagi ang Excel';
+
+  @override
+  String repSharePdfOf(Object from, Object to) {
+    return 'PDF ng $from hanggang $to';
+  }
+
+  @override
+  String repShareExcelOf(Object from, Object to) {
+    return 'Excel ng $from hanggang $to';
+  }
+
+  @override
+  String get periodTooLong => 'Pumili ng hindi hihigit sa 366 araw.';
+
+  @override
+  String get anOpenRequests => 'Buksan ang Mga Hiling';
 }

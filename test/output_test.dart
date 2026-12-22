@@ -1,4 +1,5 @@
 // Module 2 – Record Input and Your Output (UI test version with sample data).
+import 'package:d_garments_app/features/home/badges.dart';
 import 'package:d_garments_app/core/widgets/toast_host.dart';
 import 'package:d_garments_app/core/theme/app_theme.dart';
 import 'package:d_garments_app/features/admin/data/admin_repository.dart';
@@ -29,12 +30,22 @@ const maria = Profile(
 /// Saturday 19 Dec 2026, 8:00 AM (payroll week Mon 14 – Sun 20).
 DateTime now = DateTime(2026, 12, 19, 8);
 
+/// Already signed in as [profile] (no sign-in screens in these tests).
+class SignedInAs extends AuthController {
+  SignedInAs(this.profile);
+  final Profile profile;
+  @override
+  AuthState build() => SignedIn(profile);
+}
+
 Future<ProviderContainer> pumpShell(
   WidgetTester t, {
   Profile profile = maria,
   Size size = const Size(360, 640),
   Locale locale = const Locale('en'),
+  SampleBadgeRepository? badgeRepo,
 }) async {
+  final badges = badgeRepo ?? SampleBadgeRepository();
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -49,6 +60,8 @@ Future<ProviderContainer> pumpShell(
       adminRepositoryProvider.overrideWith(
         (ref) => SampleAdminRepository(clock: ref.read(clockProvider)),
       ),
+      badgeRepositoryProvider.overrideWith((ref) => badges),
+      authControllerProvider.overrideWith(() => SignedInAs(profile)),
     ],
   );
   addTearDown(container.dispose);

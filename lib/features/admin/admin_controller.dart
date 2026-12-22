@@ -110,8 +110,14 @@ final adminCatalogProvider = Provider<OutputCatalog>(
 /// Dina's review and payments. Every action is saved on the server (which
 /// enforces the reviewer, the price rule and the audit history, and
 /// notifies the employee), then the screens reload.
+///
+/// SECURITY (Ken's M4-09 rule): the repository belongs to the signed-in admin
+/// (it watches [signedInUserIdProvider]); another account on the same phone
+/// rebuilds this from nothing, and [_gen] stops old work from writing here.
 class AdminController extends Notifier<AdminState> {
-  AdminRepository get _repo => ref.read(adminRepositoryProvider);
+  late AdminRepository _boundRepo;
+  AdminRepository get _repo => _boundRepo;
+  int _gen = 0;
   Timer? _retry;
   Timer? _debounce;
   void Function()? _unlisten;
@@ -122,8 +128,12 @@ class AdminController extends Notifier<AdminState> {
       _retry?.cancel();
       _debounce?.cancel();
       _unlisten?.call();
+      _unlisten = null;
     });
+    _boundRepo = ref.watch(adminRepositoryProvider);
+    final gen = ++_gen;
     Future.microtask(() async {
+      if (gen != _gen) return;
       _unlisten = _repo.listen(_changedElsewhere);
       await refresh();
     });
@@ -158,9 +168,11 @@ class AdminController extends Notifier<AdminState> {
   }
 
   Future<void> refresh() async {
+    final gen = _gen;
     if (!state.loading) state = state.copyWith(loading: true);
     try {
       final s = await _repo.load();
+      if (gen != _gen) return; // another account signed in meanwhile
       _online(true);
       state = state.copyWith(
         employees: s.employees,
@@ -171,6 +183,7 @@ class AdminController extends Notifier<AdminState> {
         loadError: false,
       );
     } catch (e) {
+      if (gen != _gen) return;
       if (e is AppException && e.error == AppError.noInternet) _online(false);
       // Keep what is on screen; "Try again" only when there is nothing.
       final error = state.employees.isEmpty && state.requests.isEmpty;
@@ -268,13 +281,16 @@ class AdminController extends Notifier<AdminState> {
   }) async {
     final r = state.request(requestId);
     if (state.paying || !canPay(r, me)) return false;
+    final gen = _gen;
     state = state.copyWith(paying: true, payFailed: false);
     try {
       await _repo.markPaid(requestId: requestId, method: method, note: note);
       await refresh();
+      if (gen != _gen) return false;
       state = state.copyWith(paying: false);
       return true;
     } catch (e) {
+      if (gen != _gen) return false;
       _failed(e);
       await refresh();
       state = state.copyWith(paying: false, payFailed: true);
