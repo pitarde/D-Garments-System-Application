@@ -137,7 +137,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       data: redesignTheme(Theme.of(context), buttonHeight: 52),
       child: ScreenFrame(
         redesigned: true,
-        actionsBar: true,
         appBar: const BrandBar(back: true),
         title: l10n.navReports,
         subtitle: l10n.reportsSubtitle,
@@ -148,6 +147,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
         secondary: [
           OutlinedButton(
+            // White: the page scrolls behind it.
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              disabledBackgroundColor: Colors.white,
+            ),
             onPressed: _busy != null
                 ? null
                 : () => _share('main', current, pdf: false),

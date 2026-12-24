@@ -105,7 +105,6 @@ class _RequestReviewScreenState extends ConsumerState<RequestReviewScreen> {
 
     return ScreenFrame(
       redesigned: true,
-      actionsBar: true,
       appBar: BackBar(l10n.requestsTitle),
       title: emp.name,
       subtitle:

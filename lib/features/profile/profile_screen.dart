@@ -150,7 +150,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return ScreenFrame(
       redesigned: true,
-      actionsBar: true,
       appBar: widget.navigationBar == null
           ? const CloseBar()
           : BrandBar(

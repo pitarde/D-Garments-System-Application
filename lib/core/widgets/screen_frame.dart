@@ -30,14 +30,11 @@ class ScreenFrame extends StatelessWidget {
     this.bottomNavigationBar,
     this.onRefresh,
     this.redesigned = false,
-    this.actionsBar = false,
   });
 
-  /// Redesign: the actions sit on a white bar with a line on top (Profile).
-  final bool actionsBar;
-
-  /// The 2026-12-22 redesign (all employee screens): bigger title close to
-  /// its lines, and actions on the page colour instead of a white bar.
+  /// The 2026-12-22 redesign: bigger title close to its lines, and the
+  /// actions float over the page, which scrolls behind them: no strip around
+  /// them (Ken, 2026-12-24). The end of the page can scroll above them.
   final bool redesigned;
 
   final String title;
@@ -69,6 +66,7 @@ class ScreenFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final page = context;
     return Scaffold(
       // Keep the buttons in place when the keyboard opens (no jumping up).
       resizeToAvoidBottomInset: false,
@@ -76,10 +74,27 @@ class ScreenFrame extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       body: TabPopIn(
         child: SafeArea(
+          // The page scrolls to the very bottom; the ends keep the distance.
+          bottom: false,
           child: LayoutBuilder(
             builder: (context, c) {
+              // The part of the page the keyboard really covers: the tabs
+              // under the page are covered first (counting them left an
+              // empty strip above the keyboard; Ken, 2026-12-24).
+              final mq = MediaQuery.of(page);
+              final under =
+                  mq.size.height -
+                  mq.viewPadding.top -
+                  (appBar?.preferredSize.height ?? 0) -
+                  c.maxHeight;
+              final keyboard = math.max(
+                0.0,
+                mq.viewInsets.bottom - math.max(0.0, under),
+              );
               final landscape = c.maxWidth > c.maxHeight && c.maxWidth >= 560;
-              return landscape ? _landscape(context, c) : _portrait(context);
+              return landscape
+                  ? _landscape(context, c, keyboard)
+                  : _portrait(context, keyboard);
             },
           ),
         ),
@@ -135,12 +150,12 @@ class ScreenFrame extends StatelessWidget {
     );
   }
 
-  Widget _portrait(BuildContext context) {
+  Widget _portrait(BuildContext context, double keyboard) {
     final actions = _actions();
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final content = SingleChildScrollView(
+    final safe = MediaQuery.paddingOf(context).bottom;
+    Widget content(double end) => SingleChildScrollView(
       physics: _physics,
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, end),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
@@ -152,22 +167,37 @@ class ScreenFrame extends StatelessWidget {
       ),
     );
     return CustomMultiChildLayout(
-      delegate: _PinnedActionsLayout(keyboard),
+      delegate: _PinnedActionsLayout(keyboard, floating: redesigned),
       children: [
-        LayoutId(id: _Slot.body, child: _pullable(content)),
+        LayoutId(
+          id: _Slot.body,
+          child: LayoutBuilder(
+            builder: (context, c) => _pullable(
+              content(
+                c is _BodyConstraints && c.covered > 0
+                    ? c.covered + 4
+                    : 16 + (actions == null || redesigned ? safe : 0),
+              ),
+            ),
+          ),
+        ),
         if (actions != null)
           LayoutId(
             id: _Slot.actions,
             child: Material(
+              // Transparent: a touch beside the button reaches the page.
+              type: redesigned
+                  ? MaterialType.transparency
+                  : MaterialType.canvas,
               elevation: redesigned ? 0 : 2,
-              shape: actionsBar
-                  ? const Border(top: BorderSide(color: Brand.line))
-                  : null,
-              color: redesigned && !actionsBar
-                  ? Brand.background
-                  : Theme.of(context).colorScheme.surface,
+              color: redesigned ? null : Theme.of(context).colorScheme.surface,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 12, 20, redesigned ? 12 : 16),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  (redesigned ? 12 : 16) + safe,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
@@ -183,8 +213,9 @@ class ScreenFrame extends StatelessWidget {
     );
   }
 
-  Widget _landscape(BuildContext context, BoxConstraints c) {
+  Widget _landscape(BuildContext context, BoxConstraints c, double keyboard) {
     final actions = _actions();
+    final safe = MediaQuery.paddingOf(context).bottom;
     // Ken (M2-21): the pull-down works anywhere on the screen, so the whole
     // two-pane row is one pull area and both panes can be dragged.
     return _pullable(
@@ -199,13 +230,18 @@ class ScreenFrame extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: _physics,
-                    padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      16,
+                      12,
+                      16 + (actions == null ? safe : 0),
+                    ),
                     child: _titleBlock(context, compact: true),
                   ),
                 ),
                 if (actions != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 12, 16),
+                    padding: EdgeInsets.fromLTRB(20, 0, 12, 16 + safe),
                     child: actions,
                   ),
               ],
@@ -214,12 +250,10 @@ class ScreenFrame extends StatelessWidget {
           const VerticalDivider(width: 1),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
-              ),
+              padding: EdgeInsets.only(bottom: keyboard),
               child: SingleChildScrollView(
                 physics: _physics,
-                padding: EdgeInsets.fromLTRB(16, 16, 20, 16),
+                padding: EdgeInsets.fromLTRB(16, 16, 20, 16 + safe),
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
@@ -240,10 +274,25 @@ class ScreenFrame extends StatelessWidget {
 
 enum _Slot { body, actions }
 
-/// Main button area pinned to the bottom; the scrolling content fills the
-/// rest, but never reaches under the keyboard.
+/// Tells the page how much of its bottom the floating actions cover.
+class _BodyConstraints extends BoxConstraints {
+  _BodyConstraints(super.size, this.covered) : super.tight();
+  final double covered;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is _BodyConstraints && other.covered == covered;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, covered);
+}
+
+/// Main button area pinned to the bottom. The scrolling content fills the
+/// rest, or with [floating] everything (the actions lie over it), but never
+/// reaches under the keyboard.
 class _PinnedActionsLayout extends MultiChildLayoutDelegate {
-  _PinnedActionsLayout(this.keyboard);
+  _PinnedActionsLayout(this.keyboard, {required this.floating});
+  final bool floating;
   final double keyboard;
 
   @override
@@ -258,12 +307,19 @@ class _PinnedActionsLayout extends MultiChildLayoutDelegate {
     }
     final bodyHeight = math.max(
       0.0,
-      size.height - math.max(actionsHeight, keyboard),
+      size.height - (floating ? keyboard : math.max(actionsHeight, keyboard)),
     );
-    layoutChild(_Slot.body, BoxConstraints.tight(Size(size.width, bodyHeight)));
+    layoutChild(
+      _Slot.body,
+      _BodyConstraints(
+        Size(size.width, bodyHeight),
+        floating ? math.max(0.0, actionsHeight - keyboard) : 0,
+      ),
+    );
     positionChild(_Slot.body, Offset.zero);
   }
 
   @override
-  bool shouldRelayout(_PinnedActionsLayout old) => old.keyboard != keyboard;
+  bool shouldRelayout(_PinnedActionsLayout old) =>
+      old.keyboard != keyboard || old.floating != floating;
 }

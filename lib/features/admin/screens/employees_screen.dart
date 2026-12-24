@@ -50,12 +50,10 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   WorkerKind? _kind;
   String? _role;
   final _search = TextEditingController();
-  final _searchFocus = FocusNode();
 
   @override
   void dispose() {
     _search.dispose();
-    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -65,7 +63,6 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
       _role = null;
       _search.clear();
     });
-    _searchFocus.requestFocus();
   }
 
   @override
@@ -107,7 +104,6 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
               label: l10n.searchName,
               child: TextField(
                 controller: _search,
-                focusNode: _searchFocus,
                 maxLength: FieldLimits.search,
                 buildCounter: nearLimitCounter,
                 textInputAction: TextInputAction.search,
