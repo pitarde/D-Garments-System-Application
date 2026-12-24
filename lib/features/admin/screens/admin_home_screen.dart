@@ -38,7 +38,8 @@ class AdminHomeScreen extends ConsumerWidget {
     final catalog = ref.watch(adminCatalogProvider);
     final waiting = s.awaiting;
     final priced = waiting.fold(0.0, (sum, r) => sum + r.total(catalog));
-    int count(TodayStatus st) => s.employees.where((e) => e.today == st).length;
+    int count(TodayStatus st) =>
+        s.employees.where((e) => e.active && e.today == st).length;
     final warnings = HomeWarnings.of(waiting, catalog);
 
     return ScreenFrame(

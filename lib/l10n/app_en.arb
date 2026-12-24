@@ -42,6 +42,18 @@
   "jobRolesLoadFailed": "Could not load the job roles. Check your internet and try again.",
   "errorNoInternet": "No internet connection. Check your connection and try again.",
   "errorGeneric": "Something went wrong. Please try again.",
+  "errNotAccepted": "This could not be saved. Tell Dina about it.",
+  "tooManySignups": "Too many sign-up requests right now. Try again in an hour.",
+  "deactivatedBadge": "Deactivated",
+  "deactivatedNote": "This account is deactivated. You can still pay what is waiting.",
+  "lineNotSaved": "Not saved: {line}. Tell Dina so she can add it.",
+  "@lineNotSaved": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "errorAlreadyRegistered": "This Gmail already has an account. Sign in with its password or with Google.",
   "errorRequestPending": "A request for this Gmail is already waiting for review.",
   "errorRequestDeclined": "A declined request for this Gmail must be deleted by the Super Admin before you can apply again.",
@@ -554,17 +566,6 @@
   "noticesTitle": "Changes by the admin",
   "noticesNone": "No changes yet.",
   "noticesButton": "Changes by the admin ({count} new)",
-  "allowTimeInAgain": "Allow time in again (testing)",
-  "timeInAgainAllowed": "{name} can time in again today.",
-  "timeInAgainWaiting": "Time in again allowed · waiting for the employee",
-  "testingOnly": "Testing only.",
-  "@timeInAgainAllowed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "@noticesButton": {
     "placeholders": {
       "count": {
@@ -928,9 +929,6 @@
   "employeeProfile": "Employee profile",
   "estimatedOutput": "Estimated output",
   "noOperations": "No operations recorded.",
-  "allowAgainTitle": "Allow time in again?",
-  "allowAgainBody": "{name} can time in once more today. For testing only.",
-  "allowAgainConfirm": "Allow time in",
   "anNoPrevious": "No previous period data",
   "anNoOutput": "No output recorded",
   "anStyles": "Styles",

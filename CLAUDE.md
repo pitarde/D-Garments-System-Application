@@ -94,7 +94,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 - Dina's paid lists (Requests > Paid, an employee's Paid history) also show only the last 10 days (Ken, 2026-12-23): `AdminState.recentlyPaid`, same rule as History (`inPaidHistory`). The records are never deleted.
 
 ## Redesigned admin Employees (GPT draft, 2026-12-23)
-- `employees_screen.dart`: search + `ChoiceSwitch` (All | Inside | Outside) + `SortMenu` (job role) work together, result count, Clear filters. Details open with `openFullPage`; "Allow time in again (testing)" shows only for someone who timed out today and asks first.
+- `employees_screen.dart`: search + `ChoiceSwitch` (All | Inside | Outside) + `SortMenu` (job role) work together, result count, Clear filters. Details open with `openFullPage`.
 - **Filter style (Ken, 2026-12-23):** `ChoiceSwitch` = white bar, the chosen one navy with white text. Use it for every filter or choice of 2-3 options. `SortMenu` = the compact Sort by menu (Your Output, Employees).
 
 ## Redesigned admin Analytics and Reports (GPT draft, 2026-12-23)
@@ -124,9 +124,17 @@ Every new or changed screen, card or dialog must pass this check before it count
 ## Loading data (Ken, 2026-12-17)
 - Riverpod 3 retries failed providers silently, which showed an endless spinner (Job role on Sign up). The app's `ProviderScope` sets `retry: (_, _) => null` (tests too): a failure must show a plain message and **Try again**. Requests that need Supabase at start await `backendReadyProvider` first and use a timeout (15 s). Debug builds may show the technical error under the message.
 
+## Audit fixes (Ken's decisions, 2026-12-24)
+- **Deactivated with unpaid work:** the server turns the recorded days into a payment request; Dina sees the person with a "Deactivated" badge and pays. `AdminState.employee(id)` never throws; use `e.active` for counts of today's workers.
+- **Two phones on one day:** the second phone's lines join the same day (also after Time out, until payment is requested). Every queued action has `at` (when it was typed); always send it.
+- **A server rule is final, only a missing connection is tried again:** `mapError` gives `notAccepted` for any database rule without its own text, so the queue never gets stuck. A refused line names the work ("Tell Dina"). New server codes need a line in `mapError`.
+- A paid line keeps its paid price. The snapshots hold only payments of the last 10 days (`paidHistoryDays`; the server's `paid_shown_from()` must follow it).
+- Nothing of the app goes into a Google backup (`data_extraction_rules.xml`). Release builds need `android/key.properties` (README, "Release signing key"); never the debug key.
+- Tests: `test/audit_fixes_test.dart` (also the real repositories against a pretend server).
+
 ## Project rules
 - **Terms and Privacy (Ken, 2026-12-24):** `lib/features/legal/` (`legal_text.dart` = the text in English and Filipino, not in the ARB files). Linked from Log in, Sign up, Make your own password and Profile (employees and Dina). The text must stay TRUE: when the app starts to keep, show or send something else, change both languages and `legalUpdated`. Tests: `test/legal_test.dart`.
-- **TEMPORARY (Ken, 2026-12-23):** the 5:00 AM Time in rule is off for testing (`timeInOpensHour = 0`, database `time_in_opens()` = 00:00). Before real use set them back to 5 and 05:00.
+- **Time in opens at 5:00 AM** (`timeInOpensHour = 5`, database `time_in_opens()`), one Time in per day. The testing switch and "Allow time in again" were removed for real use (Ken, 2026-12-24).
 - **SECURITY – account data separation (Ken, M4-09, 2026-12-21, "save this always"):** accounts on the same phone never see each other's data. Every provider/cache with a person's data watches `signedInUserIdProvider` (`lib/features/auth/auth_controller.dart`), phone copies are stored under that person's id, and async work stops when the account changes (`_gen` guard in OutputController / AdminController). New per-user data needs a test that switches accounts on one device (see the M4-09 test in `test/widget_test.dart`).
 - **Text box limits (Ken, 2026-12-17):** every text box sets `maxLength: FieldLimits.<kind>` and `buildCounter: nearLimitCounter` (`lib/core/widgets/common.dart`): name 60, email 50, mobile and GCash 13 ("0917 123 4567": 11 digits, spaced while typing), address 100, password 64, code 10, reason 200, search 60 – at or below the database limits. The counter shows only from 80% of the limit. New text boxes must do the same.
 - Three separate folders/repos: `D-Garments-System-Documentation` = documentation only; this folder = Android app (GitHub pitarde/D-Garments-System-Application); `D-Garments-System-SuperAdmin` = Super Admin web portal (React + Vite in its `portal/` folder since 2026-12-17, Netlify; GitHub pitarde/D-Garments-System-Super_Admin).

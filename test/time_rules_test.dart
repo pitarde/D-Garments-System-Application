@@ -40,14 +40,16 @@ void main() {
     expect(find.text('Recording today'), findsOneWidget);
   });
 
-  testWidgets('While testing, Time in works at any hour (Ken, 2026-12-23)', (
+  testWidgets('The real rule is on: 4:59 AM is too early (Ken, 2026-12-24)', (
     t,
   ) async {
-    o.now = DateTime(2026, 12, 19, 0, 30);
+    expect(timeInOpensHour, 5);
+    o.now = DateTime(2026, 12, 19, 4, 59);
     final c = await o.pumpShell(t);
-    await t.tap(find.text('Time in'));
+    expect(find.text('Time in opens at 5:00 AM'), findsOneWidget);
+    await c.read(outputControllerProvider.notifier).timeIn();
     await t.pumpAndSettle();
-    expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
+    expect(c.read(outputControllerProvider).today.status, DayStatus.notStarted);
   });
 
   testWidgets('Time in before 5:00 AM in Filipino', (t) async {

@@ -181,6 +181,13 @@ enum AppError {
   noRateForPaid,
   // Ken's time rule (2026-12-21).
   timeInTooEarly,
+  // Audit fixes (2026-12-24).
+  /// The server refused it for good: sending it again never helps.
+  notAccepted,
+
+  /// The account can't record any more (deactivated or not an employee).
+  notEmployee,
+  tooManySignups,
 }
 
 /// Password rule for app accounts: the same as the Super Admin's (confirmed by

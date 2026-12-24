@@ -347,6 +347,36 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
 
+  /// No description provided for @errNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be saved. Tell Dina about it.'**
+  String get errNotAccepted;
+
+  /// No description provided for @tooManySignups.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sign-up requests right now. Try again in an hour.'**
+  String get tooManySignups;
+
+  /// No description provided for @deactivatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get deactivatedBadge;
+
+  /// No description provided for @deactivatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is deactivated. You can still pay what is waiting.'**
+  String get deactivatedNote;
+
+  /// No description provided for @lineNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: {line}. Tell Dina so she can add it.'**
+  String lineNotSaved(String line);
+
   /// No description provided for @errorAlreadyRegistered.
   ///
   /// In en, this message translates to:
@@ -1907,30 +1937,6 @@ abstract class AppLocalizations {
   /// **'Changes by the admin ({count} new)'**
   String noticesButton(int count);
 
-  /// No description provided for @allowTimeInAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow time in again (testing)'**
-  String get allowTimeInAgain;
-
-  /// No description provided for @timeInAgainAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} can time in again today.'**
-  String timeInAgainAllowed(String name);
-
-  /// No description provided for @timeInAgainWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Time in again allowed · waiting for the employee'**
-  String get timeInAgainWaiting;
-
-  /// No description provided for @testingOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Testing only.'**
-  String get testingOnly;
-
   /// No description provided for @offlineBar.
   ///
   /// In en, this message translates to:
@@ -2949,24 +2955,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No operations recorded.'**
   String get noOperations;
-
-  /// No description provided for @allowAgainTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow time in again?'**
-  String get allowAgainTitle;
-
-  /// No description provided for @allowAgainBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} can time in once more today. For testing only.'**
-  String allowAgainBody(Object name);
-
-  /// No description provided for @allowAgainConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow time in'**
-  String get allowAgainConfirm;
 
   /// No description provided for @anNoPrevious.
   ///

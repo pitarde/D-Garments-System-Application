@@ -142,6 +142,25 @@ class AppLocalizationsFil extends AppLocalizations {
   String get errorGeneric => 'May nangyaring mali. Pakisubukang muli.';
 
   @override
+  String get errNotAccepted => 'Hindi ito na-save. Sabihin ito kay Dina.';
+
+  @override
+  String get tooManySignups =>
+      'Masyadong maraming hiling sa pag-sign up ngayon. Subukan muli pagkalipas ng isang oras.';
+
+  @override
+  String get deactivatedBadge => 'Naka-deactivate';
+
+  @override
+  String get deactivatedNote =>
+      'Naka-deactivate ang account na ito. Puwede mo pa ring bayaran ang naghihintay.';
+
+  @override
+  String lineNotSaved(String line) {
+    return 'Hindi na-save: $line. Sabihin kay Dina para maidagdag niya.';
+  }
+
+  @override
   String get errorAlreadyRegistered =>
       'May account na ang Gmail na ito. Mag-sign in gamit ang password nito o ang Google.';
 
@@ -1086,21 +1105,6 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get allowTimeInAgain => 'Payagang mag-time in ulit (pansubok)';
-
-  @override
-  String timeInAgainAllowed(String name) {
-    return 'Puwede nang mag-time in ulit si $name ngayong araw.';
-  }
-
-  @override
-  String get timeInAgainWaiting =>
-      'Pinayagan nang mag-time in ulit · hinihintay ang empleyado';
-
-  @override
-  String get testingOnly => 'Pansubok lang.';
-
-  @override
   String get offlineBar => 'Wala kang internet';
 
   @override
@@ -1696,17 +1700,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get noOperations => 'Walang naitalang operasyon.';
-
-  @override
-  String get allowAgainTitle => 'Payagang mag-time in ulit?';
-
-  @override
-  String allowAgainBody(Object name) {
-    return 'Makakapag-time in ulit si $name ngayong araw. Pansubok lang.';
-  }
-
-  @override
-  String get allowAgainConfirm => 'Payagan';
 
   @override
   String get anNoPrevious => 'Walang datos sa nakaraang panahon';

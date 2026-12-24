@@ -51,6 +51,9 @@ AppException mapError(Object e) {
       text.contains('ClientException')) {
     return const AppException(AppError.noInternet);
   }
+  if (text.contains('TOO_MANY_REQUESTS')) {
+    return const AppException(AppError.tooManySignups);
+  }
   if (text.contains('ALREADY_REGISTERED')) {
     return const AppException(AppError.alreadyRegistered);
   }
@@ -77,9 +80,16 @@ AppException mapError(Object e) {
     'ALREADY_PAID': AppError.alreadyPaid,
     'NO_RATE_FOR_PAID': AppError.noRateForPaid,
     'TIME_IN_TOO_EARLY': AppError.timeInTooEarly,
+    'NOT_EMPLOYEE': AppError.notEmployee,
   };
   for (final MapEntry(key: code, value: error) in codes.entries) {
     if (text.contains(code)) return AppException(error);
+  }
+  // Any other rule of the database (P0001) or data it can't accept (22, 23):
+  // it answered, so this is not an internet problem.
+  if (e is PostgrestException &&
+      RegExp(r'^(P0001|22|23)').hasMatch(e.code ?? '')) {
+    return const AppException(AppError.notAccepted);
   }
   return const AppException(AppError.generic);
 }
@@ -127,6 +137,8 @@ class SupabaseSignupRepository implements SignupRepository {
         },
       ) as List;
       final row = rows.first as Map<String, dynamic>;
+      // Refused (already registered, too many requests ...).
+      if (row['problem'] case final String problem) throw Exception(problem);
       return SignupRequestRef(
         id: row['request_id'] as String,
         token: row['status_token'] as String,

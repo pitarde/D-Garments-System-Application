@@ -54,6 +54,7 @@ const List<LegalSection> _privacyEn = [
       'On your phone: a copy of your own data so the app works without internet, and the names and Gmails that signed in on it.',
       'If you sign in with Google, Google gives the sign-in service your name, Gmail and a link to your profile picture. We never see your Google password.',
       'The sign-in service also keeps technical records, such as the time and internet address of a sign-in.',
+      'When you send a sign-up request, a scrambled form of your internet address is kept for about a day, to stop too many requests.',
       'Emails about your account are sent through Gmail.',
     ],
   ),
@@ -69,7 +70,7 @@ const List<LegalSection> _privacyEn = [
     points: [
       'Work and payment records are kept, also after you stop working here, because they show what was done and paid.',
       'When you leave, your account can be switched off so nobody can use it.',
-      'An account without any work or payment records can be deleted.',
+      'An account without any work or payment records can be deleted. Your details are then also removed from the list of changes.',
     ],
   ),
   (
@@ -173,6 +174,7 @@ const List<LegalSection> _privacyFil = [
       'Sa iyong cellphone: kopya ng sarili mong data para gumana ang app kahit walang internet, at ang mga pangalan at Gmail na nag-sign in dito.',
       'Kung mag-sign in ka gamit ang Google, ibinibigay ng Google sa sign-in service ang iyong pangalan, Gmail at link ng iyong profile picture. Hindi namin nakikita ang password mo sa Google.',
       'May mga teknikal na tala rin ang sign-in service, gaya ng oras at internet address ng pag-sign in.',
+      'Kapag nagpadala ka ng hiling sa pag-sign up, itinatago nang mga isang araw ang naka-code na anyo ng iyong internet address, para mapigilan ang sobrang daming hiling.',
       'Ipinapadala sa pamamagitan ng Gmail ang mga email tungkol sa iyong account.',
     ],
   ),
@@ -188,7 +190,7 @@ const List<LegalSection> _privacyFil = [
     points: [
       'Itinatago ang mga talaan ng gawa at bayad, kahit hindi ka na nagtatrabaho rito, dahil ipinapakita nito kung ano ang nagawa at nabayaran.',
       'Kapag umalis ka, puwedeng isara ang iyong account para walang makagamit nito.',
-      'Puwedeng burahin ang account na walang anumang talaan ng gawa o bayad.',
+      'Puwedeng burahin ang account na walang anumang talaan ng gawa o bayad. Aalisin din noon ang iyong mga detalye sa listahan ng mga pagbabago.',
     ],
   ),
   (

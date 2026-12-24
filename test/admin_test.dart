@@ -739,18 +739,8 @@ void main() {
     expect(find.text('Days not yet requested'), findsOneWidget);
     expect(find.text('Sat, Dec 19'), findsOneWidget);
     expect(find.text('No request waiting.'), findsOneWidget);
-    // Timed out: Dina may allow one more time in (testing); it asks first.
-    await tapText(t, 'Allow time in again (testing)');
-    expect(find.text('Allow time in again?'), findsOneWidget);
-    await tapText(t, 'Cancel');
-    expect(find.text('Allow time in again (testing)'), findsOneWidget);
-    await tapText(t, 'Allow time in again (testing)');
-    await tapText(t, 'Allow time in');
-    expect(
-      find.text('Time in again allowed · waiting for the employee'),
-      findsOneWidget,
-    );
-    expect(find.text('Allow time in again (testing)'), findsNothing);
+    // The testing button is gone (Ken, 2026-12-24).
+    expect(find.textContaining('Allow time in'), findsNothing);
     // A day not requested yet: look only, no menu.
     await tapText(t, 'Sat, Dec 19');
     expect(find.text('Estimated output'), findsOneWidget);

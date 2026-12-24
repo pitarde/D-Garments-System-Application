@@ -54,6 +54,8 @@ class AdminRequestCard extends ConsumerWidget {
 
     final muted = t.bodyMedium?.copyWith(color: Brand.muted);
     final badges = [
+      if (showName && !emp.active)
+        StatusBadge(l10n.deactivatedBadge, kind: BadgeKind.info),
       if (pending > 0 && !r.isPaid)
         StatusBadge(l10n.ratePendingCount(pending), kind: BadgeKind.pending),
       if (r.adjustedBy != null)

@@ -53,9 +53,6 @@ abstract class AdminRepository {
     required PayMethod method,
     String? note,
   });
-
-  /// Testing only (remove after testing): one more Time in today.
-  Future<void> allowTimeInAgain(String employeeId);
 }
 
 /// One repository per signed-in admin (Ken's M4-09 security rule).
@@ -150,7 +147,7 @@ class SupabaseAdminRepository implements AdminRepository {
               dayFromJson(d as Map<String, dynamic>, rates),
           ],
           catalog: own,
-          allowTimeInAgain: m['allow_time_in_again'] as bool? ?? false,
+          active: m['active'] as bool? ?? true,
         ),
       );
     }
@@ -167,6 +164,7 @@ class SupabaseAdminRepository implements AdminRepository {
                 dayFromJson(d as Map<String, dynamic>, rates),
             ],
             reviewer: m['reviewer'] as String?,
+            reviewerLeft: m['reviewer_left'] as bool? ?? false,
             paidAt: _time(m['paid_at']),
             method: _method(m['method']),
             note: m['note'] as String?,
@@ -238,14 +236,6 @@ class SupabaseAdminRepository implements AdminRepository {
       },
     ),
   );
-
-  @override
-  Future<void> allowTimeInAgain(String employeeId) => _call(
-    () => _db.rpc(
-      'admin_allow_time_in_again',
-      params: {'p_employee': employeeId},
-    ),
-  );
 }
 
 // ================================ Sample (tests) =================================
@@ -269,7 +259,6 @@ class SampleAdminRepository implements AdminRepository {
   late final DateTime _today;
   final _employees = <AdminEmployee>[];
   final _requests = <AdminRequest>[];
-  final _allowed = <String>{};
   bool failNextPay = false;
 
   /// No internet: every server call fails.
@@ -302,10 +291,7 @@ class SampleAdminRepository implements AdminRepository {
     today: _today,
     employees: [
       for (final e in _employees)
-        e.copyWith(
-          catalog: sampleCatalog.forJobRole(e.jobRole),
-          allowTimeInAgain: _allowed.contains(e.id),
-        ),
+        e.copyWith(catalog: sampleCatalog.forJobRole(e.jobRole)),
     ],
     requests: [..._requests],
     catalog: sampleCatalog,
@@ -434,12 +420,6 @@ class SampleAdminRepository implements AdminRepository {
       paidAmount: r.total(sampleCatalog),
       days: [for (final d in r.days) d.copyWith(status: DayStatus.paid)],
     );
-  }
-
-  @override
-  Future<void> allowTimeInAgain(String employeeId) async {
-    _check();
-    _allowed.add(employeeId);
   }
 
   /// SAMPLE people, days and requests (design test only; fictional).

@@ -139,6 +139,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
+  String get errNotAccepted => 'This could not be saved. Tell Dina about it.';
+
+  @override
+  String get tooManySignups =>
+      'Too many sign-up requests right now. Try again in an hour.';
+
+  @override
+  String get deactivatedBadge => 'Deactivated';
+
+  @override
+  String get deactivatedNote =>
+      'This account is deactivated. You can still pay what is waiting.';
+
+  @override
+  String lineNotSaved(String line) {
+    return 'Not saved: $line. Tell Dina so she can add it.';
+  }
+
+  @override
   String get errorAlreadyRegistered =>
       'This Gmail already has an account. Sign in with its password or with Google.';
 
@@ -1078,21 +1097,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allowTimeInAgain => 'Allow time in again (testing)';
-
-  @override
-  String timeInAgainAllowed(String name) {
-    return '$name can time in again today.';
-  }
-
-  @override
-  String get timeInAgainWaiting =>
-      'Time in again allowed · waiting for the employee';
-
-  @override
-  String get testingOnly => 'Testing only.';
-
-  @override
   String get offlineBar => 'You\'re offline';
 
   @override
@@ -1696,17 +1700,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noOperations => 'No operations recorded.';
-
-  @override
-  String get allowAgainTitle => 'Allow time in again?';
-
-  @override
-  String allowAgainBody(Object name) {
-    return '$name can time in once more today. For testing only.';
-  }
-
-  @override
-  String get allowAgainConfirm => 'Allow time in';
 
   @override
   String get anNoPrevious => 'No previous period data';

@@ -26,7 +26,6 @@ class OutputSnapshot {
     required this.days,
     required this.requests,
     this.notices = const [],
-    this.allowTimeInAgain = false,
     OutputCatalog? pickable,
   }) : pickable = pickable ?? catalog;
 
@@ -46,9 +45,6 @@ class OutputSnapshot {
   final List<WorkDay> days;
   final List<PaymentRequest> requests;
   final List<OutputNotice> notices;
-
-  /// Testing only: Dina allowed one more Time in today.
-  final bool allowTimeInAgain;
 }
 
 /// Where the employee's output is saved. The app uses Supabase; tests use
@@ -90,8 +86,12 @@ abstract class OutputRepository {
     required String operation,
     required String? operationId,
     required int pieces,
+    required DateTime at,
   });
-  Future<void> deleteLine(String id);
+
+  /// [at] = when it was typed on this phone: work typed offline still
+  /// arrives after the day was timed out (Ken, 2026-12-24).
+  Future<void> deleteLine(String id, {required DateTime at});
   Future<void> timeOut(
     String dayId, {
     String? zeroReason,
@@ -171,6 +171,7 @@ WorkDay dayFromJson(
       originalLabel: l['original_label'] as String?,
       addedInReview: l['added_in_review'] as bool? ?? false,
       price: (rate: _num(l['rate'])),
+      operationId: l['operation_id'] as String?,
     );
     (l['removed'] == true ? removed : entries).add(e);
   }
@@ -243,7 +244,6 @@ OutputSnapshot employeeSnapshotFromJson(Map<String, dynamic> j) {
     days: days,
     requests: requests,
     notices: notices,
-    allowTimeInAgain: j['allow_time_in_again'] as bool? ?? false,
   );
 }
 
@@ -332,7 +332,7 @@ class SupabaseOutputRepository implements OutputRepository {
         callback: (_) => onChange(),
       );
     }
-    // Dina's "Allow time in again" (testing) is a change to the profile.
+    // The Super Admin changed this person's details.
     channel.onPostgresChanges(
       event: PostgresChangeEvent.update,
       schema: 'public',
@@ -374,6 +374,7 @@ class SupabaseOutputRepository implements OutputRepository {
     required String operation,
     required String? operationId,
     required int pieces,
+    required DateTime at,
   }) => _call(
     () => _db.rpc(
       'save_line',
@@ -382,13 +383,18 @@ class SupabaseOutputRepository implements OutputRepository {
         'p_day': dayId,
         'p_operation': operationId,
         'p_pieces': pieces,
+        'p_at': at.toUtc().toIso8601String(),
       },
     ),
   );
 
   @override
-  Future<void> deleteLine(String id) =>
-      _call(() => _db.rpc('delete_line', params: {'p_id': id}));
+  Future<void> deleteLine(String id, {required DateTime at}) => _call(
+    () => _db.rpc(
+      'delete_line',
+      params: {'p_id': id, 'p_at': at.toUtc().toIso8601String()},
+    ),
+  );
 
   @override
   Future<void> timeOut(
@@ -438,7 +444,6 @@ class SampleOutputRepository implements OutputRepository {
   final _days = <WorkDay>[];
   final _requests = <PaymentRequest>[];
   final _notices = <OutputNotice>[];
-  bool allowTimeInAgain = false;
   bool failNextRequest = false;
 
   /// No internet: every server call fails (the phone keeps working).
@@ -495,7 +500,6 @@ class SampleOutputRepository implements OutputRepository {
       }),
     requests: [..._requests],
     notices: [..._notices],
-    allowTimeInAgain: allowTimeInAgain,
   );
 
   int _index(String dayId) => _days.indexWhere((d) => d.id == dayId);
@@ -513,10 +517,7 @@ class SampleOutputRepository implements OutputRepository {
       ..sort((a, b) => b.sessionNo.compareTo(a.sessionNo));
     if (todays.isNotEmpty) {
       if (todays.first.status == DayStatus.recording) return;
-      if (!allowTimeInAgain) {
-        throw const AppException(AppError.alreadyTimedOut);
-      }
-      allowTimeInAgain = false;
+      throw const AppException(AppError.alreadyTimedOut);
     }
     _days.add(
       WorkDay(
@@ -538,6 +539,7 @@ class SampleOutputRepository implements OutputRepository {
     required String operation,
     required String? operationId,
     required int pieces,
+    required DateTime at,
   }) async {
     await _wait();
     final i = _index(dayId);
@@ -562,7 +564,7 @@ class SampleOutputRepository implements OutputRepository {
   }
 
   @override
-  Future<void> deleteLine(String id) async {
+  Future<void> deleteLine(String id, {required DateTime at}) async {
     await _wait();
     for (var i = 0; i < _days.length; i++) {
       final d = _days[i];

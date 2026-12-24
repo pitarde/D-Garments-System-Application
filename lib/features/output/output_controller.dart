@@ -20,7 +20,6 @@ class OutputState {
     this.notices = const [],
     this.catalog = const OutputCatalog({}),
     this.pickable = const OutputCatalog({}),
-    this.allowTimeInAgain = false,
     this.loading = false,
     this.loadError = false,
     this.hasData = true,
@@ -50,7 +49,6 @@ class OutputState {
 
   /// Only the job role's current styles and operations (Add output).
   final OutputCatalog pickable;
-  final bool allowTimeInAgain;
 
   /// Reading from the server (first load or a refresh).
   final bool loading;
@@ -150,7 +148,6 @@ class OutputState {
     List<OutputNotice>? notices,
     OutputCatalog? catalog,
     OutputCatalog? pickable,
-    bool? allowTimeInAgain,
     bool? loading,
     bool? loadError,
     bool? hasData,
@@ -169,7 +166,6 @@ class OutputState {
     notices: notices ?? this.notices,
     catalog: catalog ?? this.catalog,
     pickable: pickable ?? this.pickable,
-    allowTimeInAgain: allowTimeInAgain ?? this.allowTimeInAgain,
     loading: loading ?? this.loading,
     loadError: loadError ?? this.loadError,
     hasData: hasData ?? this.hasData,
@@ -197,7 +193,7 @@ final submitDelayProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 700),
 );
 
-/// See [timeInOpensHour]; tests set it to 5 to check the rule.
+/// See [timeInOpensHour]; tests can set another hour.
 final timeInOpensHourProvider = Provider<int>((ref) => timeInOpensHour);
 
 final outputControllerProvider =
@@ -339,7 +335,19 @@ class OutputController extends Notifier<OutputState> {
             return;
           }
           final error = e.error;
-          _toast((l10n) => errorText(l10n, error));
+          // Deactivated: the work stays on the phone, in case the account is
+          // switched on again. The internet is fine.
+          if (error == AppError.notEmployee) {
+            _online(true);
+            return;
+          }
+          _toast(
+            (l10n) => a['type'] == 'save_line'
+                ? l10n.lineNotSaved(
+                    '${a['operation']}, ${l10n.piecesCount(a['pieces'] as int)}',
+                  )
+                : errorText(l10n, error),
+          );
         }
         queue.removeAt(0);
         // Saved under the owner's own key, even if another account signed in.
@@ -355,6 +363,8 @@ class OutputController extends Notifier<OutputState> {
   Future<void> _send(Map<String, dynamic> a, OutputRepository repo) {
     DateTime at() => DateTime.parse(a['at'] as String);
     // Sent more than 2 minutes after it happened = recorded offline.
+    // Lines queued by an older version of the app have no time.
+    DateTime typed() => a['at'] == null ? _now() : at();
     bool late() => _now().difference(at()) > const Duration(minutes: 2);
     return switch (a['type']) {
       'time_in' => repo.timeIn(
@@ -369,8 +379,9 @@ class OutputController extends Notifier<OutputState> {
         operation: a['operation'] as String,
         operationId: a['operation_id'] as String?,
         pieces: a['pieces'] as int,
+        at: typed(),
       ),
-      'delete_line' => repo.deleteLine(a['id'] as String),
+      'delete_line' => repo.deleteLine(a['id'] as String, at: typed()),
       'time_out' => repo.timeOut(
         a['day'] as String,
         zeroReason: a['reason'] as String?,
@@ -385,7 +396,7 @@ class OutputController extends Notifier<OutputState> {
   /// tries to send it.
   Future<void> _enqueue(Map<String, dynamic> action) async {
     final gen = _gen;
-    _queue.add(action);
+    _queue.add({'at': _now().toIso8601String(), ...action});
     await _repo.savePending(_queue);
     if (gen != _gen) return;
     _show();
@@ -404,7 +415,6 @@ class OutputController extends Notifier<OutputState> {
           requests: const [],
         );
     final days = [...base.days];
-    var allowAgain = base.allowTimeInAgain;
     final today = DateTime(now.year, now.month, now.day);
     int find(String id) => days.indexWhere((d) => d.id == id);
     for (final a in _queue) {
@@ -414,7 +424,6 @@ class OutputController extends Notifier<OutputState> {
           final at = DateTime.parse(a['at'] as String);
           final date = DateTime(at.year, at.month, at.day);
           final same = days.where((d) => _sameDay(d.date, date));
-          if (same.isNotEmpty) allowAgain = false;
           days.insert(
             0,
             WorkDay(
@@ -462,9 +471,7 @@ class OutputController extends Notifier<OutputState> {
     final todays = days.where((d) => _sameDay(d.date, today)).toList()
       ..sort((a, b) => b.sessionNo.compareTo(a.sessionNo));
     final latest = todays.isEmpty ? null : todays.first;
-    // A new session can start when Dina allowed it (testing only).
-    final fresh =
-        latest == null || (allowAgain && latest.status != DayStatus.recording);
+    final fresh = latest == null;
     state = state.copyWith(
       today: fresh
           ? WorkDay(date: today, status: DayStatus.notStarted)
@@ -477,7 +484,6 @@ class OutputController extends Notifier<OutputState> {
       notices: base.notices,
       catalog: base.catalog,
       pickable: base.pickable,
-      allowTimeInAgain: allowAgain,
       isSample: _repo.isSample,
       loading: false,
       loadError: false,

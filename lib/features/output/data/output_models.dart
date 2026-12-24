@@ -43,9 +43,13 @@ class OutputEntry {
     this.originalLabel,
     this.addedInReview = false,
     this.price,
+    this.operationId,
   });
 
   final String id;
+
+  /// The server's id of the operation (null = not from the server).
+  final String? operationId;
   final String style;
   final String operation;
 
@@ -127,7 +131,7 @@ class WorkDay {
   /// Server id of this day (null before Time in).
   final String? id;
 
-  /// 1 normally; 2+ when Dina allowed one more session (testing only).
+  /// Always 1 (2 and more only existed while testing).
   final int sessionNo;
 
   /// Recorded without internet and synced later: the times are the phone's
@@ -180,12 +184,9 @@ class WorkDay {
 /// The reason the server writes on an auto-timed-out day without output.
 const autoTimeOutReason = 'Forgot to time out (auto time out at 12:00 AM)';
 
-/// The hour Time in opens. The rule is 5 (5:00 AM, the garments' opening –
-/// Ken, 2026-12-21).
-///
-/// TODO(before real use): 0 = OFF while Ken tests at any hour (2026-12-23).
-/// Set it back to 5 together with time_in_opens() in the database.
-const timeInOpensHour = 0;
+/// The hour Time in opens: 5:00 AM, the garments' opening (Ken, 2026-12-21).
+/// The same as time_in_opens() in the database.
+const timeInOpensHour = 5;
 
 /// How many days a payment stays in the paid lists, counting the day it
 /// was paid (Ken, 2026-12-23): the employee's History, and Dina's Requests

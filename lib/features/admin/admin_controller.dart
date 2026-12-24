@@ -47,7 +47,19 @@ class AdminState {
   /// The last Mark as paid did not reach the server; nothing was paid.
   final bool payFailed;
 
-  AdminEmployee employee(String id) => employees.firstWhere((e) => e.id == id);
+  /// Never fails: a request must stay readable and payable, whatever happened
+  /// to the account.
+  AdminEmployee employee(String id) => employees.firstWhere(
+    (e) => e.id == id,
+    orElse: () => AdminEmployee(
+      id: id,
+      name: '–',
+      kind: WorkerKind.inside,
+      jobRole: '',
+      method: PayMethod.cash,
+      active: false,
+    ),
+  );
 
   AdminRequest request(String id) => requests.firstWhere((r) => r.id == id);
 
@@ -200,9 +212,21 @@ class AdminController extends Notifier<AdminState> {
       final s = await _repo.load();
       if (gen != _gen) return; // another account signed in meanwhile
       _online(true);
+      // A person or payment the server no longer sends (paid more than
+      // [paidHistoryDays] days ago) may still be open on the screen.
+      final people = {for (final e in s.employees) e.id};
+      final known = {for (final r in s.requests) r.id};
       state = state.copyWith(
-        employees: s.employees,
-        requests: s.requests,
+        employees: [
+          ...s.employees,
+          for (final e in state.employees)
+            if (!people.contains(e.id)) e.copyWith(active: false),
+        ],
+        requests: [
+          ...s.requests,
+          for (final r in state.requests)
+            if (r.isPaid && !known.contains(r.id)) r,
+        ],
         catalog: s.catalog,
         isSample: _repo.isSample,
         loading: false,
@@ -234,7 +258,7 @@ class AdminController extends Notifier<AdminState> {
 
   /// Whether [me] may change or pay [r] (nobody else is reviewing it).
   bool canEdit(AdminRequest r, String me) =>
-      r.reviewer == null || r.reviewer == me;
+      r.reviewer == null || r.reviewer == me || r.reviewerLeft;
 
   Future<AdminChange> _change(Future<void> Function() action) async {
     try {
@@ -266,6 +290,13 @@ class AdminController extends Notifier<AdminState> {
     final r = state.request(requestId);
     if (!canEdit(r, me)) return AdminChange.notYours;
     final emp = state.employee(r.employeeId);
+    // The line's own operation, also when it was switched off since.
+    String? operationId;
+    for (final e in r.days[dayIndex].entries) {
+      if (e.id == entryId && e.style == style && e.operation == operation) {
+        operationId = e.operationId;
+      }
+    }
     return _change(
       () => _repo.saveLine(
         requestId: requestId,
@@ -274,6 +305,7 @@ class AdminController extends Notifier<AdminState> {
         style: style,
         operation: operation,
         operationId:
+            operationId ??
             emp.catalog.idFor(style, operation) ??
             state.catalog.idFor(style, operation),
         pieces: pieces,
@@ -322,19 +354,6 @@ class AdminController extends Notifier<AdminState> {
       await refresh();
       state = state.copyWith(paying: false, payFailed: true);
       return false;
-    }
-  }
-
-  /// Testing only (remove after testing): [employeeId] may time in again.
-  Future<bool> allowTimeInAgain(String employeeId) async {
-    try {
-      await _repo.allowTimeInAgain(employeeId);
-      return true;
-    } catch (e) {
-      _failed(e);
-      return false;
-    } finally {
-      await refresh();
     }
   }
 }

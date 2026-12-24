@@ -49,3 +49,6 @@ app.*.map.json
 
 # Supabase keys for local runs (never commit; copy env.example.json)
 env.json
+
+# The signed app file (goes to GitHub Releases of the website, not in Git)
+/release/

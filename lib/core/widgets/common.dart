@@ -256,6 +256,9 @@ String errorText(AppLocalizations l10n, AppError error) => switch (error) {
   AppError.alreadyPaid => l10n.errAlreadyPaid,
   AppError.noRateForPaid => l10n.noRateForPaid,
   AppError.timeInTooEarly => l10n.timeInOpensAt5,
+  AppError.notAccepted => l10n.errNotAccepted,
+  AppError.notEmployee => l10n.inactiveError,
+  AppError.tooManySignups => l10n.tooManySignups,
   AppError.generic => l10n.errorGeneric,
 };
 

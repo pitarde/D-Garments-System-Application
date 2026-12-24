@@ -28,11 +28,15 @@ class AdminEmployee {
     this.today = TodayStatus.notTimedIn,
     this.unrequestedDays = const [],
     this.catalog = const OutputCatalog({}),
-    this.allowTimeInAgain = false,
+    this.active = true,
   });
 
   final String id;
   final String name;
+
+  /// False = deactivated (or no longer an employee), but there is still work
+  /// to pay or a recent payment to show (Ken, 2026-12-24).
+  final bool active;
   final WorkerKind kind;
 
   /// Sewer, Trimmer/Folder or All Around.
@@ -53,10 +57,7 @@ class AdminEmployee {
   /// Dina's Edit line / Add missing line use it.
   final OutputCatalog catalog;
 
-  /// Testing only: Dina allowed one more Time in today (not used yet).
-  final bool allowTimeInAgain;
-
-  AdminEmployee copyWith({OutputCatalog? catalog, bool? allowTimeInAgain}) =>
+  AdminEmployee copyWith({OutputCatalog? catalog, bool? active}) =>
       AdminEmployee(
         id: id,
         name: name,
@@ -69,7 +70,7 @@ class AdminEmployee {
         today: today,
         unrequestedDays: unrequestedDays,
         catalog: catalog ?? this.catalog,
-        allowTimeInAgain: allowTimeInAgain ?? this.allowTimeInAgain,
+        active: active ?? this.active,
       );
 }
 
@@ -82,6 +83,7 @@ class AdminRequest {
     required this.requestedAt,
     required this.days,
     this.reviewer,
+    this.reviewerLeft = false,
     this.paidAt,
     this.method,
     this.note,
@@ -100,6 +102,9 @@ class AdminRequest {
   /// report: prevent two admins paying the same request; the server will
   /// enforce this too).
   final String? reviewer;
+
+  /// The reviewer's account is closed: another admin may continue.
+  final bool reviewerLeft;
 
   final DateTime? paidAt;
   final PayMethod? method;
@@ -146,6 +151,7 @@ class AdminRequest {
     requestedAt: requestedAt,
     days: days ?? this.days,
     reviewer: reviewer ?? this.reviewer,
+    reviewerLeft: reviewerLeft,
     paidAt: paidAt ?? this.paidAt,
     method: method ?? this.method,
     note: note ?? this.note,

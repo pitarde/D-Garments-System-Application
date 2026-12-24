@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/connection/connection.dart';
 import '../../../core/format/ph_mobile.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/blinking_dot.dart';
@@ -74,9 +73,14 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     final s = ref.watch(adminControllerProvider);
     final catalog = ref.watch(adminCatalogProvider);
     final q = _search.text.trim().toLowerCase();
+    final today = ref.watch(clockProvider)();
     final list = s.employees
         .where(
           (e) =>
+              // Deactivated: only while there is something to pay or to show.
+              (e.active ||
+                  s.openRequestOf(e.id) != null ||
+                  s.recentlyPaidOf(e.id, today).isNotEmpty) &&
               (_kind == null || e.kind == _kind) &&
               (_role == null || e.jobRole == _role) &&
               e.name.toLowerCase().contains(q),
@@ -244,14 +248,20 @@ class _EmployeeCard extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          StatusBadge(
-                            todayText(l10n, e.today),
-                            // Red = recording now, like everywhere.
-                            blinking: e.today == TodayStatus.recording,
-                            kind: e.today == TodayStatus.recording
-                                ? BadgeKind.error
-                                : BadgeKind.info,
-                          ),
+                          if (!e.active)
+                            StatusBadge(
+                              l10n.deactivatedBadge,
+                              kind: BadgeKind.info,
+                            )
+                          else
+                            StatusBadge(
+                              todayText(l10n, e.today),
+                              // Red = recording now, like everywhere.
+                              blinking: e.today == TodayStatus.recording,
+                              kind: e.today == TodayStatus.recording
+                                  ? BadgeKind.error
+                                  : BadgeKind.info,
+                            ),
                           if (requestWaiting)
                             StatusBadge(
                               l10n.requestWaitingBadge,
@@ -299,29 +309,6 @@ class EmployeeDetailScreen extends ConsumerWidget {
   final String employeeId;
   final Profile profile;
 
-  Future<void> _allowTimeIn(
-    BuildContext context,
-    WidgetRef ref,
-    AdminEmployee e,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await confirmAction(
-      context,
-      title: l10n.allowAgainTitle,
-      body: l10n.allowAgainBody(e.name),
-      confirmLabel: l10n.allowAgainConfirm,
-      danger: false,
-    );
-    if (!ok || !context.mounted) return;
-    final done = await ref
-        .read(adminControllerProvider.notifier)
-        .allowTimeInAgain(e.id);
-    if (!done || !context.mounted) return;
-    ref
-        .read(toastProvider.notifier)
-        .show((l10n) => l10n.timeInAgainAllowed(e.name));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -343,42 +330,11 @@ class EmployeeDetailScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ProfileCard(employee: e),
-            // TESTING ONLY (Ken, 2026-12-19) – remove after testing: lets the
-            // employee time in once more today (a new session).
-            if (e.allowTimeInAgain || e.today == TodayStatus.timedOut) ...[
+            if (!e.active) ...[
+              NoticeBox(l10n.deactivatedNote, kind: BadgeKind.info),
               const SizedBox(height: 12),
-              if (e.allowTimeInAgain)
-                Semantics(
-                  liveRegion: true,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 11,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Brand.softBlue,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      l10n.timeInAgainWaiting,
-                      style: t.bodyMedium?.copyWith(
-                        color: const Color(0xFF275278),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                  ),
-                  onPressed: () => _allowTimeIn(context, ref, e),
-                  child: Text(l10n.allowTimeInAgain),
-                ),
-              const SizedBox(height: 6),
-              Text(l10n.testingOnly, style: muted),
             ],
+            _ProfileCard(employee: e),
             const SizedBox(height: 24),
             SectionHeading(l10n.openRequestTitleAdmin),
             const SizedBox(height: 9),
