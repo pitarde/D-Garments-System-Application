@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/popups.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/models.dart';
@@ -19,87 +19,99 @@ PeriodChoice thisWeek(DateTime now) => (
   range: rangeOf(InsightPeriod.thisWeek, now),
 );
 
-/// Period choice: ready-made periods, or two dates from the calendar.
+/// Period: the compact Sort by menu with the three ready-made periods, and
+/// the chosen dates under it (GPT's draft, 2026-12-23).
 class PeriodPicker extends ConsumerWidget {
   const PeriodPicker({super.key, required this.value, required this.onChanged});
   final PeriodChoice value;
   final ValueChanged<PeriodChoice> onChanged;
 
-  Future<void> _pickDates(BuildContext context, WidgetRef ref) async {
-    final now = ref.read(clockProvider)();
-    final today = DateTime(now.year, now.month, now.day);
-    final r = value.range;
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: today,
-      initialDateRange: DateTimeRange(
-        start: r.from,
-        end: r.to.isAfter(today) ? today : r.to,
-      ),
-    );
-    if (picked == null) return;
-    if (picked.end.difference(picked.start).inDays >= 366) {
-      ref.read(toastProvider.notifier).show((l10n) => l10n.periodTooLong);
-      return;
-    }
-    onChanged((
-      period: InsightPeriod.custom,
-      range: (from: picked.start, to: picked.end),
-    ));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final custom = value.period == InsightPeriod.custom;
+    const first = InsightPeriod.thisWeek;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppDropdown<InsightPeriod>(
-          label: l10n.filterPeriod,
-          value: value.period,
+        FieldLabel(l10n.filterPeriod),
+        SortMenu<InsightPeriod>(
+          all: l10n.periodThisWeek,
           options: [
-            (InsightPeriod.thisWeek, l10n.periodThisWeek),
             (InsightPeriod.lastWeek, l10n.periodLastWeek),
             (InsightPeriod.thisMonth, l10n.periodThisMonth),
-            (InsightPeriod.last30, l10n.periodLast30),
-            (InsightPeriod.custom, l10n.periodCustom),
           ],
-          onChanged: (p) {
-            if (p == null) return;
-            if (p == InsightPeriod.custom) {
-              _pickDates(context, ref);
-              return;
-            }
-            onChanged((
-              period: p,
-              range: rangeOf(p, ref.read(clockProvider)()),
-            ));
-          },
+          value: value.period == first ? null : value.period,
+          onSelected: (p) => onChanged((
+            period: p ?? first,
+            range: rangeOf(p ?? first, ref.read(clockProvider)()),
+          )),
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${formatDay(context, value.range.from)} – '
-                '${formatDay(context, value.range.to)}',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Brand.muted),
-              ),
-            ),
-            if (custom)
-              TextButton(
-                onPressed: () => _pickDates(context, ref),
-                child: Text(l10n.periodCustom),
-              ),
-          ],
+        const SizedBox(height: 4),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            rangeText(context, value.range),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Brand.muted),
+          ),
         ),
       ],
     );
   }
 }
+
+/// "Mon, Dec 21 – Sun, Dec 27".
+String rangeText(BuildContext context, DayRange r) =>
+    '${formatDay(context, r.from)} – ${formatDay(context, r.to)}';
+
+/// Soft blue box with a line of information, optionally with a title.
+class InfoNote extends StatelessWidget {
+  const InfoNote(this.text, {super.key, this.title});
+  final String text;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Color(0xFF275278);
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: color);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Brand.softBlue,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: title == null
+          ? Text(text, style: style)
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline, size: 20, color: color),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title!,
+                        style: style?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      Text(text, style: style),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// White box with a thin line (cards of the redesign).
+final whiteBox = BoxDecoration(
+  color: Colors.white,
+  border: Border.all(color: Brand.line),
+  borderRadius: BorderRadius.circular(15),
+);
 
 /// Loading, error (plain message + Try again) or the content.
 class LoadedPart<T> extends StatelessWidget {
@@ -141,18 +153,34 @@ String errorOf(AppLocalizations l10n, Object e) =>
 
 typedef Metric = ({String label, String value, String? note});
 
-/// Headline numbers, two in a row, all the same height.
+/// Headline numbers, two in a row, the same height. [fills] = background
+/// colours in order; without one a card is white.
 class MetricGrid extends StatelessWidget {
-  const MetricGrid(this.items, {super.key});
+  const MetricGrid(
+    this.items, {
+    super.key,
+    this.fills = const [Brand.softBlue],
+  });
+  final List<Color> fills;
   final List<Metric> items;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    Widget tile(Metric m) => Expanded(
-      child: Card(
-        child: Padding(
+    Widget tile(int i) {
+      final m = items[i];
+      return Expanded(
+        child: Container(
           padding: const EdgeInsets.all(12),
+          decoration: i >= fills.length
+              ? whiteBox
+              : whiteBox.copyWith(
+                  color: fills[i],
+                  // The same colour, a little darker.
+                  border: Border.all(
+                    color: Color.lerp(fills[i], Brand.navy, .14)!,
+                  ),
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -172,8 +200,9 @@ class MetricGrid extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
+    }
+
     return Column(
       children: [
         for (var i = 0; i < items.length; i += 2) ...[
@@ -181,11 +210,7 @@ class MetricGrid extends StatelessWidget {
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                tile(items[i]),
-                const SizedBox(width: 10),
-                tile(items[i + 1]),
-              ],
+              children: [tile(i), const SizedBox(width: 10), tile(i + 1)],
             ),
           ),
         ],
@@ -215,15 +240,22 @@ class _LineListState extends State<LineList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
+        Container(
+          decoration: whiteBox,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, w) in shown.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    indent: 14,
+                    endIndent: 14,
+                    color: Brand.line,
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 14,
                     vertical: 12,
                   ),
                   child: w,

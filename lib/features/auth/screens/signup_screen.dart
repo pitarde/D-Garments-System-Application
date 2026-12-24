@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/ph_mobile.dart';
 import '../../../core/startup/backend_ready.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
-import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/device_store.dart';
 import '../data/models.dart';
@@ -31,7 +32,6 @@ final signupJobRolesProvider = FutureProvider.autoDispose<List<JobRole>>((
 /// Validation rules shared with tests (the database checks the same things).
 abstract final class SignupRules {
   static final gmail = RegExp(r'^[a-z0-9._%+-]+@(gmail|googlemail)\.com$');
-  static final mobile = RegExp(r'^\+?[0-9 ()-]{7,20}$');
 }
 
 /// Sign-up request form (sent to the Super Admin). No login needed.
@@ -102,8 +102,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     String? required(String? v) =>
         (v == null || v.trim().isEmpty) ? l10n.fieldRequired : null;
 
-    return ScreenFrame(
-      appBar: AppBar(title: Text(l10n.signUp), actions: const [LanguageMenu()]),
+    return AuthFrame(
+      showBack: true,
       title: l10n.signupTitle,
       subtitle: l10n.signupSubtitle,
       body: Form(
@@ -122,6 +122,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.person_outline),
                 labelText: l10n.fullNameLabel,
                 hintText: l10n.fullNameHint,
               ),
@@ -129,7 +130,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   required(v) ??
                   (v!.trim().length < 2 ? l10n.nameInvalid : null),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _email,
               maxLength: FieldLimits.email,
@@ -138,6 +139,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               autocorrect: false,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.mail_outline),
                 labelText: l10n.gmailLabel,
                 hintText: l10n.gmailHint,
               ),
@@ -147,27 +149,24 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ? null
                       : l10n.gmailInvalid),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _mobile,
               maxLength: FieldLimits.mobile,
-              buildCounter: nearLimitCounter,
+              buildCounter: noCounter,
               keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9 +()-]')),
-              ],
+              inputFormatters: const [PhMobileFormatter()],
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.smartphone),
                 labelText: l10n.mobileLabel,
                 hintText: l10n.mobileHint,
               ),
               validator: (v) =>
                   required(v) ??
-                  (SignupRules.mobile.hasMatch(v!.trim())
-                      ? null
-                      : l10n.mobileInvalid),
+                  (PhMobile.isValid(v!.trim()) ? null : l10n.mobileInvalid),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _address,
               maxLength: FieldLimits.address,
@@ -176,13 +175,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               keyboardType: TextInputType.streetAddress,
               textInputAction: TextInputAction.done,
               // One line, the same size as Full name (Ken, 2026-12-17).
-              decoration: InputDecoration(labelText: l10n.addressLabel),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.location_on_outlined),
+                labelText: l10n.addressLabel,
+              ),
               validator: (v) =>
                   required(v) ??
                   (v!.trim().length < 3 ? l10n.addressInvalid : null),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             AppDropdown<WorkerType>(
+              icon: Icons.home_work_outlined,
+              arrow: Icons.expand_more,
               label: l10n.workerTypeLabel,
               hint: l10n.chooseOption,
               value: _workerType,
@@ -193,9 +197,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               onChanged: (v) => setState(() => _workerType = v),
               validator: (v) => v == null ? l10n.fieldRequired : null,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             roles.when(
               data: (list) => AppDropdown<String>(
+                icon: Icons.business_center_outlined,
+                arrow: Icons.expand_more,
                 label: l10n.jobRoleLabel,
                 hint: l10n.chooseOption,
                 value: _jobRoleId,
@@ -227,7 +233,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ],
         ),
       ),
-      // Same look as the Log in button (theme: navy pill).
+      // Same look as the Log in button.
       // Always tappable (not greyed out while the job roles load); a missing
       // job role is reported by the form.
       primary: MainButton(
@@ -243,15 +249,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           children: [
             Text(
               l10n.alreadyHaveAccount,
-              style: Theme.of(context).textTheme.bodyLarge,
+              style: const TextStyle(color: Brand.muted),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: Theme.of(context).colorScheme.secondary,
-                textStyle: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                foregroundColor: Brand.tealText,
+                textStyle: const TextStyle(fontWeight: FontWeight.w700),
               ),
               child: Text(l10n.signIn),
             ),

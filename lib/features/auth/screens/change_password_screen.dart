@@ -8,16 +8,13 @@ import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../auth_controller.dart';
 import '../data/models.dart';
-import 'forgot_password_screen.dart';
 
-/// Set a new password while signed in (Ken, 2026-12-17).
-/// * [forced]: shown right after signing in with a temporary password from the
-///   Super Admin – no way around it except Log out.
-/// * otherwise: Profile -> Change password, any time.
-/// The new password replaces the old one (also one the Super Admin made).
+/// Make your own password: shown right after signing in with a temporary
+/// password from the Super Admin – no way around it except Log out (Ken,
+/// 2026-12-17). Changing it later is a pop-up in Profile
+/// (`change_password_popup.dart`).
 class ChangePasswordScreen extends ConsumerStatefulWidget {
-  const ChangePasswordScreen({super.key, this.forced = false});
-  final bool forced;
+  const ChangePasswordScreen({super.key});
 
   @override
   ConsumerState<ChangePasswordScreen> createState() =>
@@ -53,23 +50,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           .read(authControllerProvider.notifier)
           .changePassword(_old.text, _password.text);
       if (!mounted) return;
-      if (!widget.forced) Navigator.of(context).pop();
-      // Forced: the app moves on to Home by itself (the mark is cleared).
+      // The app moves on to Home by itself (the mark is cleared).
       ref.read(toastProvider.notifier).show((l10n) => l10n.passwordChangedDone);
     } on AppException catch (e) {
       if (mounted) setState(() => _error = e.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  /// Forgot the old password: the emailed-code reset (Forgot password).
-  void _forgotOld() {
-    final s = ref.read(authControllerProvider);
-    final email = s is SignedIn ? s.profile.email : '';
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ForgotPasswordScreen(email: email)),
-    );
   }
 
   Future<void> _logOut() => confirmAndLogOut(
@@ -90,26 +77,21 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     );
 
     return PopScope(
-      canPop: !widget.forced,
+      canPop: false,
       child: ScreenFrame(
         appBar: AppBar(
-          automaticallyImplyLeading: !widget.forced,
-          title: Text(
-            widget.forced ? l10n.mustChangeTitle : l10n.changePasswordTitle,
-          ),
-          actions: const [LanguageMenu()],
+          automaticallyImplyLeading: false,
+          title: Text(l10n.mustChangeTitle),
+          actions: const [LanguageSwitch()],
         ),
-        title: widget.forced ? l10n.mustChangeTitle : l10n.changePasswordTitle,
+        title: l10n.mustChangeTitle,
         body: Form(
           key: _form,
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NoticeBox(
-                  widget.forced ? l10n.mustChangeBody : l10n.changePasswordBody,
-                  kind: widget.forced ? BadgeKind.pending : BadgeKind.info,
-                ),
+                NoticeBox(l10n.mustChangeBody, kind: BadgeKind.pending),
                 const SizedBox(height: 16),
                 if (_error != null) ...[
                   NoticeBox(errorText(l10n, _error!), kind: BadgeKind.error),
@@ -123,26 +105,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   obscureText: _hide,
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: widget.forced
-                        ? l10n.temporaryPasswordLabel
-                        : l10n.oldPasswordLabel,
+                    labelText: l10n.temporaryPasswordLabel,
                     prefixIcon: const Icon(Icons.key_outlined),
                     suffixIcon: eye(),
                   ),
                   validator: (v) =>
                       (v ?? '').isEmpty ? l10n.oldPasswordRequired : null,
                 ),
-                if (!widget.forced)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: _busy ? null : _forgotOld,
-                      child: Text(l10n.forgotOldPassword),
-                    ),
-                  ),
                 const SizedBox(height: 8),
                 // 2. New password.
                 TextFormField(
@@ -195,11 +164,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           onPressed: _save,
         ),
         secondary: [
-          if (widget.forced)
-            TextButton(
-              onPressed: _busy ? null : _logOut,
-              child: Text(l10n.logout),
-            ),
+          TextButton(
+            onPressed: _busy ? null : _logOut,
+            child: Text(l10n.logout),
+          ),
         ],
       ),
     );

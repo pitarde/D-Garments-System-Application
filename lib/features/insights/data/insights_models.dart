@@ -16,7 +16,7 @@ Iterable<Map<String, dynamic>> _rows(Object? v) =>
 /// First and last day of a period (dates only).
 typedef DayRange = ({DateTime from, DateTime to});
 
-enum InsightPeriod { thisWeek, lastWeek, thisMonth, last30, custom }
+enum InsightPeriod { thisWeek, lastWeek, thisMonth }
 
 DayRange rangeOf(InsightPeriod p, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
@@ -28,8 +28,7 @@ DayRange rangeOf(InsightPeriod p, DateTime now) {
       from: DateTime(today.year, today.month),
       to: today,
     ),
-    InsightPeriod.last30 => (from: add(today, -29), to: today),
-    _ => (from: monday, to: add(monday, 6)),
+    InsightPeriod.thisWeek => (from: monday, to: add(monday, 6)),
   };
 }
 
@@ -48,14 +47,15 @@ class InsightTotals {
   final double amount;
 }
 
-/// One bar of the chart: a day, or a week (its Monday) over 31 days.
+/// One bar of the chart: a day, or the days [date] to [to] of one week.
 class InsightBar {
-  const InsightBar(this.date, this.pieces, this.amount);
+  const InsightBar(this.date, this.to, this.pieces, this.amount);
   InsightBar.fromJson(Map<String, dynamic> j)
-    : date = _date(j['date'] ?? j['from']),
+    : date = _date(j['date']),
+      to = _date(j['date']),
       pieces = _d(j['pieces']),
       amount = _d(j['amount']);
-  final DateTime date;
+  final DateTime date, to;
   final double pieces, amount;
 }
 
@@ -102,6 +102,22 @@ class OperationInsight {
   final bool behind;
 }
 
+/// A style of the catalog with its totals (style_snapshot). [workers] counts
+/// different people; [idle] = its active operations without output, A–Z.
+class StyleInsight {
+  StyleInsight.fromJson(Map<String, dynamic> j)
+    : name = j['style'] as String,
+      pieces = _i(j['pieces']),
+      amount = _d(j['amount']),
+      workers = _i(j['workers']),
+      unpriced = _i(j['unpriced']),
+      idle = ((j['idle'] as List?) ?? const []).cast<String>();
+  final String name;
+  final int pieces, workers, unpriced;
+  final double amount;
+  final List<String> idle;
+}
+
 /// Next week = the average of the last 4 full weeks; at least 2 are needed.
 class Forecast {
   Forecast.fromJson(Map<String, dynamic> j)
@@ -118,8 +134,10 @@ class Forecast {
 }
 
 class Analytics {
-  Analytics.fromJson(Map<String, dynamic> j)
-    : now = InsightTotals.fromJson(j['now'] as Map<String, dynamic>),
+  /// [styles] = the answer of style_snapshot for the same period.
+  Analytics.fromJson(Map<String, dynamic> j, {List<dynamic> styles = const []})
+    : styles = [for (final x in _rows(styles)) StyleInsight.fromJson(x)],
+      now = InsightTotals.fromJson(j['now'] as Map<String, dynamic>),
       previous = InsightTotals.fromJson(j['previous'] as Map<String, dynamic>),
       previousFrom = _date((j['previous'] as Map)['from']),
       previousTo = _date((j['previous'] as Map)['to']),
@@ -140,13 +158,21 @@ class Analytics {
   final List<InsightBar> series;
   final List<EmployeeInsight> employees;
   final List<OperationInsight> operations;
+  final List<StyleInsight> styles;
+
+  /// A style's operations with output, the most pieces first.
+  List<OperationInsight> operationsOf(String style) => [
+    for (final o in operations)
+      if (o.style == style) o,
+  ]..sort((a, b) => b.pieces.compareTo(a.pieces));
   final Forecast forecast;
 
   /// What to do next, most urgent first: {code, name/style/operation, …}.
   final List<Map<String, dynamic>> suggestions;
   final double unpaidNow, paid;
 
-  bool get weekly => series.length > 31;
+  /// A week shows its days; a month shows its weeks.
+  bool get weekly => series.length > 7;
 
   List<InsightBar> get bars {
     if (!weekly) return series;
@@ -156,7 +182,8 @@ class Analytics {
       final monday = DateTime(d.year, d.month, d.day + 1 - d.weekday);
       final w = weeks[monday];
       weeks[monday] = InsightBar(
-        monday,
+        w?.date ?? d, // a month can start in the middle of a week
+        d,
         (w?.pieces ?? 0) + x.pieces,
         (w?.amount ?? 0) + x.amount,
       );

@@ -1,23 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/ph_mobile.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../../output/data/output_models.dart';
 import '../../output/widgets/output_widgets.dart';
 import '../admin_controller.dart';
+import '../widgets/admin_day_popup.dart';
 import '../widgets/admin_widgets.dart';
+import '../widgets/mark_paid_popup.dart';
 
-/// Opens one request's review page (back arrow returns to the same list).
-Future<void> openRequest(BuildContext context, String id, Profile me) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RequestReviewScreen(requestId: id, profile: me),
-      ),
-    );
+/// Opens one request's page; it slides in to the left (Ken, 2026-12-23). The
+/// back arrow returns to the same list. True when it was just paid.
+Future<bool> openRequest(BuildContext context, String id, Profile me) async =>
+    await openFullPage<bool>(
+      context,
+      RequestReviewScreen(requestId: id, profile: me),
+    ) ??
+    false;
 
 /// Request review (GPT's Admin draft): who, how they are paid, who is
 /// reviewing, the full priced total and the days. Opening a waiting request
@@ -52,6 +58,16 @@ class _RequestReviewScreenState extends ConsumerState<RequestReviewScreen> {
     });
   }
 
+  /// Once paid, back to the list (it then shows Paid).
+  Future<void> _pay() async {
+    final paid = await showMarkPaid(
+      context,
+      requestId: widget.requestId,
+      me: _me,
+    );
+    if (paid && mounted) Navigator.of(context).pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -69,13 +85,18 @@ class _RequestReviewScreenState extends ConsumerState<RequestReviewScreen> {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: t.bodyMedium)),
-          Flexible(
+          Text(label, style: t.bodyMedium),
+          const SizedBox(width: 12),
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
               style:
-                  style ?? t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style ??
+                  t.bodyMedium?.copyWith(
+                    color: Brand.navy,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
           ),
         ],
@@ -83,79 +104,92 @@ class _RequestReviewScreenState extends ConsumerState<RequestReviewScreen> {
     );
 
     return ScreenFrame(
-      appBar: AppBar(title: Text(l10n.requestsTitle)),
+      redesigned: true,
+      actionsBar: true,
+      appBar: BackBar(l10n.requestsTitle),
       title: emp.name,
       subtitle:
           '${kindText(l10n, emp.kind)} · ${emp.jobRole} · '
           '${l10n.submittedOn(formatDay(context, r.requestedAt))}',
       primary: r.isPaid
           ? null
-          : MainButton(
-              label: l10n.markAsPaid,
-              busy: s.paying,
-              onPressed: c.canPay(r, _me)
-                  ? () => showMarkPaid(context, ref, requestId: r.id, me: _me)
-                  : null,
+          : Theme(
+              data: redesignTheme(Theme.of(context), buttonHeight: 52),
+              child: MainButton(
+                label: l10n.markAsPaid,
+                onPressed: c.canPay(r, _me) ? _pay : null,
+              ),
             ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 11, 16, 13),
+            decoration: BoxDecoration(
+              color: Brand.softBlue,
+              border: Border.all(color: Brand.softBlueLine),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row(
+                  l10n.paymentMethodLabel,
+                  methodText(l10n, r.isPaid ? r.method : emp.method),
+                ),
+                if ((r.isPaid ? r.method : emp.method) == PayMethod.gcash)
                   row(
-                    l10n.paymentMethodLabel,
-                    methodText(l10n, r.isPaid ? r.method : emp.method),
+                    l10n.gcashLabel,
+                    emp.gcashNo == null
+                        ? l10n.notSet
+                        : PhMobile.show(emp.gcashNo),
                   ),
-                  if ((r.isPaid ? r.method : emp.method) == PayMethod.gcash)
-                    row(l10n.gcashLabel, emp.gcashNo ?? l10n.notSet),
-                  row(l10n.reviewerLabel, r.reviewer ?? l10n.nobodyYet),
-                  const Divider(),
-                  row(
-                    l10n.requestTotalLabel,
-                    formatPeso(
-                      r.isPaid ? (r.paidAmount ?? 0) : r.total(catalog),
+                row(
+                  r.isPaid ? l10n.reviewedBy : l10n.reviewerLabel,
+                  r.reviewer ?? l10n.nobodyYet,
+                ),
+                const Divider(color: Brand.softBlueLine),
+                row(
+                  pending > 0 && !r.isPaid
+                      ? l10n.pricedSoFarLabel
+                      : l10n.requestTotalLabel,
+                  formatPeso(r.isPaid ? (r.paidAmount ?? 0) : r.total(catalog)),
+                  style: t.headlineSmall?.copyWith(
+                    color: r.isPaid ? context.statusColors.okFg : Brand.navy,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (r.isPaid)
+                  Text(
+                    l10n.paidLine(
+                      formatPeso(r.paidAmount ?? 0),
+                      formatDay(context, r.paidAt!),
                     ),
-                    style: t.titleLarge?.copyWith(
-                      color: r.isPaid ? context.statusColors.okFg : Brand.navy,
-                      fontWeight: FontWeight.w800,
+                    style: muted,
+                  ),
+                if (r.adjustedBy != null) ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusBadge(
+                      l10n.adjustedBy(r.adjustedBy!),
+                      kind: BadgeKind.info,
                     ),
                   ),
-                  if (r.isPaid)
-                    Text(
-                      l10n.paidLine(
-                        formatPeso(r.paidAmount ?? 0),
-                        formatDay(context, r.paidAt!),
-                      ),
-                      style: muted,
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.adjustedNote(
+                      formatDay(context, r.adjustedAt!),
+                      formatPeso(r.previousAmount ?? 0),
                     ),
-                  if (r.adjustedBy != null) ...[
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: StatusBadge(
-                        l10n.adjustedBy(r.adjustedBy!),
-                        kind: BadgeKind.info,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.adjustedNote(
-                        formatDay(context, r.adjustedAt!),
-                        formatPeso(r.previousAmount ?? 0),
-                      ),
-                      style: muted,
-                    ),
-                  ],
-                  if (r.isPaid && r.note != null) ...[
-                    const SizedBox(height: 4),
-                    Text('${l10n.noteLabel}: ${r.note}', style: muted),
-                  ],
+                    style: muted,
+                  ),
                 ],
-              ),
+                if (r.isPaid && r.note != null) ...[
+                  const SizedBox(height: 4),
+                  Text('${l10n.noteLabel}: ${r.note}', style: muted),
+                ],
+              ],
             ),
           ),
           if (!mine) ...[
@@ -205,7 +239,21 @@ class _ReviewDayCard extends StatelessWidget {
     final changed =
         day.removed.isNotEmpty ||
         day.entries.any((e) => reviewNotes(l10n, e).isNotEmpty);
-    return Card(
+    final note = day.entries.isEmpty && day.zeroReason != null
+        ? l10n.zeroDayNote(zeroReasonText(l10n, day.zeroReason!))
+        : earnings.hasPending
+        ? l10n.ratePendingNote
+        : null;
+    final times = day.timeIn != null && day.timeOut != null
+        ? '${formatTime(context, day.timeIn!)} – '
+              '${formatTime(context, day.timeOut!)}'
+        : dayTimes(context, l10n, day);
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(color: Brand.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -222,14 +270,15 @@ class _ReviewDayCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             formatDay(context, day.date),
-                            style: t.titleSmall?.copyWith(
+                            style: t.titleMedium?.copyWith(
+                              color: Brand.navy,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                         Text(
                           formatPeso(earnings.total),
-                          style: t.titleSmall?.copyWith(
+                          style: t.titleMedium?.copyWith(
                             color: Brand.navy,
                             fontWeight: FontWeight.w800,
                           ),
@@ -238,25 +287,21 @@ class _ReviewDayCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${dayTimes(context, l10n, day)} · '
+                      '$times · '
                       '${l10n.piecesCount(earnings.pieces)}',
                       style: t.bodySmall?.copyWith(color: Brand.muted),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      day.entries.isEmpty && day.zeroReason != null
-                          ? l10n.zeroDayNote(
-                              zeroReasonText(l10n, day.zeroReason!),
-                            )
-                          : earnings.hasPending
-                          ? l10n.ratePendingNote
-                          : l10n.tapToCheck,
-                      style: t.bodySmall?.copyWith(
-                        color: earnings.hasPending
-                            ? context.statusColors.pendingFg
-                            : null,
+                    if (note != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        note,
+                        style: t.bodySmall?.copyWith(
+                          color: earnings.hasPending
+                              ? context.statusColors.pendingFg
+                              : null,
+                        ),
                       ),
-                    ),
+                    ],
                     if (changed || day.savedOffline || day.autoTimedOut) ...[
                       const SizedBox(height: 6),
                       Wrap(

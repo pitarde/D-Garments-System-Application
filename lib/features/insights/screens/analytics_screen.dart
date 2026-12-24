@@ -1,11 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
@@ -15,6 +15,7 @@ import '../data/insights_repository.dart';
 import '../data/report_files.dart';
 import '../widgets/insight_widgets.dart';
 import '../widgets/output_chart.dart';
+import '../widgets/style_popup.dart';
 import 'reports_screen.dart';
 
 /// Module 5 – Dina's production dashboard (Ken, 2026-12-22), read only:
@@ -43,23 +44,35 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       userId: ref.watch(signedInUserIdProvider),
       range: _period.range,
     ));
+    // M4-09: an open Styles pop-up never stays for the next account.
+    ref.listen(signedInUserIdProvider, (_, _) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    });
     return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        leading: const Padding(
-          padding: EdgeInsets.all(8),
-          child: AppLogo(height: 32),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
+      redesigned: true,
+      appBar: BrandBar(
+        action: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            foregroundColor: Brand.navy,
+            side: const BorderSide(color: Brand.line),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
-            icon: const Icon(Icons.summarize_outlined),
-            label: Text(l10n.navReports),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            textStyle: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(width: 4),
-        ],
+          // Reports starts with the period chosen here; what is changed
+          // there stays there.
+          onPressed: () =>
+              openFullPage<void>(context, ReportsScreen(period: _period)),
+          icon: const Icon(Icons.summarize_outlined, size: 20),
+          label: Text(l10n.navReports),
+        ),
       ),
       bottomNavigationBar: widget.navigationBar,
       onRefresh: () async {
@@ -72,33 +85,43 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       },
       title: l10n.analyticsTitle,
       subtitle: l10n.analyticsSubtitle,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PeriodPicker(
-            value: _period,
-            onChanged: (p) => setState(() => _period = p),
-          ),
-          const SizedBox(height: 12),
-          LoadedPart(
-            value: ref.watch(data),
-            label: l10n.analyticsTitle,
-            onRetry: () => ref.invalidate(data),
-            builder: (a) => _Dashboard(
-              key: ValueKey(_period.range),
-              a: a,
-              onOpenRequests: widget.onOpenRequests,
+      body: Theme(
+        data: redesignTheme(Theme.of(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PeriodPicker(
+              value: _period,
+              onChanged: (p) => setState(() => _period = p),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            LoadedPart(
+              value: ref.watch(data),
+              label: l10n.analyticsTitle,
+              onRetry: () => ref.invalidate(data),
+              builder: (a) => _Dashboard(
+                key: ValueKey(_period.range),
+                a: a,
+                range: _period.range,
+                onOpenRequests: widget.onOpenRequests,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Dashboard extends StatelessWidget {
-  const _Dashboard({super.key, required this.a, required this.onOpenRequests});
+  const _Dashboard({
+    super.key,
+    required this.a,
+    required this.range,
+    required this.onOpenRequests,
+  });
   final Analytics a;
+  final DayRange range;
   final VoidCallback onOpenRequests;
 
   @override
@@ -107,48 +130,60 @@ class _Dashboard extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Brand.muted);
     String versus(num now, num before) => switch (changePct(now, before)) {
-      null => l10n.anNoCompare,
+      null => l10n.anNoPrevious,
       0 => l10n.anSame,
       final p when p > 0 => l10n.anMore(p),
       final p => l10n.anLess(-p),
     };
-    const gap = SizedBox(height: 20);
+    const gap = SizedBox(height: 24);
+    final compared = a.previous.pieces > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MetricGrid([
-          (
-            label: l10n.anWorkValue,
-            value: formatPeso(a.now.amount),
-            note: versus(a.now.amount, a.previous.amount),
-          ),
-          (
-            label: l10n.colPieces,
-            value: wholeText(a.now.pieces),
-            note: versus(a.now.pieces, a.previous.pieces),
-          ),
-          (
-            label: l10n.anWorkDays,
-            value: wholeText(a.now.workerDays),
-            note: l10n.anWorkersCount(a.now.workers),
-          ),
-          (
-            label: l10n.anUnpaidNow,
-            value: formatPeso(a.unpaidNow),
-            note: l10n.anPaidPeriod(formatPeso(a.paid)),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        Text(
+        MetricGrid(
           [
-            l10n.anComparedWith(
-              formatDay(context, a.previousFrom),
-              formatDay(context, a.previousTo),
+            (
+              label: l10n.anWorkValue,
+              value: formatPeso(a.now.amount),
+              note: versus(a.now.amount, a.previous.amount),
             ),
-            if (a.now.unpriced > 0) l10n.anUnpricedNote(a.now.unpriced),
-          ].join(' '),
-          style: small,
+            (
+              label: l10n.colPieces,
+              value: wholeText(a.now.pieces),
+              note: versus(a.now.pieces, a.previous.pieces),
+            ),
+            (
+              label: l10n.anWorkDays,
+              value: wholeText(a.now.workerDays),
+              note: l10n.anWorkersCount(a.now.workers),
+            ),
+            (
+              label: l10n.anUnpaidNow,
+              value: formatPeso(a.unpaidNow),
+              note: l10n.anPaidPeriod(formatPeso(a.paid)),
+            ),
+          ],
+          fills: const [
+            Brand.softBlue, // value of work
+            Brand.softTeal, // pieces
+            Color(0xFFFFF3D6), // work days: light gold
+            Color(0xFFFFE9DF), // not paid yet: peach, like "waiting"
+          ],
         ),
+        if (compared || a.now.unpriced > 0) ...[
+          const SizedBox(height: 8),
+          Text(
+            [
+              if (compared)
+                l10n.anComparedWith(
+                  formatDay(context, a.previousFrom),
+                  formatDay(context, a.previousTo),
+                ),
+              if (a.now.unpriced > 0) l10n.anUnpricedNote(a.now.unpriced),
+            ].join(' '),
+            style: small,
+          ),
+        ],
         gap,
         SectionHeading(l10n.anDo),
         const SizedBox(height: 8),
@@ -171,30 +206,23 @@ class _Dashboard extends StatelessWidget {
         Text(l10n.anLowRule, style: small),
         const SizedBox(height: 8),
         if (a.employees.isEmpty)
-          NoticeBox(l10n.anNoWork)
+          InfoNote(l10n.anNoWork)
         else
           LineList(children: [for (final e in a.employees) _EmployeeLine(e)]),
         gap,
-        SectionHeading(l10n.anOperations),
+        SectionHeading(l10n.anStyles),
         const SizedBox(height: 8),
-        if (a.operations.isEmpty)
-          NoticeBox(l10n.anNoWork)
-        else
-          LineList(
-            children: [
-              for (final o in a.operations)
-                _OperationLine(
-                  o,
-                  top: a.operations.fold(1, (m, x) => math.max(m, x.pieces)),
-                ),
-            ],
-          ),
+        if (a.styles.isEmpty) InfoNote(l10n.pickerNoStyles),
+        for (final (i, x) in a.styles.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
+          StyleCard(style: x, operations: a.operationsOf(x.name), range: range),
+        ],
       ],
     );
   }
 }
 
-/// Descriptive: value or pieces per day (per week over 31 days).
+/// Descriptive: value or pieces per day (per week in a month).
 class _Happened extends StatefulWidget {
   const _Happened({required this.a});
   final Analytics a;
@@ -210,58 +238,57 @@ class _HappenedState extends State<_Happened> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final a = widget.a;
-    final short = DateFormat.MMMd(
+    final month = DateFormat.MMMd(
       Localizations.localeOf(context).toLanguageTag(),
     );
     final axis = NumberFormat.compact(locale: 'en');
-    final bars = [
-      for (final b in a.bars)
-        (
-          label: a.weekly
-              ? l10n.anWeekOf(formatDay(context, b.date))
-              : formatDay(context, b.date),
-          short: short.format(b.date),
-          value: _pieces ? b.pieces : b.amount,
-        ),
-    ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              label: l10n.anMeasure,
-              container: true,
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final p in const [false, true])
-                    ChoiceChip(
-                      label: Text(p ? l10n.colPieces : l10n.anWorkValue),
-                      selected: _pieces == p,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _pieces = p),
-                    ),
-                ],
-              ),
+    String days(InsightBar b, String from) =>
+        b.to == b.date ? from : '$from–${b.to.day}';
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: whiteBox,
+      child: a.bars.every((b) => b.pieces == 0)
+          ? Text(l10n.anNoOutput)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  label: l10n.anMeasure,
+                  container: true,
+                  child: ChoiceSwitch<bool>(
+                    options: [
+                      (false, l10n.anWorkValue),
+                      (true, l10n.colPieces),
+                    ],
+                    value: _pieces,
+                    onChanged: (p) => setState(() => _pieces = p),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutputChart(
+                  measure: _pieces,
+                  label: a.weekly ? l10n.anPerWeek : l10n.anPerDay,
+                  axis: (v) => _pieces ? axis.format(v) : '₱${axis.format(v)}',
+                  bars: [
+                    for (final b in a.bars)
+                      (
+                        label: days(b, month.format(b.date)),
+                        short: days(b, '${b.date.day}'),
+                        value: _pieces ? b.pieces : b.amount,
+                        text: b.pieces == 0
+                            ? l10n.anNoOutput
+                            : _pieces
+                            ? l10n.piecesCount(b.pieces.round())
+                            // Work without a price yet.
+                            : b.amount == 0
+                            ? l10n.ratePending
+                            : formatPeso(b.amount),
+                        empty: b.pieces == 0,
+                      ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            if (bars.every((b) => b.value == 0))
-              Text(l10n.anNoWork)
-            else
-              OutputChart(
-                bars: bars,
-                hint:
-                    '${a.weekly ? l10n.anPerWeek : l10n.anPerDay}. '
-                    '${l10n.anTapBar}',
-                format: (v) =>
-                    _pieces ? l10n.piecesCount(v.round()) : formatPeso(v),
-                axis: (v) => _pieces ? axis.format(v) : '₱${axis.format(v)}',
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -274,28 +301,27 @@ class _NextWeek extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!f.enough) return NoticeBox(l10n.anNotEnough(f.weeks));
+    if (!f.enough) return InfoNote(l10n.anNotEnough(f.weeks));
     final t = Theme.of(context).textTheme;
     final small = t.bodySmall?.copyWith(color: Brand.muted);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(formatWeek(context, f.from), style: small),
-            Text(
-              l10n.anAbout(formatPeso(f.amount)),
-              style: t.titleLarge?.copyWith(
-                color: Brand.navy,
-                fontWeight: FontWeight.w800,
-              ),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: whiteBox,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(formatWeek(context, f.from), style: small),
+          Text(
+            l10n.anAbout(formatPeso(f.amount)),
+            style: t.titleLarge?.copyWith(
+              color: Brand.navy,
+              fontWeight: FontWeight.w800,
             ),
-            Text(l10n.anAboutPieces(wholeText(f.pieces))),
-            const SizedBox(height: 4),
-            Text(l10n.anForecastHow(f.weeks), style: small),
-          ],
-        ),
+          ),
+          Text(l10n.anAboutPieces(wholeText(f.pieces))),
+          const SizedBox(height: 4),
+          Text(l10n.anForecastHow(f.weeks), style: small),
+        ],
       ),
     );
   }
@@ -340,12 +366,16 @@ class _Suggestions extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.lightbulb_outline,
-                size: 22,
-                color: context.statusColors.pendingFg,
+              const CircleAvatar(
+                radius: 10,
+                backgroundColor: Color(0xFFFFF1DF),
+                child: Icon(
+                  Icons.priority_high,
+                  size: 13,
+                  color: Color(0xFF874400),
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +411,7 @@ class _Why extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final d = a.drivers;
-    if (d == null) return NoticeBox(l10n.anNoCompare);
+    if (d == null) return InfoNote(l10n.anNoCompare);
     final t = Theme.of(context).textTheme;
     Widget line(String label, double v, [String? note]) => Row(
       children: [
@@ -446,7 +476,10 @@ class _EmployeeLine extends StatelessWidget {
             Expanded(
               child: Text(
                 e.name,
-                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: t.titleSmall?.copyWith(
+                  color: Brand.navy,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -465,67 +498,13 @@ class _EmployeeLine extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          '${l10n.colDays}: ${e.days} · ${l10n.piecesCount(e.pieces)} · '
+          '${l10n.dayCount(e.days)} · ${l10n.piecesCount(e.pieces)} · '
           '${e.unpriced > 0 && e.amount == 0 ? l10n.ratePending : formatPeso(e.amount)}',
           style: small,
         ),
         Text(
           '${l10n.anPerDayShort}: ${money(e.perDay)} · '
           '${l10n.anUsual}: ${money(e.usual)}',
-          style: t.bodySmall,
-        ),
-      ],
-    );
-  }
-}
-
-class _OperationLine extends StatelessWidget {
-  const _OperationLine(this.o, {required this.top});
-  final OperationInsight o;
-  final int top;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final small = t.bodySmall?.copyWith(color: Brand.muted);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: o.operation,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                  children: [TextSpan(text: '  ${o.style}', style: small)],
-                ),
-              ),
-            ),
-            if (o.behind) StatusBadge(l10n.anBehind, kind: BadgeKind.pending),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ExcludeSemantics(
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: (o.pieces / top).clamp(0.0, 1.0),
-            child: Container(
-              height: 8,
-              decoration: BoxDecoration(
-                color: Brand.teal,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '${l10n.piecesCount(o.pieces)} · '
-          '${o.unpriced > 0 && o.amount == 0 ? l10n.ratePending : formatPeso(o.amount)} · '
-          '${l10n.anWorkersCount(o.workers)} · '
-          '${l10n.anBefore(wholeText(o.previous))}',
           style: small,
         ),
       ],

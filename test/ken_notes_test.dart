@@ -99,9 +99,9 @@ void main() {
     (t) async {
       final c = await pumpShell(t);
       final repo = c.read(outputRepositoryProvider) as SampleOutputRepository;
-      await t.tap(find.text('Your Output'));
+      await t.tap(find.text('Output'));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('Request payment'));
+      await t.tap(find.text('Request payment'));
       await t.pumpAndSettle();
       await tapText(t, 'Send request');
       repo.sampleDinaCorrects();
@@ -113,25 +113,31 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 100));
       // Slides in from the right.
-      final title = find.text('Changes by the admin');
+      final title = find.text('Notifications');
       final moving = t.getTopLeft(title).dx;
       await t.pumpAndSettle();
       expect(moving, greaterThan(t.getTopLeft(title).dx + 20));
       expect(find.byTooltip('Close'), findsOneWidget);
-      final notice = find.text(
-        'Dina Pitarde changed your output on Thu, Dec 17.',
-      );
+      final notice = find.text('Output updated');
       expect(notice, findsOneWidget);
-      // Tapping it shows the day with Dina's change.
+      expect(find.byKey(const ValueKey('new-dot')), findsOneWidget);
+      // Tapping it shows the work day, who and when; one more tap shows the
+      // day with Dina's change.
       await t.tap(notice);
       await t.pumpAndSettle();
+      expect(find.text('Workday'), findsOneWidget);
+      expect(find.text('Thu, Dec 17'), findsOneWidget);
+      expect(find.text('Dina Pitarde'), findsOneWidget);
+      await tapText(t, 'See this workday');
       expect(find.text('Changed 30 to 28'), findsOneWidget);
-      await t.tap(find.text('Close').last);
+      await tapText(t, 'Go back');
+      expect(find.text('Changed by'), findsOneWidget);
+      await t.tap(find.byTooltip('Close').last);
       await t.pumpAndSettle();
       // X closes the page (the phone's back button works too).
       await t.tap(find.byTooltip('Close'));
       await t.pumpAndSettle();
-      expect(find.text('Changes by the admin'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
       expect(find.byTooltip('Changes by the admin'), findsOneWidget); // read
     },
   );
@@ -143,7 +149,7 @@ void main() {
     await t.pumpAndSettle();
     await addEntry(t, operation: 'Pocket', pieces: '12');
     await tapText(t, 'Time out');
-    await tapText(t, 'Submit');
+    await tapText(t, 'Time out');
     await c.read(outputControllerProvider.notifier).requestPayment();
     repo.sampleDinaPays(method: PayMethod.cash);
     repo.pushChange();
@@ -175,9 +181,9 @@ void main() {
     t,
   ) async {
     final c = await pumpShell(t);
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
-    final button = find.byTooltip('Request payment');
+    final button = find.text('Request payment');
     final before = t.getCenter(button);
     final barBefore = t.getTopLeft(find.byType(NavigationBar));
 

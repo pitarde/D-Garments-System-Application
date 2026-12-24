@@ -24,8 +24,6 @@ class OutputState {
     this.loading = false,
     this.loadError = false,
     this.isSample = false,
-    this.recentStyles = const [],
-    this.recentOperations = const [],
     this.lastStyle,
     this.submitting = false,
     this.submitFailed = false,
@@ -62,9 +60,6 @@ class OutputState {
   /// In-memory sample data (tests): the screens say "sample data".
   final bool isSample;
 
-  final List<String> recentStyles;
-  final List<String> recentOperations;
-
   /// The next Add output starts with the last style (GPT's draft).
   final String? lastStyle;
   final bool submitting;
@@ -100,6 +95,14 @@ class OutputState {
     }
     return null;
   }
+
+  /// History: what Dina paid in the last [paidHistoryDays] days, newest
+  /// first. Paid on Dec 1 = shown Dec 1 to 10, gone on Dec 11.
+  List<PaymentRequest> get recentlyPaid =>
+      requests
+          .where((r) => r.isPaid && inPaidHistory(r.paidAt!, today.date))
+          .toList()
+        ..sort((a, b) => b.paidAt!.compareTo(a.paidAt!));
 
   /// Timed-out days that are not in any request yet.
   List<WorkDay> get requestableDays =>
@@ -143,8 +146,6 @@ class OutputState {
     bool? loading,
     bool? loadError,
     bool? isSample,
-    List<String>? recentStyles,
-    List<String>? recentOperations,
     String? lastStyle,
     bool? submitting,
     bool? submitFailed,
@@ -163,8 +164,6 @@ class OutputState {
     loading: loading ?? this.loading,
     loadError: loadError ?? this.loadError,
     isSample: isSample ?? this.isSample,
-    recentStyles: recentStyles ?? this.recentStyles,
-    recentOperations: recentOperations ?? this.recentOperations,
     lastStyle: lastStyle ?? this.lastStyle,
     submitting: submitting ?? this.submitting,
     submitFailed: submitFailed ?? this.submitFailed,
@@ -187,6 +186,9 @@ final outputCatalogProvider = Provider<OutputCatalog>(
 final submitDelayProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 700),
 );
+
+/// See [timeInOpensHour]; tests set it to 5 to check the rule.
+final timeInOpensHourProvider = Provider<int>((ref) => timeInOpensHour);
 
 final outputControllerProvider =
     NotifierProvider<OutputController, OutputState>(OutputController.new);
@@ -470,7 +472,7 @@ class OutputController extends Notifier<OutputState> {
 
   /// Before 5:00 AM (phone time) Time in is closed (Ken, 2026-12-21); the
   /// server checks it too.
-  bool get timeInOpen => _now().hour >= timeInOpensHour;
+  bool get timeInOpen => _now().hour >= ref.read(timeInOpensHourProvider);
 
   Future<void> timeIn() async {
     if (state.today.status != DayStatus.notStarted) return;
@@ -504,11 +506,7 @@ class OutputController extends Notifier<OutputState> {
   }) async {
     final day = state.today;
     if (!day.isEditable || day.id == null || pieces <= 0) return false;
-    state = state.copyWith(
-      lastStyle: style,
-      recentStyles: _remember(state.recentStyles, style),
-      recentOperations: _remember(state.recentOperations, operation),
-    );
+    state = state.copyWith(lastStyle: style);
     // Ken (M2-11): one line per style + operation in a day. Saving the same
     // style and operation again adds the pieces to the line already there
     // (Button Hole 30 + 24 = one Button Hole 54). A different style stays a
@@ -554,10 +552,6 @@ class OutputController extends Notifier<OutputState> {
     await _enqueue({'type': 'delete_line', 'id': id});
   }
 
-  void rememberStyle(String style) => state = state.copyWith(
-    recentStyles: _remember(state.recentStyles, style),
-  );
-
   /// Time out: saves and locks today on the phone at once (sent when there
   /// is internet). A zero-output day needs [zeroReason].
   Future<bool> timeOut({String? zeroReason}) async {
@@ -581,35 +575,34 @@ class OutputController extends Notifier<OutputState> {
       state.requestableDays.isNotEmpty;
 
   /// Sends every timed-out unpaid day to Dina in one request. Needs the
-  /// internet (a toast says so when offline). Only one open request at a
+  /// internet. Returns null when sent, else what went wrong. Only one open request at a
   /// time; it cannot be cancelled (Ken).
-  Future<bool> requestPayment() async {
-    if (!canRequest) return false;
+  Future<AppError?> requestPayment() async {
+    if (!canRequest) {
+      return state.openRequest != null || state.requesting
+          ? AppError.requestOpen
+          : AppError.nothingToRequest;
+    }
     final gen = _gen;
     final repo = _repo;
     state = state.copyWith(requesting: true);
     try {
       await _flush();
-      if (gen != _gen) return false;
+      if (gen != _gen) return AppError.generic;
       if (_queue.isNotEmpty) throw const AppException(AppError.noInternet);
       await repo.requestPayment();
-      if (gen != _gen) return false;
+      if (gen != _gen) return AppError.generic;
       _online(true);
       await sync();
-      if (gen != _gen) return false;
+      if (gen != _gen) return AppError.generic;
       state = state.copyWith(requesting: false);
-      return true;
+      return null;
     } catch (e) {
-      if (gen != _gen) return false;
+      if (gen != _gen) return AppError.generic;
       final error = e is AppException ? e.error : AppError.generic;
       if (error == AppError.noInternet) _online(false);
-      _toast(
-        (l10n) => error == AppError.noInternet
-            ? l10n.requestFailed
-            : errorText(l10n, error),
-      );
       state = state.copyWith(requesting: false);
-      return false;
+      return error;
     }
   }
 
@@ -626,6 +619,23 @@ class OutputController extends Notifier<OutputState> {
     }
   }
 
-  static List<String> _remember(List<String> list, String value) =>
-      [value, ...list.where((v) => v != value)].take(4).toList();
+  /// Deletes notifications from the employee's list. Needs the internet;
+  /// false (with a toast) when it could not be done.
+  Future<bool> deleteNotices(Set<String> ids) async {
+    final gen = _gen;
+    try {
+      await _repo.deleteNotices(ids.toList());
+      if (gen != _gen) return false;
+      state = state.copyWith(
+        notices: state.notices.where((n) => !ids.contains(n.id)).toList(),
+      );
+      await sync();
+      return gen == _gen;
+    } on AppException catch (e) {
+      if (gen != _gen) return false;
+      if (e.error == AppError.noInternet) _online(false);
+      _toast((l10n) => l10n.noticesNotDeleted);
+      return false;
+    }
+  }
 }

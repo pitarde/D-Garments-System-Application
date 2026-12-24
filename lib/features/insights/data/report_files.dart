@@ -22,7 +22,7 @@ class ReportTable {
   final List<ReportColumn> columns;
 
   /// Text, or a number for whole/money columns (a money column may hold
-  /// "Rate pending" instead of a number, never 0).
+  /// "Pending" instead of a number, never 0).
   final List<List<Object>> rows;
 }
 

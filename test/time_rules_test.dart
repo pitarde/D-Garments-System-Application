@@ -24,7 +24,7 @@ void main() {
     t,
   ) async {
     o.now = DateTime(2026, 12, 19, 4, 30);
-    final c = await o.pumpShell(t);
+    final c = await o.pumpShell(t, opensHour: 5);
     expect(find.text('Time in opens at 5:00 AM'), findsOneWidget);
     await t.tap(find.text('Time in opens at 5:00 AM'));
     await t.pump();
@@ -40,9 +40,19 @@ void main() {
     expect(find.text('Recording today'), findsOneWidget);
   });
 
+  testWidgets('While testing, Time in works at any hour (Ken, 2026-12-23)', (
+    t,
+  ) async {
+    o.now = DateTime(2026, 12, 19, 0, 30);
+    final c = await o.pumpShell(t);
+    await t.tap(find.text('Time in'));
+    await t.pumpAndSettle();
+    expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
+  });
+
   testWidgets('Time in before 5:00 AM in Filipino', (t) async {
     o.now = DateTime(2026, 12, 19, 4);
-    await o.pumpShell(t, locale: const Locale('fil'));
+    await o.pumpShell(t, locale: const Locale('fil'), opensHour: 5);
     expect(find.text('Bukas ang Time in mula 5:00 AM'), findsOneWidget);
   });
 

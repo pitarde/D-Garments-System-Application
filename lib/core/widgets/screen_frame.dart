@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+import 'popups.dart';
+
 /// Width cap for cards, forms and dialogs (screen layout check, point 3).
 const double kContentMaxWidth = 420;
 
@@ -25,9 +28,17 @@ class ScreenFrame extends StatelessWidget {
     this.secondary = const [],
     this.appBar,
     this.bottomNavigationBar,
-    this.floatingActionButton,
     this.onRefresh,
+    this.redesigned = false,
+    this.actionsBar = false,
   });
+
+  /// Redesign: the actions sit on a white bar with a line on top (Profile).
+  final bool actionsBar;
+
+  /// The 2026-12-22 redesign (all employee screens): bigger title close to
+  /// its lines, and actions on the page colour instead of a white bar.
+  final bool redesigned;
 
   final String title;
   final String? subtitle;
@@ -56,10 +67,6 @@ class ScreenFrame extends StatelessWidget {
   ScrollPhysics? get _physics =>
       onRefresh == null ? null : const AlwaysScrollableScrollPhysics();
 
-  /// A round action button in the bottom-right corner (e.g. Add output).
-  /// The content gets extra space at the end so nothing hides under it.
-  final Widget? floatingActionButton;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,13 +74,14 @@ class ScreenFrame extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       appBar: appBar,
       bottomNavigationBar: bottomNavigationBar,
-      floatingActionButton: floatingActionButton,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final landscape = c.maxWidth > c.maxHeight && c.maxWidth >= 560;
-            return landscape ? _landscape(context, c) : _portrait(context);
-          },
+      body: TabPopIn(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final landscape = c.maxWidth > c.maxHeight && c.maxWidth >= 560;
+              return landscape ? _landscape(context, c) : _portrait(context);
+            },
+          ),
         ),
       ),
     );
@@ -85,7 +93,10 @@ class ScreenFrame extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (header != null) ...[header!, SizedBox(height: compact ? 8 : 16)],
+        if (header != null) ...[
+          header!,
+          SizedBox(height: redesigned ? 4 : (compact ? 8 : 16)),
+        ],
         Semantics(
           header: true,
           child: Text(
@@ -93,6 +104,9 @@ class ScreenFrame extends StatelessWidget {
             style: (compact ? t.headlineSmall : t.headlineMedium)?.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w800,
+              fontSize: redesigned && !compact ? 33 : null,
+              letterSpacing: redesigned ? -1.2 : null,
+              height: redesigned ? 1.15 : null,
             ),
           ),
         ),
@@ -100,7 +114,9 @@ class ScreenFrame extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             subtitle!,
-            style: t.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+            style: redesigned
+                ? t.bodyLarge?.copyWith(color: Brand.muted, fontSize: 17)
+                : t.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ],
@@ -124,12 +140,7 @@ class ScreenFrame extends StatelessWidget {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final content = SingleChildScrollView(
       physics: _physics,
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        floatingActionButton == null ? 16 : 96,
-      ),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
@@ -148,10 +159,15 @@ class ScreenFrame extends StatelessWidget {
           LayoutId(
             id: _Slot.actions,
             child: Material(
-              elevation: 2,
-              color: Theme.of(context).colorScheme.surface,
+              elevation: redesigned ? 0 : 2,
+              shape: actionsBar
+                  ? const Border(top: BorderSide(color: Brand.line))
+                  : null,
+              color: redesigned && !actionsBar
+                  ? Brand.background
+                  : Theme.of(context).colorScheme.surface,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                padding: EdgeInsets.fromLTRB(20, 12, 20, redesigned ? 12 : 16),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
@@ -173,6 +189,7 @@ class ScreenFrame extends StatelessWidget {
     // two-pane row is one pull area and both panes can be dragged.
     return _pullable(
       Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             width: c.maxWidth * 0.40,
@@ -202,12 +219,7 @@ class ScreenFrame extends StatelessWidget {
               ),
               child: SingleChildScrollView(
                 physics: _physics,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  16,
-                  20,
-                  floatingActionButton == null ? 16 : 96,
-                ),
+                padding: EdgeInsets.fromLTRB(16, 16, 20, 16),
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(

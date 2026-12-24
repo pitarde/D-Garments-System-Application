@@ -127,7 +127,7 @@ class AdminRequest {
   int pendingLines(OutputCatalog catalog) => [
     for (final d in days)
       for (final e in d.entries)
-        if (catalog.rateFor(e.style, e.operation) == null) e,
+        if (catalog.rateOf(e) == null) e,
   ].length;
 
   AdminRequest copyWith({

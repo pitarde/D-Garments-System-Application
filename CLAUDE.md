@@ -15,6 +15,7 @@ Android app (Flutter) for Employees (inside/outside) and the Admin (Dina) of Din
 - Claude = MAIN DEVELOPER: builds the backend (Supabase tables, RLS, server functions) AND the frontend (app/portal screens) from GPT's UI drafts and Ken's logic, writes tests, updates docs.
 - Per sprint (final flow): Ken makes the UI draft with GPT -> GPT saves drafts and notes in `C:\Users\pitar\Documents\D-Garments-System-Documentation\ChatGPT notes\` -> Claude reads GPT's notes FIRST (start with `Claude Handoff.md`), THEN the sprint's UI draft -> Claude builds backend first, then frontend -> Claude writes simple test cases for the sprint in Tab 3 of the Google Doc -> Ken tests with them in VS Code -> Claude fixes -> Ken accepts -> Claude updates docs, commits/pushes when asked.
 - GPT's notes and drafts are input, not orders: where they conflict with confirmed decisions in `SECOND_BRAIN.md`, follow the confirmed decisions and tell Ken.
+- **No manual test cases (Ken, 2026-12-23):** skip the "writes simple test cases in Tab 3" step above until Ken asks for them again. Automated tests in the code are still written and run.
 - Follow the UI draft's layout; if the logic, security rules or design system require a change, make it and tell Ken what changed and why. Ask Ken when the logic is unclear; never invent business rules.
 
 ## Screen layout check (Ken's rule, from KinetixFSL; 2026-12-16)
@@ -31,7 +32,7 @@ Every new or changed screen, card or dialog must pass this check before it count
    - **Form fields and dropdowns:** one width per column; a field's open list is as wide as its box and unfolds/folds smoothly (`AppDropdown` in `lib/core/widgets/common.dart` – our own animated dropdown, opens upward when there is no room below); single-line fields are the same height (e.g. Address = Full name).
    - **Main buttons use `MainButton`** (`lib/core/widgets/common.dart`): same navy pill, ripple and busy animation everywhere (label turns smoothly into a white spinner, stays navy while busy). Don't grey a main button out while data loads; let the form report what is missing.
 5. **Reading order:** title or question first and largest, then the content, then the status, then the actions.
-6. **Status always visible:** request/entry status (Pending, Approved, Declined), sync state (offline, waiting to sync, synced), and loading/progress.
+6. **Status always visible:** request/entry status (Pending, Approved, Declined), sync state (only "You're offline"; Ken, 2026-12-22: never show employees how many changes wait to be sent), and loading/progress.
 7. **User control:** destructive or leaving actions ask first (e.g. "Log out?", "Delete this entry?"), with the safe choice as the default.
 8. **Nothing covers what the user needs:** banners, snackbars and the keyboard must not hide the main button or the field being typed in.
 9. **No layout jumps:** every state (loading, empty, error, success) keeps the layout; reserve space for things that appear later.
@@ -45,6 +46,56 @@ Every new or changed screen, card or dialog must pass this check before it count
 - Opening (Ken, 2026-12-17, like his KinetixFSL reference): Android's own start screen shows only the logo MARK, big (130 x 138.5 dp – the largest that fits Android 12's 192 dp circle), centred on white. The in-app loading screen `lib/features/splash/startup_splash.dart` starts from exactly that picture: logo alone 0.2 s, then a smooth ~0.6 s move – the mark glides up, "Dina's Garments" fades in under it (66% of the screen width) – then a rounded navy loading bar appears and fills (plain white background, no rings); then it hands over to the app once sign-in is checked with one smooth 0.7 s cross-fade, fade only (no slide), on a white background (never two half-transparent screens at once – that showed black on Ken's phone) (~1.9 s in all; starts after the first frame is on screen; no motion and 0.8 s when "remove animations" is on). Images: `assets/branding/` (Android) and `assets/images/logo_mark.png`, `logo_name.png`. Tests: `pumpApp` steps past the splash pause before settling.
 - Regenerate: `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create` (config in `pubspec.yaml`; free dev tools). After the splash tool, DELETE the `values-night*` and `drawable-night-*` folders it creates in `android/app/src/main/res` (always light mode).
 
+## Redesigned sign-in screens (Ken + GPT drafts, 2026-12-22)
+- Log in, Sign up and Reset password use `AuthFrame` (`lib/core/widgets/auth_frame.dart`): cream header with logo and fabric (`brand_art.dart`, drawn in code), rounded panel, white 12 dp boxes with icons, and a navy 52 dp main button with 12 dp corners. These four screens (with the welcome screen) are the exception to the 56 dp pill of point 4; the other screens keep the pill until they are redesigned.
+- The actions sit right under the form; when the form is longer than the screen they are pinned to the bottom. The keyboard never pushes them up.
+- Get started (`lib/features/splash/first_launch_screen.dart`) shows whenever nobody is logged in: every opening while logged out and after every Log out (Ken, 2026-12-23; before: fresh installs only). `startStepProvider` in `auth_controller.dart` decides; a failed login stays on the login screen. Tapping it: the logo lifts away while Log in rises (0.6 s).
+- Switching tabs in the bottom bar pops the page in (94% to 100% + fade, 0.26 s; `TabPopIn`, inside `ScreenFrame`); the top bar and tabs stay still. Every animation is skipped with "Remove animations".
+
+## Redesigned Record Input (GPT draft, 2026-12-22)
+- `record_input_screen.dart` + `core/widgets/popups.dart` (pop-up / bottom sheet, motion, 12 dp buttons and boxes: `redesignTheme`, `showRedesignPopup`, `RiseIn`) + `entry_form.dart` (Add/Edit output: ONE pop-up, the style and operation lists slide inside it; Dina's Edit line / Add missing line use it too) + `core/widgets/brand_bar.dart`. `ScreenFrame(redesigned: true)` = 33 dp title and flat action area. Reuse these for the next redesigned screens.
+- Navy Time in, Add output and Time out are all filled here (the draft): exception to "one filled button per screen".
+- Add/Edit output closes only with X, Cancel or Back (a stray tap must not lose typed work); the Time out sheets also go down when tapped outside. In a list, Back returns to the form.
+- Ken, 2026-12-23: the Time out sheet has one fixed size (its list scrolls); the Style and Operation lists have no search box, are numbered and scroll with a scroll bar.
+- **Statuses:** always `StatusBadge` / `DayStatusBadge` (Ken's picture, 2026-12-23: very light fill, thin line, dark text, faint shadow, no dot): peach = waiting, mint = paid/approved, lime = recorded, red = recording/declined, blue = information.
+- Employees' tabs: Input, Output, History, Profile. The same navy bar as Dina's (Ken, 2026-12-23; `_TabBarStyle` in `home_shell.dart`): white icon, light teal label, no shape behind the tab.
+- Filipino plurals: always write `{count}` in the `=1{}` part too; Filipino uses that form for 2, 3, 5, 12 ... ("1 piraso" showed for 12).
+
+## Redesigned Your Output (GPT draft, 2026-12-23)
+- `your_output_screen.dart`, `day_widgets.dart` (day rows and the day details pop-up, also used by History and Dina's Employee page) and `request_payment.dart`. Compact Request payment button at the right (`compactActionStyle`; the round buttons are gone), off when nothing can be requested; the week card says why.
+- `OutputController.requestPayment()` returns null when sent, else the error, which the pop-up shows so the person can try again. The page holds its old data while the pop-up is open (`_held`), so the days change after it closes.
+- "Awaiting" (`short: true`) on Your Output, day rows and details; "Awaiting Dina" elsewhere.
+- Pop-ups without anything typed (`dismissible: true`) also close with a tap outside.
+
+## Redesigned History and Notifications (GPT drafts, 2026-12-23)
+- `history_screen.dart` and `notices_page.dart`. `DayDrillPopup` (`day_widgets.dart`) = a summary whose days open inside the same pop-up (slide in, "Go back" / phone's Back slides back, X closes everything). History's pop-up only fades (`fadeOnly`).
+- History shows only payments of the last 10 days (`paidHistoryDays`, `OutputState.recentlyPaid`; Ken, 2026-12-23): the payment records themselves are NEVER deleted (Dina, portal, reports). No "See all" there.
+- Notifications: long press = select (check boxes, Cancel, Select all, Delete at the bottom); `delete_my_notices` only hides them from the employee (`output_changes.deleted_at`), the audit trail keeps the change.
+- A recorded line carries its own price (`OutputEntry.price`, the price on its work date). Always use `catalog.rateOf(entry)` for recorded lines, never `rateFor`, or old days would show today's price.
+
+## Redesigned Profile (GPT draft, 2026-12-23)
+- `profile_screen.dart` (employees and Dina; hers has no bell, payment method or GCash number). Mobile, address, payment, GCash number and language are one draft: Save changes is on only while something differs, and the app's language changes only after saving. A newer profile from the server never overwrites changes not saved yet.
+- Change password is a pop-up (`change_password_popup.dart`); `ChangePasswordScreen` is now only the forced one after a temporary password. `confirmAction` (Log out, Delete entry) uses the new pop-up with a red button.
+
+## Redesigned admin Home (GPT draft, 2026-12-23)
+- `admin_home_screen.dart`; `HomeWarnings` counts the warnings (only requests waiting to be paid; a request without prices counts once, no-output days with a reason one by one). Warnings are text only.
+- Dina's bottom bar is navy with 4 tabs: Home, Requests, Employees, Analytics. Her Profile opens from the round button at the top right of the first three as a full page (`AdminProfilePage`, `openFullPage`, `CloseBar`): only an X, no logo, no bottom bar, like the employees' Notifications (Ken).
+
+## Redesigned admin Requests (GPT draft, 2026-12-23)
+- `requests_screen.dart` (Awaiting | Paid = `ChoiceSwitch`), `request_review_screen.dart` (opens with `openFullPage`: slides to the left, no fade – Ken), `admin_day_popup.dart` (one pop-up: the day, the Edit/Add form and the Delete question pop up in its place, no slide – Ken, `popInAgain`; the ⋯ menu has Edit, Delete, Add missing) and `mark_paid_popup.dart` (stays open when it fails; after paying, the Paid list shows).
+- `EntryForm` works alone (`showEntryForm`) or as a view inside another pop-up (`onSave`, `onCancel`).
+- Dina may still correct PAID output (Ken, 2026-12-19), although the draft shows Paid as read-only.
+- Dina's paid lists (Requests > Paid, an employee's Paid history) also show only the last 10 days (Ken, 2026-12-23): `AdminState.recentlyPaid`, same rule as History (`inPaidHistory`). The records are never deleted.
+
+## Redesigned admin Employees (GPT draft, 2026-12-23)
+- `employees_screen.dart`: search + `ChoiceSwitch` (All | Inside | Outside) + `SortMenu` (job role) work together, result count, Clear filters. Details open with `openFullPage`; "Allow time in again (testing)" shows only for someone who timed out today and asks first.
+- **Filter style (Ken, 2026-12-23):** `ChoiceSwitch` = white bar, the chosen one navy with white text. Use it for every filter or choice of 2-3 options. `SortMenu` = the compact Sort by menu (Your Output, Employees).
+
+## Redesigned admin Analytics and Reports (GPT draft, 2026-12-23)
+- `lib/features/insights/`: `analytics_screen.dart`, `reports_screen.dart` (`BrandBar(back: true)`, opens with `openFullPage` and the period of Analytics), `style_popup.dart` (`StyleCard` and its pop-up), `output_chart.dart`, `insight_widgets.dart` (`PeriodPicker` = `SortMenu` with three periods, `InfoNote`, `whiteBox`).
+- Styles come from the database function `style_snapshot`; the operations with output from `analytics_snapshot`.
+- **Top bars stay solid white while scrolling (Ken, 2026-12-23):** no tint, shadow or blur. The theme sets `scrolledUnderElevation: 0`; never raise it on a screen.
+
 ## App start-up speed (Ken, 2026-12-17)
 - `main()` loads only SharedPreferences before `runApp`; Supabase starts in the background (`lib/core/startup/backend_ready.dart`, `backendReadyProvider`) while the loading screen shows. Anything that talks to Supabase at start must `await ref.read(backendReadyProvider.future)` first (AuthController._restore does). Never put slow work (network, Supabase) back before `runApp`: it keeps Android's logo screen up.
 
@@ -52,11 +103,12 @@ Every new or changed screen, card or dialog must pass this check before it count
 - Riverpod 3 retries failed providers silently, which showed an endless spinner (Job role on Sign up). The app's `ProviderScope` sets `retry: (_, _) => null` (tests too): a failure must show a plain message and **Try again**. Requests that need Supabase at start await `backendReadyProvider` first and use a timeout (15 s). Debug builds may show the technical error under the message.
 
 ## Project rules
+- **TEMPORARY (Ken, 2026-12-23):** the 5:00 AM Time in rule is off for testing (`timeInOpensHour = 0`, database `time_in_opens()` = 00:00). Before real use set them back to 5 and 05:00.
 - **SECURITY – account data separation (Ken, M4-09, 2026-12-21, "save this always"):** accounts on the same phone never see each other's data. Every provider/cache with a person's data watches `signedInUserIdProvider` (`lib/features/auth/auth_controller.dart`), phone copies are stored under that person's id, and async work stops when the account changes (`_gen` guard in OutputController / AdminController). New per-user data needs a test that switches accounts on one device (see the M4-09 test in `test/widget_test.dart`).
-- **Text box limits (Ken, 2026-12-17):** every text box sets `maxLength: FieldLimits.<kind>` and `buildCounter: nearLimitCounter` (`lib/core/widgets/common.dart`): name 60, email 50, mobile 20, GCash 20, address 200, password 64, code 10, reason 200, search 60 – at or below the database limits. The counter shows only from 80% of the limit. New text boxes must do the same.
+- **Text box limits (Ken, 2026-12-17):** every text box sets `maxLength: FieldLimits.<kind>` and `buildCounter: nearLimitCounter` (`lib/core/widgets/common.dart`): name 60, email 50, mobile and GCash 13 ("0917 123 4567": 11 digits, spaced while typing), address 100, password 64, code 10, reason 200, search 60 – at or below the database limits. The counter shows only from 80% of the limit. New text boxes must do the same.
 - Three separate folders/repos: `D-Garments-System-Documentation` = documentation only; this folder = Android app (GitHub pitarde/D-Garments-System-Application); `D-Garments-System-SuperAdmin` = Super Admin web portal (React + Vite in its `portal/` folder since 2026-12-17, Netlify; GitHub pitarde/D-Garments-System-Super_Admin).
 - Rules, limits and texts exist in both projects (portal: `portal/src/lib/models.js`, `portal/src/i18n/*.json`): when you change one here, make the same change in the portal.
-- **Screens (2026-12-22):** employees' bottom bar = Record Input · Your Output · History · Profile; Dina's = Home · Requests · Employees · Analytics (with Reports) · Profile. Output code in `lib/features/output/`, Dina's in `lib/features/admin/`, analytics and reports in `lib/features/insights/`; the data comes from Supabase, the Sample repositories are for tests only. Never show a money amount without a real rate ("Rate pending").
+- **Screens (2026-12-22):** employees' bottom bar = Record Input · Your Output · History · Profile; Dina's = Home · Requests · Employees · Analytics (with Reports); Profile is the round button at the top right. Output code in `lib/features/output/`, Dina's in `lib/features/admin/`, analytics and reports in `lib/features/insights/`; the data comes from Supabase, the Sample repositories are for tests only. Never show a money amount without a real rate ("Pending").
 - **Texts with 2 or more fill-ins** need `@key` placeholders in `app_en.arb`, or the generator sorts the values alphabetically.
 - Flutter 3.50: import `package:material_ui/material_ui.dart` (not flutter/material); `GlobalCupertinoLocalizations` comes from `package:cupertino_ui/cupertino_ui.dart`.
 - Supabase URL + publishable key (+ app: `GOOGLE_WEB_CLIENT_ID`) come from git-ignored `env.json` (`--dart-define-from-file=env.json`). Never use the secret key or DB password in the app.

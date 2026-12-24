@@ -19,15 +19,12 @@ class SupabaseInsightsRepository implements InsightsRepository {
   SupabaseInsightsRepository(this._db);
   final SupabaseClient _db;
 
-  Future<Map<String, dynamic>> _rpc(
-    String name, [
-    Map<String, dynamic>? p,
-  ]) async {
+  Future<T> _rpc<T>(String name, [Map<String, dynamic>? p]) async {
     try {
       final j = await _db
           .rpc(name, params: p)
           .timeout(const Duration(seconds: 30));
-      return j as Map<String, dynamic>;
+      return j as T;
     } catch (e) {
       throw mapError(e);
     }
@@ -39,8 +36,17 @@ class SupabaseInsightsRepository implements InsightsRepository {
   };
 
   @override
-  Future<Analytics> analytics(DayRange r) async =>
-      Analytics.fromJson(await _rpc('analytics_snapshot', _range(r)));
+  Future<Analytics> analytics(DayRange r) async {
+    // Future.wait passes the first error on as it is (a plain message).
+    final [all, styles] = await Future.wait([
+      _rpc<Object>('analytics_snapshot', _range(r)),
+      _rpc<Object>('style_snapshot', _range(r)),
+    ]);
+    return Analytics.fromJson(
+      all as Map<String, dynamic>,
+      styles: styles as List<dynamic>,
+    );
+  }
 
   @override
   Future<ReportData> report(DayRange r) async =>

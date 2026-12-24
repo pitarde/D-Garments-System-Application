@@ -45,6 +45,34 @@ final signedInUserIdProvider = Provider<String?>((ref) {
   return s is SignedIn ? s.profile.id : null;
 });
 
+/// What a signed-out person sees (Ken, 2026-12-23): Get started first, every
+/// time the app needs a login – a new phone, after Log out, or opening the
+/// app while logged out – and the login screen after tapping it.
+enum StartStep {
+  /// Get started, coming out of the loading screen.
+  opening,
+
+  /// Get started, right after someone logged out.
+  loggedOut,
+
+  /// Tapped: the login screen (it stays there after a failed login).
+  login,
+}
+
+final startStepProvider = NotifierProvider<StartStepNotifier, StartStep>(
+  StartStepNotifier.new,
+);
+
+class StartStepNotifier extends Notifier<StartStep> {
+  @override
+  StartStep build() => StartStep.opening;
+
+  void toLogin() => state = StartStep.login;
+
+  /// Someone is signed in: the next log out starts at Get started again.
+  void signedIn() => state = StartStep.loggedOut;
+}
+
 /// Ken's login rules (Sprint 1): the registered Gmail with its password, or
 /// Google sign-in (the quick way); Forgot password emails a code;
 /// stay signed in until Log out; automatic log-out after 15 days unused;
@@ -177,6 +205,7 @@ class AuthController extends Notifier<AuthState> {
         await _store.markUsed(userId, ref.read(clockProvider)());
         _applyLanguage(cached.language);
         state = SignedIn(cached);
+        ref.read(startStepProvider.notifier).signedIn();
         return;
       }
       await _end(SignedOut(e.error));
@@ -191,6 +220,7 @@ class AuthController extends Notifier<AuthState> {
     );
     _applyLanguage(profile.language);
     state = SignedIn(profile);
+    ref.read(startStepProvider.notifier).signedIn();
     await _auth.touchLastSeen();
   }
 

@@ -51,7 +51,8 @@ class _ToastHostState extends ConsumerState<ToastHost> {
     final offline = widget.showOffline && !ref.watch(onlineProvider);
     final l10n = AppLocalizations.of(context);
     final text = _shown?.text(l10n) ?? '';
-    final top = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
+    // Just under the app bar (64 dp on the redesigned screens).
+    final top = MediaQuery.paddingOf(context).top + 72;
 
     return Stack(
       children: [

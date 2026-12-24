@@ -6,7 +6,7 @@ import '../../features/auth/data/models.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../i18n/locale_provider.dart';
 import '../theme/app_theme.dart';
-import 'screen_frame.dart';
+import 'popups.dart';
 
 /// The Dina's Garments logo (needle, thread and folded cloth).
 class AppLogo extends StatelessWidget {
@@ -34,9 +34,12 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-enum BadgeKind { pending, ok, error, info }
+enum BadgeKind { pending, ok, done, error, info }
 
-/// Small coloured status label (Pending / Approved / Declined ...).
+/// Small status label (Pending / Paid / Recorded ...), after Ken's picture
+/// (2026-12-23): very light fill, thin line of the same colour, dark text
+/// and a faint shadow. Peach = waiting, mint = paid or approved, lime =
+/// recorded, red = recording or declined, blue = information.
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.label, {super.key, required this.kind});
   final String label;
@@ -44,28 +47,39 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.statusColors;
-    final (bg, fg) = switch (kind) {
-      BadgeKind.pending => (s.pendingBg, s.pendingFg),
-      BadgeKind.ok => (s.okBg, s.okFg),
-      BadgeKind.error => (s.errorBg, s.errorFg),
-      BadgeKind.info => (s.infoBg, s.infoFg),
+    final (bg, line, fg) = switch (kind) {
+      BadgeKind.pending => (0xFFFEF4ED, 0xFFE9CDBB, 0xFF3A1A08),
+      BadgeKind.ok => (0xFFEDFFF7, 0xFFA9E2C8, 0xFF05402A),
+      BadgeKind.done => (0xFFF4FFEC, 0xFFC4E3A0, 0xFF3D5A12),
+      BadgeKind.error => (0xFFFFF2F1, 0xFFF0C1BC, 0xFFA4271D),
+      BadgeKind.info => (0xFFF1F7FE, 0xFFBFD5EC, 0xFF17405F),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
-        color: bg,
+        color: Color(bg),
+        border: Border.all(color: Color(line)),
         borderRadius: BorderRadius.circular(99),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14172B3A),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+        ],
       ),
       child: Text(
         label,
-        style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 13),
+        style: TextStyle(
+          color: Color(fg),
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
       ),
     );
   }
 }
 
-/// A coloured message box for errors, warnings and confirmations.
 class NoticeBox extends StatelessWidget {
   const NoticeBox(
     this.text, {
@@ -82,7 +96,8 @@ class NoticeBox extends StatelessWidget {
     final s = context.statusColors;
     final (bg, fg, defaultIcon) = switch (kind) {
       BadgeKind.pending => (s.pendingBg, s.pendingFg, Icons.schedule),
-      BadgeKind.ok => (s.okBg, s.okFg, Icons.check_circle_outline),
+      BadgeKind.ok ||
+      BadgeKind.done => (s.okBg, s.okFg, Icons.check_circle_outline),
       BadgeKind.error => (s.errorBg, s.errorFg, Icons.error_outline),
       BadgeKind.info => (s.infoBg, s.infoFg, Icons.info_outline),
     };
@@ -109,171 +124,86 @@ class NoticeBox extends StatelessWidget {
   }
 }
 
-/// English/Filipino switch in the app bar.
-class LanguageMenu extends ConsumerWidget {
-  const LanguageMenu({super.key, this.onChanged});
-
-  /// Called after the language changes (e.g. to save it to the profile).
-  final ValueChanged<String>? onChanged;
+/// Globe button: each tap switches between English and Filipino, no menu
+/// (Ken, 2026-12-22).
+class LanguageSwitch extends ConsumerWidget {
+  const LanguageSwitch({super.key, this.color});
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<String>(
-      tooltip: l10n.languageLabel,
-      icon: const Icon(Icons.language),
-      onSelected: (code) {
-        ref.read(localeProvider.notifier).set(Locale(code));
-        onChanged?.call(code);
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(value: 'en', child: Text(l10n.english)),
-        PopupMenuItem(value: 'fil', child: Text(l10n.filipino)),
-      ],
+    final toFilipino = ref.watch(localeProvider).languageCode != 'fil';
+    return IconButton(
+      // Says what a tap does, e.g. "Language: Filipino".
+      tooltip:
+          '${l10n.languageLabel}: ${toFilipino ? l10n.filipino : l10n.english}',
+      icon: Icon(Icons.language, color: color),
+      onPressed: () => ref
+          .read(localeProvider.notifier)
+          .set(Locale(toFilipino ? 'fil' : 'en')),
     );
   }
 }
 
-/// Asks before a destructive or leaving action; the safe choice is first
-/// and focused (screen layout check, point 7). Width capped at 420 dp.
-/// A confirm pop-up with the buttons side by side (Ken's rule, same as
-/// Add output): Cancel on the left with a red outline, the action on the
-/// right – navy, or red when [destructive]. Optional [extra] content (e.g.
-/// a payment method choice) goes between the text and the buttons; the
-/// middle scrolls on a short screen.
-Future<bool> confirmSideBySide(
-  BuildContext context, {
-  required String title,
-  required String body,
-  required String confirmLabel,
-  bool destructive = false,
-  Widget? extra,
-}) async {
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (context) {
-      final l10n = AppLocalizations.of(context);
-      final t = Theme.of(context).textTheme;
-      final red = Theme.of(context).colorScheme.error;
-      return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: kContentMaxWidth,
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: t.titleLarge?.copyWith(
-                      color: Brand.navy,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(body, style: t.bodyLarge),
-                        ?extra,
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        autofocus: true,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: red,
-                          side: BorderSide(color: red, width: 1.4),
-                        ),
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(l10n.cancel),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        style: destructive
-                            ? FilledButton.styleFrom(backgroundColor: red)
-                            : null,
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text(confirmLabel),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-  return result ?? false;
-}
-
+/// Asks before a destructive or leaving action (Log out, Delete entry):
+/// Cancel on the left, the action on the right – red, or navy when it is not
+/// a [danger].
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   required String body,
   required String confirmLabel,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (context) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(body, style: Theme.of(context).textTheme.bodyLarge),
-              const SizedBox(height: 20),
-              OutlinedButton(
-                autofocus: true,
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.cancel),
-              ),
-              const SizedBox(height: 8),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                ),
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(confirmLabel),
-              ),
-            ],
+  bool danger = true,
+}) async =>
+    await showRedesignPopup<bool>(
+      context,
+      dismissible: true,
+      fadeOut: true,
+      child: Builder(
+        builder: (context) => _MessagePopup(
+          title: title,
+          body: body,
+          actions: PopupActions(
+            danger: danger,
+            cancelLabel: AppLocalizations.of(context).cancel,
+            label: confirmLabel,
+            onPressed: () => Navigator.pop(context, true),
           ),
         ),
       ),
+    ) ??
+    false;
+
+/// Title with X, a text, and the buttons.
+class _MessagePopup extends StatelessWidget {
+  const _MessagePopup({
+    required this.title,
+    required this.body,
+    required this.actions,
+  });
+  final String title, body;
+  final Widget actions;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(18),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PopupHeader(title),
+        const SizedBox(height: 6),
+        Text(
+          body,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Brand.muted),
+        ),
+        const SizedBox(height: 16),
+        actions,
+      ],
     ),
   );
-  return result ?? false;
 }
 
 /// The text shown for each [AppError].
@@ -323,7 +253,13 @@ class AppDropdown<T> extends StatelessWidget {
     required this.onChanged,
     this.hint,
     this.validator,
+    this.icon,
+    this.arrow = Icons.arrow_drop_down,
   });
+
+  /// Optional icon at the start of the box.
+  final IconData? icon;
+  final IconData arrow;
   final String label;
   final String? hint;
   final T? value;
@@ -342,6 +278,8 @@ class AppDropdown<T> extends StatelessWidget {
         value: state.value,
         options: options,
         errorText: state.errorText,
+        icon: icon,
+        arrow: arrow,
         onSelected: (v) {
           state.didChange(v);
           onChanged(v);
@@ -359,8 +297,12 @@ class _AnimatedDropdownField<T> extends StatefulWidget {
     required this.value,
     required this.options,
     required this.errorText,
+    required this.icon,
+    required this.arrow,
     required this.onSelected,
   });
+  final IconData? icon;
+  final IconData arrow;
   final String label;
   final String? hint;
   final T? value;
@@ -441,12 +383,13 @@ class _AnimatedDropdownFieldState<T> extends State<_AnimatedDropdownField<T>>
         errorText: widget.errorText,
         filled: true,
         fillColor: theme.inputDecorationTheme.fillColor ?? scheme.surface,
+        prefixIcon: widget.icon == null ? null : Icon(widget.icon),
         suffixIcon: RotationTransition(
           turns: Tween(
             begin: 0.0,
             end: 0.5,
           ).animate(CurvedAnimation(parent: _anim, curve: Curves.easeInOut)),
-          child: const Icon(Icons.arrow_drop_down),
+          child: Icon(widget.arrow),
         ),
       ),
       child: selected == null
@@ -586,49 +529,6 @@ class _AnimatedDropdownFieldState<T> extends State<_AnimatedDropdownField<T>>
 /// everywhere (Ken, 2026-12-17): navy pill (theme), ripple on tap, and while
 /// [busy] the label turns smoothly into a white spinner. It stays navy while
 /// busy (not greyed out) and ignores taps.
-/// Round icon-only action button (Ken, 2026-12-19: Add output and Request
-/// payment). 64 dp, navy like the main button. [tooltip] is shown on long
-/// press and read by screen readers, because there is no text on it.
-/// [busy] shows a spinner and ignores taps.
-class RoundActionButton extends StatelessWidget {
-  const RoundActionButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.busy = false,
-  });
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox.square(
-      dimension: 64,
-      child: FloatingActionButton(
-        heroTag: null,
-        tooltip: tooltip,
-        shape: const CircleBorder(),
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        onPressed: busy ? null : onPressed,
-        child: busy
-            ? SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.6,
-                  color: scheme.onPrimary,
-                ),
-              )
-            : Icon(icon, size: 32),
-      ),
-    );
-  }
-}
-
 class MainButton extends StatelessWidget {
   const MainButton({
     super.key,
@@ -670,7 +570,11 @@ class MainButton extends StatelessWidget {
                   semanticsLabel: label,
                 ),
               )
-            : Text(label, key: const ValueKey('label')),
+            : Text(
+                label,
+                key: const ValueKey('label'),
+                textAlign: TextAlign.center,
+              ),
       ),
     );
   }
@@ -694,28 +598,20 @@ Future<void> confirmAndLogOut(
     await logOut();
   } on AppException catch (e) {
     if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-        icon: Icon(Icons.wifi_off, color: Theme.of(context).colorScheme.error),
-        title: Text(
-          e.error == AppError.noInternet
-              ? l10n.logoutOfflineTitle
-              : l10n.errorGeneric,
-        ),
-        content: Text(
-          e.error == AppError.noInternet
-              ? l10n.logoutOfflineBody
-              : errorText(l10n, e.error),
-        ),
-        actions: [
-          FilledButton(
-            autofocus: true,
+    final offline = e.error == AppError.noInternet;
+    await showRedesignPopup<void>(
+      context,
+      dismissible: true,
+      fadeOut: true,
+      child: Builder(
+        builder: (context) => _MessagePopup(
+          title: offline ? l10n.logoutOfflineTitle : l10n.errorGeneric,
+          body: offline ? l10n.logoutOfflineBody : errorText(l10n, e.error),
+          actions: FilledButton(
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.ok),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -726,9 +622,9 @@ Future<void> confirmAndLogOut(
 abstract final class FieldLimits {
   static const name = 60;
   static const email = 50; // a Gmail address is at most about 40
-  static const mobile = 20;
-  static const gcash = 20;
-  static const address = 200;
+  static const mobile = 13; // 0917 123 4567
+  static const gcash = 13;
+  static const address = 100;
   static const password = 64;
   static const code = 10;
   static const reason = 200;
@@ -759,3 +655,27 @@ Widget? nearLimitCounter(
     ),
   );
 }
+
+/// Always shows "23/100" under a text box (Address – Ken, 2026-12-23).
+Widget? fullCounter(
+  BuildContext context, {
+  required int currentLength,
+  required int? maxLength,
+  required bool isFocused,
+}) => Text(
+  '$currentLength/$maxLength',
+  style: TextStyle(
+    fontSize: 12,
+    color: currentLength >= (maxLength ?? 0)
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.onSurfaceVariant,
+  ),
+);
+
+/// No counter: the box formats and limits what is typed itself.
+Widget? noCounter(
+  BuildContext context, {
+  required int currentLength,
+  required int? maxLength,
+  required bool isFocused,
+}) => null;

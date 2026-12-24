@@ -40,10 +40,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToStart => 'Back to start';
 
   @override
-  String get welcomeTitle => 'Welcome!';
+  String get getStarted => 'Get started';
 
   @override
-  String get welcomeSubtitle => 'Sign in to continue to Dina\'s Garments.';
+  String get back => 'Back';
+
+  @override
+  String get backToLogin => 'Back to log in';
+
+  @override
+  String get loginSubtitle => 'Enter your registered Gmail and password.';
 
   @override
   String get signInWithGoogle => 'Sign in with Google';
@@ -58,10 +64,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needHelp => 'Need help? Ask Dina.';
 
   @override
-  String get signupTitle => 'Ask for an account';
+  String get signupTitle => 'Request an account';
 
   @override
-  String get signupSubtitle => 'Your details go to the Super Admin for review.';
+  String get signupSubtitle => 'The Super Admin will review your request.';
 
   @override
   String get fullNameLabel => 'Full name';
@@ -88,10 +94,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workerTypeLabel => 'Where do you work?';
 
   @override
-  String get workerInside => 'Inside (workshop)';
+  String get workerInside => 'Inside';
 
   @override
-  String get workerOutside => 'Outside (at home)';
+  String get workerOutside => 'Outside';
 
   @override
   String get jobRoleLabel => 'Job role';
@@ -115,7 +121,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gmailInvalid => 'Enter a Gmail address, e.g. name@gmail.com.';
 
   @override
-  String get mobileInvalid => 'Enter a valid mobile number.';
+  String get mobileInvalid =>
+      'Enter 11 digits starting with 09, e.g. 0917 123 4567.';
 
   @override
   String get addressInvalid => 'Enter your address (at least 3 characters).';
@@ -255,19 +262,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutConfirmTitle => 'Log out?';
 
   @override
-  String get logoutConfirmBody =>
-      'You will need to sign in again (password or Google) to use this account.';
+  String get logoutConfirmBody => 'You\'ll return to the login screen.';
 
   @override
   String get profileTitle => 'My profile';
 
   @override
-  String get profileSubtitle =>
-      'Keep your contact and payment details up to date.';
-
-  @override
-  String get profileReadOnlyNote =>
-      'Name, role and work details can only be changed by the Super Admin.';
+  String get profileSubtitle => 'Manage your contact and payment details.';
 
   @override
   String get nameLabel => 'Name';
@@ -297,7 +298,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveChanges => 'Save changes';
 
   @override
-  String get profileSaved => 'Your profile was saved.';
+  String get profileSaved => 'Changes saved.';
 
   @override
   String get serverChecking => 'Checking server connection…';
@@ -321,25 +322,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedOutTitle => 'You were signed out';
 
   @override
-  String get welcomeBackTitle => 'Welcome back!';
-
-  @override
   String get or => 'or';
 
   @override
   String get noAccountYet => 'Don\'t have an account?';
 
   @override
-  String get emailLabel => 'Email';
-
-  @override
-  String get emailHint => 'Enter your registered Gmail';
+  String get emailLabel => 'Email address';
 
   @override
   String get passwordLabel => 'Password';
-
-  @override
-  String get passwordHint => 'Enter your password';
 
   @override
   String get showPassword => 'Show password';
@@ -381,11 +373,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetTitle => 'Reset your password';
 
   @override
-  String get resetSubtitle => 'Also use this to make your first password.';
+  String get resetSubtitle => 'You can also set your first password here.';
 
   @override
   String get resetEmailBody =>
-      'Enter your registered Gmail. If it has an account, we will email you a code.';
+      'Enter your registered Gmail address. If it\'s linked to an account, we\'ll email you a code.';
 
   @override
   String get sendCode => 'Send code';
@@ -445,34 +437,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'You signed in with a temporary password from the Super Admin. Make your own password to continue. The temporary one then stops working.';
 
   @override
-  String get changePasswordBody =>
-      'Your new password replaces the old one, including any password the Super Admin made for you.';
-
-  @override
   String get saveMyPassword => 'Save my password';
 
   @override
   String get passwordChangedDone => 'Your password was changed.';
 
   @override
-  String get oldPasswordLabel => 'Old password';
+  String get oldPasswordLabel => 'Current password';
 
   @override
   String get temporaryPasswordLabel => 'Temporary password (from the email)';
 
   @override
   String get wrongOldPassword =>
-      'The old password is wrong. Nothing was changed.';
+      'The current password is wrong. Nothing was changed.';
 
   @override
   String get samePassword =>
       'Choose a new password that is different from the old one.';
 
   @override
-  String get forgotOldPassword => 'Forgot your old password?';
+  String get forgotOldPassword => 'Forgot your current password?';
 
   @override
-  String get oldPasswordRequired => 'Type your old password.';
+  String get oldPasswordRequired => 'Type your current password.';
 
   @override
   String get logoutOfflineTitle => 'No internet – you are still signed in';
@@ -559,12 +547,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No output recorded yet. Add your work as you finish it.';
 
   @override
-  String get recordStartHint => 'Time in first to start recording your work.';
-
-  @override
-  String get recordingHint => 'You can still edit entries until you time out.';
-
-  @override
   String piecesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -585,7 +567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get piecesLabel => 'Finished pieces';
 
   @override
-  String get piecesHint => 'Number of pieces';
+  String get piecesHint => 'Enter quantity';
 
   @override
   String get piecesInvalid => 'Enter a whole number above 0.';
@@ -614,23 +596,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchLabel => 'Search';
-
-  @override
-  String get pickerRecent => 'Recent';
-
-  @override
-  String get pickerAllStyles => 'All styles';
-
-  @override
-  String get pickerAllOperations => 'All operations';
-
-  @override
-  String pickerOperationsFor(String style) {
-    return 'Operations for $style';
-  }
-
-  @override
   String get pickerNoMatch => 'Nothing matches your search.';
 
   @override
@@ -638,7 +603,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This style has no operations yet. Ask Dina to add them.';
 
   @override
-  String get timeOutTitle => 'Time out?';
+  String get timeOutTitle => 'Time out for today?';
 
   @override
   String get timeOutBody =>
@@ -661,16 +626,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zeroReasonRequired => 'Enter a reason before timing out.';
-
-  @override
-  String submittedReceipt(String time) {
-    return 'Day saved at $time. When you want to be paid, tap the payment button on Your Output.';
-  }
-
-  @override
-  String submittedZeroReceipt(String time) {
-    return 'Your day with no output was saved at $time.';
-  }
 
   @override
   String get submitFailed =>
@@ -718,7 +673,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalLabel => 'Total';
 
   @override
-  String get ratePending => 'Rate pending';
+  String get ratePending => 'Pending';
 
   @override
   String get ratePendingNote =>
@@ -739,13 +694,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No days recorded yet. Time in on Record Input to start.';
 
   @override
-  String get stillRecording =>
-      'Still recording. Time out on Record Input to save this day.';
-
-  @override
-  String get estimatedNote => 'Estimated until Dina pays it.';
-
-  @override
   String dayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -760,10 +708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
-  String get filterLabel => 'Show days';
-
-  @override
-  String get noDaysForFilter => 'No days with this status.';
+  String get noDaysForFilter => 'No days in this status';
 
   @override
   String openDayDetails(String date) {
@@ -772,9 +717,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeLabel => 'Close';
-
-  @override
-  String get scrollForMore => 'Scroll to see all outputs.';
 
   @override
   String get submitShort => 'Submit';
@@ -792,22 +734,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unpaidLabel => 'Not yet paid';
 
   @override
-  String get askPaymentNote =>
-      'To get paid, tap the round payment button below.';
-
-  @override
   String get requestPayment => 'Request payment';
 
   @override
   String get requestTitle => 'Request payment?';
 
   @override
-  String requestBody(String days, String amount) {
-    return '$days ($amount) go to Dina for review. You can\'t cancel after sending.';
-  }
-
-  @override
-  String get openRequestTitle => 'Payment request';
+  String get requestBody =>
+      'Send these days to Dina for review. You can\'t cancel the request after sending.';
 
   @override
   String get nothingToRequest =>
@@ -862,7 +796,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHistory => 'History';
 
   @override
-  String get historySubtitle => 'What Dina has paid you, newest first.';
+  String historySubtitle(int days) {
+    return 'What Dina paid you in the last $days days, newest first.';
+  }
 
   @override
   String get navRequests => 'Requests';
@@ -898,10 +834,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count requests have',
-      one: '1 request has',
+      other:
+          '$count requests have lines without a price. They can\'t be paid until the Super Admin sets the prices.',
+      one: '1 request has a line without a price. It can\'t be paid until the Super Admin sets the price.',
     );
-    return '$_temp0 a line without a price. It can\'t be paid until the Super Admin sets the price.';
+    return '$_temp0';
   }
 
   @override
@@ -923,7 +860,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestsSubtitle =>
-      'Check the output, then pay. Oldest requests first.';
+      'Review output before paying. Oldest requests first.';
 
   @override
   String get filterAwaiting => 'Awaiting';
@@ -986,9 +923,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markAsPaid => 'Mark as paid';
 
   @override
-  String get tapToCheck => 'Tap to check the lines';
-
-  @override
   String get pricedForDay => 'Priced output for this day';
 
   @override
@@ -1014,16 +948,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editLine => 'Edit line';
+  String get deleteLine => 'Delete';
 
   @override
-  String get deleteLine => 'Delete line';
-
-  @override
-  String get addMissingLine => 'Add missing line';
-
-  @override
-  String get editLineTitle => 'Edit output line';
+  String get addMissingLine => 'Add missing';
 
   @override
   String get lineFormNote =>
@@ -1090,19 +1018,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allJobRoles => 'All job roles';
 
   @override
-  String get noEmployeesMatch => 'No employees match.';
+  String get noEmployeesMatch => 'No employees match these filters.';
 
   @override
   String get requestWaitingBadge => 'Request waiting';
 
   @override
-  String unpaidAmount(String amount) {
-    return 'Not yet paid: $amount';
-  }
-
-  @override
-  String get profileReadOnly =>
-      'Profile (read only – the Super Admin edits accounts)';
+  String get profileReadOnly => 'Read only · managed by the Super Admin';
 
   @override
   String get unrequestedDays => 'Days not yet requested';
@@ -1163,21 +1085,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticesNone => 'No changes yet.';
 
   @override
-  String noticeEdited(String name, String date) {
-    return '$name changed your output on $date.';
-  }
-
-  @override
-  String noticeAdded(String name, String date) {
-    return '$name added a line to your output on $date.';
-  }
-
-  @override
-  String noticeRemoved(String name, String date) {
-    return '$name removed a line from your output on $date.';
-  }
-
-  @override
   String noticesButton(int count) {
     return 'Changes by the admin ($count new)';
   }
@@ -1192,22 +1099,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeInAgainWaiting =>
-      'Time in again allowed – waiting for the employee';
+      'Time in again allowed · waiting for the employee';
 
   @override
-  String get testingOnly => 'Testing only – will be removed after testing.';
-
-  @override
-  String waitingToSync(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count changes are saved on this phone. They will be sent when you\'re online.',
-      one: '1 change is saved on this phone. It will be sent when you\'re online.',
-    );
-    return '$_temp0';
-  }
+  String get testingOnly => 'Testing only.';
 
   @override
   String get offlineBar => 'You\'re offline';
@@ -1293,11 +1188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anPerWeek => 'Output per week';
-
-  @override
-  String anWeekOf(Object date) {
-    return 'Week of $date';
-  }
 
   @override
   String get anNoWork => 'No output recorded in this period.';
@@ -1393,15 +1283,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anNoUsual => 'No usual yet';
 
   @override
-  String get anOperations => 'Output per operation';
-
-  @override
   String get anBehind => 'Behind';
-
-  @override
-  String anBefore(Object count) {
-    return '$count before';
-  }
 
   @override
   String get repContents =>
@@ -1490,11 +1372,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.';
 
   @override
-  String repNextArchive(Object from, Object to, Object on) {
-    return 'Next archive: $from to $to, saved on $on.';
-  }
-
-  @override
   String get repNoArchives => 'No archive yet.';
 
   @override
@@ -1534,16 +1411,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodThisWeek => 'This week (Mon–Sun)';
 
   @override
-  String get periodLastWeek => 'Last week';
+  String get periodLastWeek => 'Last week (Mon–Sun)';
 
   @override
   String get periodThisMonth => 'This month';
-
-  @override
-  String get periodLast30 => 'Last 30 days';
-
-  @override
-  String get periodCustom => 'Choose dates';
 
   @override
   String get analyticsTitle => 'Analytics';
@@ -1553,8 +1424,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'How production is going and what to do next.';
 
   @override
-  String get reportsSubtitle =>
-      'Share the records of any period as PDF or Excel.';
+  String get reportsSubtitle => 'Share period records as PDF or Excel.';
 
   @override
   String anDoPriceMissing(Object style, Object operation, Object count) {
@@ -1565,9 +1435,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String anDoRequestWaiting(Object name, Object days) {
     return 'Review the payment request of $name. Days waiting: $days.';
   }
-
-  @override
-  String get anTapBar => 'Tap a bar to see its value.';
 
   @override
   String anSeeAll(Object count) {
@@ -1594,8 +1461,261 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get periodTooLong => 'Choose at most 366 days.';
+  String get anOpenRequests => 'Open Requests';
 
   @override
-  String get anOpenRequests => 'Open Requests';
+  String get navInputTab => 'Input';
+
+  @override
+  String get navOutputTab => 'Output';
+
+  @override
+  String get backToOutput => 'Back to output';
+
+  @override
+  String get emptyOutputTitle => 'No output recorded yet';
+
+  @override
+  String get emptyBeforeTimeIn => 'Time in to start recording your work.';
+
+  @override
+  String get emptyRecording => 'Add your work as you finish it.';
+
+  @override
+  String get emptyDaySaved => 'This day was saved with no pieces.';
+
+  @override
+  String daySavedAt(Object time) {
+    return 'Day saved at $time';
+  }
+
+  @override
+  String get saidTimedIn => 'Timed in. You can now add output.';
+
+  @override
+  String get saidOutputSaved => 'Output saved.';
+
+  @override
+  String get saidOutputUpdated => 'Output updated.';
+
+  @override
+  String get pickerNoStyles => 'No styles yet. Ask Dina to add them.';
+
+  @override
+  String get statusAwaiting => 'Awaiting';
+
+  @override
+  String get workDays => 'Work days';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get allStatuses => 'All statuses';
+
+  @override
+  String availableToRequest(Object amount) {
+    return '$amount available to request';
+  }
+
+  @override
+  String availableWithEarlier(Object amount) {
+    return '$amount available to request, including earlier weeks';
+  }
+
+  @override
+  String availableAfterPayment(Object amount) {
+    return '$amount can be requested after Dina pays your open request.';
+  }
+
+  @override
+  String get nothingAvailable => 'No work days available to request.';
+
+  @override
+  String get paymentSentTitle => 'Payment request sent';
+
+  @override
+  String get paymentSentBody => 'Dina will review your request.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get outputUpdated => 'Output updated';
+
+  @override
+  String get outputLineAdded => 'Output line added';
+
+  @override
+  String get outputLineRemoved => 'Output line removed';
+
+  @override
+  String get workday => 'Workday';
+
+  @override
+  String get changedBy => 'Changed by';
+
+  @override
+  String get updatedAt => 'Updated at';
+
+  @override
+  String get seeWorkday => 'See this workday';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get newLabel => 'New';
+
+  @override
+  String get profileSubtitleAdmin => 'Manage your contact details.';
+
+  @override
+  String get contactPreferences => 'Contact & preferences';
+
+  @override
+  String get contactDetails => 'Contact details';
+
+  @override
+  String get workLocation => 'Work location';
+
+  @override
+  String get chooseLanguage => 'Choose language';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get savePassword => 'Save password';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get unselectAll => 'Unselect all';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get deleteLabel => 'Delete';
+
+  @override
+  String deleteNoticesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count notifications?',
+      one: 'Delete this notification?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteNoticesBody =>
+      'This only clears your list. Your output stays the same.';
+
+  @override
+  String noticesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications deleted.',
+      one: '1 notification deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticesNotDeleted =>
+      'Not deleted. Check your internet and try again.';
+
+  @override
+  String noRecentPayments(int days) {
+    return 'No payments in the last $days days.';
+  }
+
+  @override
+  String requestsPaidSubtitle(int days) {
+    return 'Completed payments of the last $days days, newest first.';
+  }
+
+  @override
+  String get reviewedBy => 'Reviewed by';
+
+  @override
+  String get pricedSoFarLabel => 'Priced so far';
+
+  @override
+  String get paidForDay => 'Paid output for this day';
+
+  @override
+  String get addMissingTitle => 'Add missing output';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get employeeProfile => 'Employee profile';
+
+  @override
+  String get estimatedOutput => 'Estimated output';
+
+  @override
+  String get noOperations => 'No operations recorded.';
+
+  @override
+  String get allowAgainTitle => 'Allow time in again?';
+
+  @override
+  String allowAgainBody(Object name) {
+    return '$name can time in once more today. For testing only.';
+  }
+
+  @override
+  String get allowAgainConfirm => 'Allow time in';
+
+  @override
+  String get anNoPrevious => 'No previous period data';
+
+  @override
+  String get anNoOutput => 'No output recorded';
+
+  @override
+  String get anStyles => 'Styles';
+
+  @override
+  String get anStyleNoOutput => 'No output in this period';
+
+  @override
+  String anOperationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operations',
+      one: '1 operation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoOperations => 'No operations recorded in this period.';
+
+  @override
+  String get anIdle => 'Operations without output';
+
+  @override
+  String get repNextTitle => 'Next archive';
+
+  @override
+  String repNextDates(Object from, Object to, Object on) {
+    return '$from – $to · Will be saved on $on';
+  }
+
+  @override
+  String paidHistoryNote(int days) {
+    return 'Payments of the last $days days.';
+  }
 }

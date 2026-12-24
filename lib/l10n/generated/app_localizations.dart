@@ -155,17 +155,29 @@ abstract class AppLocalizations {
   /// **'Back to start'**
   String get backToStart;
 
-  /// No description provided for @welcomeTitle.
+  /// No description provided for @getStarted.
   ///
   /// In en, this message translates to:
-  /// **'Welcome!'**
-  String get welcomeTitle;
+  /// **'Get started'**
+  String get getStarted;
 
-  /// No description provided for @welcomeSubtitle.
+  /// No description provided for @back.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to continue to Dina\'s Garments.'**
-  String get welcomeSubtitle;
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to log in'**
+  String get backToLogin;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered Gmail and password.'**
+  String get loginSubtitle;
 
   /// No description provided for @signInWithGoogle.
   ///
@@ -194,13 +206,13 @@ abstract class AppLocalizations {
   /// No description provided for @signupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask for an account'**
+  /// **'Request an account'**
   String get signupTitle;
 
   /// No description provided for @signupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your details go to the Super Admin for review.'**
+  /// **'The Super Admin will review your request.'**
   String get signupSubtitle;
 
   /// No description provided for @fullNameLabel.
@@ -254,13 +266,13 @@ abstract class AppLocalizations {
   /// No description provided for @workerInside.
   ///
   /// In en, this message translates to:
-  /// **'Inside (workshop)'**
+  /// **'Inside'**
   String get workerInside;
 
   /// No description provided for @workerOutside.
   ///
   /// In en, this message translates to:
-  /// **'Outside (at home)'**
+  /// **'Outside'**
   String get workerOutside;
 
   /// No description provided for @jobRoleLabel.
@@ -308,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid mobile number.'**
+  /// **'Enter 11 digits starting with 09, e.g. 0917 123 4567.'**
   String get mobileInvalid;
 
   /// No description provided for @addressInvalid.
@@ -542,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'You will need to sign in again (password or Google) to use this account.'**
+  /// **'You\'ll return to the login screen.'**
   String get logoutConfirmBody;
 
   /// No description provided for @profileTitle.
@@ -554,14 +566,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Keep your contact and payment details up to date.'**
+  /// **'Manage your contact and payment details.'**
   String get profileSubtitle;
-
-  /// No description provided for @profileReadOnlyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Name, role and work details can only be changed by the Super Admin.'**
-  String get profileReadOnlyNote;
 
   /// No description provided for @nameLabel.
   ///
@@ -620,7 +626,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSaved.
   ///
   /// In en, this message translates to:
-  /// **'Your profile was saved.'**
+  /// **'Changes saved.'**
   String get profileSaved;
 
   /// No description provided for @serverChecking.
@@ -665,12 +671,6 @@ abstract class AppLocalizations {
   /// **'You were signed out'**
   String get signedOutTitle;
 
-  /// No description provided for @welcomeBackTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back!'**
-  String get welcomeBackTitle;
-
   /// No description provided for @or.
   ///
   /// In en, this message translates to:
@@ -686,26 +686,14 @@ abstract class AppLocalizations {
   /// No description provided for @emailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Email'**
+  /// **'Email address'**
   String get emailLabel;
-
-  /// No description provided for @emailHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your registered Gmail'**
-  String get emailHint;
 
   /// No description provided for @passwordLabel.
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get passwordLabel;
-
-  /// No description provided for @passwordHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password'**
-  String get passwordHint;
 
   /// No description provided for @showPassword.
   ///
@@ -782,13 +770,13 @@ abstract class AppLocalizations {
   /// No description provided for @resetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Also use this to make your first password.'**
+  /// **'You can also set your first password here.'**
   String get resetSubtitle;
 
   /// No description provided for @resetEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter your registered Gmail. If it has an account, we will email you a code.'**
+  /// **'Enter your registered Gmail address. If it\'s linked to an account, we\'ll email you a code.'**
   String get resetEmailBody;
 
   /// No description provided for @sendCode.
@@ -899,12 +887,6 @@ abstract class AppLocalizations {
   /// **'You signed in with a temporary password from the Super Admin. Make your own password to continue. The temporary one then stops working.'**
   String get mustChangeBody;
 
-  /// No description provided for @changePasswordBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your new password replaces the old one, including any password the Super Admin made for you.'**
-  String get changePasswordBody;
-
   /// No description provided for @saveMyPassword.
   ///
   /// In en, this message translates to:
@@ -920,7 +902,7 @@ abstract class AppLocalizations {
   /// No description provided for @oldPasswordLabel.
   ///
   /// In en, this message translates to:
-  /// **'Old password'**
+  /// **'Current password'**
   String get oldPasswordLabel;
 
   /// No description provided for @temporaryPasswordLabel.
@@ -932,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @wrongOldPassword.
   ///
   /// In en, this message translates to:
-  /// **'The old password is wrong. Nothing was changed.'**
+  /// **'The current password is wrong. Nothing was changed.'**
   String get wrongOldPassword;
 
   /// No description provided for @samePassword.
@@ -944,13 +926,13 @@ abstract class AppLocalizations {
   /// No description provided for @forgotOldPassword.
   ///
   /// In en, this message translates to:
-  /// **'Forgot your old password?'**
+  /// **'Forgot your current password?'**
   String get forgotOldPassword;
 
   /// No description provided for @oldPasswordRequired.
   ///
   /// In en, this message translates to:
-  /// **'Type your old password.'**
+  /// **'Type your current password.'**
   String get oldPasswordRequired;
 
   /// No description provided for @logoutOfflineTitle.
@@ -1085,18 +1067,6 @@ abstract class AppLocalizations {
   /// **'No output recorded yet. Add your work as you finish it.'**
   String get noOutputYet;
 
-  /// No description provided for @recordStartHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Time in first to start recording your work.'**
-  String get recordStartHint;
-
-  /// No description provided for @recordingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You can still edit entries until you time out.'**
-  String get recordingHint;
-
   /// No description provided for @piecesCount.
   ///
   /// In en, this message translates to:
@@ -1124,7 +1094,7 @@ abstract class AppLocalizations {
   /// No description provided for @piecesHint.
   ///
   /// In en, this message translates to:
-  /// **'Number of pieces'**
+  /// **'Enter quantity'**
   String get piecesHint;
 
   /// No description provided for @piecesInvalid.
@@ -1175,36 +1145,6 @@ abstract class AppLocalizations {
   /// **'{operation} · {pieces} will be removed from today.'**
   String deleteEntryBody(String operation, String pieces);
 
-  /// No description provided for @searchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get searchLabel;
-
-  /// No description provided for @pickerRecent.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get pickerRecent;
-
-  /// No description provided for @pickerAllStyles.
-  ///
-  /// In en, this message translates to:
-  /// **'All styles'**
-  String get pickerAllStyles;
-
-  /// No description provided for @pickerAllOperations.
-  ///
-  /// In en, this message translates to:
-  /// **'All operations'**
-  String get pickerAllOperations;
-
-  /// No description provided for @pickerOperationsFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Operations for {style}'**
-  String pickerOperationsFor(String style);
-
   /// No description provided for @pickerNoMatch.
   ///
   /// In en, this message translates to:
@@ -1220,7 +1160,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeOutTitle.
   ///
   /// In en, this message translates to:
-  /// **'Time out?'**
+  /// **'Time out for today?'**
   String get timeOutTitle;
 
   /// No description provided for @timeOutBody.
@@ -1264,18 +1204,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a reason before timing out.'**
   String get zeroReasonRequired;
-
-  /// No description provided for @submittedReceipt.
-  ///
-  /// In en, this message translates to:
-  /// **'Day saved at {time}. When you want to be paid, tap the payment button on Your Output.'**
-  String submittedReceipt(String time);
-
-  /// No description provided for @submittedZeroReceipt.
-  ///
-  /// In en, this message translates to:
-  /// **'Your day with no output was saved at {time}.'**
-  String submittedZeroReceipt(String time);
 
   /// No description provided for @submitFailed.
   ///
@@ -1358,7 +1286,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratePending.
   ///
   /// In en, this message translates to:
-  /// **'Rate pending'**
+  /// **'Pending'**
   String get ratePending;
 
   /// No description provided for @ratePendingNote.
@@ -1385,18 +1313,6 @@ abstract class AppLocalizations {
   /// **'No days recorded yet. Time in on Record Input to start.'**
   String get noDaysYet;
 
-  /// No description provided for @stillRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Still recording. Time out on Record Input to save this day.'**
-  String get stillRecording;
-
-  /// No description provided for @estimatedNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated until Dina pays it.'**
-  String get estimatedNote;
-
   /// No description provided for @dayCount.
   ///
   /// In en, this message translates to:
@@ -1409,16 +1325,10 @@ abstract class AppLocalizations {
   /// **'All'**
   String get filterAll;
 
-  /// No description provided for @filterLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Show days'**
-  String get filterLabel;
-
   /// No description provided for @noDaysForFilter.
   ///
   /// In en, this message translates to:
-  /// **'No days with this status.'**
+  /// **'No days in this status'**
   String get noDaysForFilter;
 
   /// No description provided for @openDayDetails.
@@ -1432,12 +1342,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get closeLabel;
-
-  /// No description provided for @scrollForMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Scroll to see all outputs.'**
-  String get scrollForMore;
 
   /// No description provided for @submitShort.
   ///
@@ -1469,12 +1373,6 @@ abstract class AppLocalizations {
   /// **'Not yet paid'**
   String get unpaidLabel;
 
-  /// No description provided for @askPaymentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'To get paid, tap the round payment button below.'**
-  String get askPaymentNote;
-
   /// No description provided for @requestPayment.
   ///
   /// In en, this message translates to:
@@ -1490,14 +1388,8 @@ abstract class AppLocalizations {
   /// No description provided for @requestBody.
   ///
   /// In en, this message translates to:
-  /// **'{days} ({amount}) go to Dina for review. You can\'t cancel after sending.'**
-  String requestBody(String days, String amount);
-
-  /// No description provided for @openRequestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment request'**
-  String get openRequestTitle;
+  /// **'Send these days to Dina for review. You can\'t cancel the request after sending.'**
+  String get requestBody;
 
   /// No description provided for @nothingToRequest.
   ///
@@ -1592,8 +1484,8 @@ abstract class AppLocalizations {
   /// No description provided for @historySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'What Dina has paid you, newest first.'**
-  String get historySubtitle;
+  /// **'What Dina paid you in the last {days} days, newest first.'**
+  String historySubtitle(int days);
 
   /// No description provided for @navRequests.
   ///
@@ -1652,7 +1544,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratePendingWarning.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 request has} other{{count} requests have}} a line without a price. It can\'t be paid until the Super Admin sets the price.'**
+  /// **'{count, plural, =1{1 request has a line without a price. It can\'t be paid until the Super Admin sets the price.} other{{count} requests have lines without a price. They can\'t be paid until the Super Admin sets the prices.}}'**
   String ratePendingWarning(int count);
 
   /// No description provided for @zeroDaysWarning.
@@ -1676,7 +1568,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Check the output, then pay. Oldest requests first.'**
+  /// **'Review output before paying. Oldest requests first.'**
   String get requestsSubtitle;
 
   /// No description provided for @filterAwaiting.
@@ -1763,12 +1655,6 @@ abstract class AppLocalizations {
   /// **'Mark as paid'**
   String get markAsPaid;
 
-  /// No description provided for @tapToCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to check the lines'**
-  String get tapToCheck;
-
   /// No description provided for @pricedForDay.
   ///
   /// In en, this message translates to:
@@ -1799,29 +1685,17 @@ abstract class AppLocalizations {
   /// **'Actions for {operation}'**
   String lineActions(String operation);
 
-  /// No description provided for @editLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit line'**
-  String get editLine;
-
   /// No description provided for @deleteLine.
   ///
   /// In en, this message translates to:
-  /// **'Delete line'**
+  /// **'Delete'**
   String get deleteLine;
 
   /// No description provided for @addMissingLine.
   ///
   /// In en, this message translates to:
-  /// **'Add missing line'**
+  /// **'Add missing'**
   String get addMissingLine;
-
-  /// No description provided for @editLineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit output line'**
-  String get editLineTitle;
 
   /// No description provided for @lineFormNote.
   ///
@@ -1928,7 +1802,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEmployeesMatch.
   ///
   /// In en, this message translates to:
-  /// **'No employees match.'**
+  /// **'No employees match these filters.'**
   String get noEmployeesMatch;
 
   /// No description provided for @requestWaitingBadge.
@@ -1937,16 +1811,10 @@ abstract class AppLocalizations {
   /// **'Request waiting'**
   String get requestWaitingBadge;
 
-  /// No description provided for @unpaidAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Not yet paid: {amount}'**
-  String unpaidAmount(String amount);
-
   /// No description provided for @profileReadOnly.
   ///
   /// In en, this message translates to:
-  /// **'Profile (read only – the Super Admin edits accounts)'**
+  /// **'Read only · managed by the Super Admin'**
   String get profileReadOnly;
 
   /// No description provided for @unrequestedDays.
@@ -2057,24 +1925,6 @@ abstract class AppLocalizations {
   /// **'No changes yet.'**
   String get noticesNone;
 
-  /// No description provided for @noticeEdited.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} changed your output on {date}.'**
-  String noticeEdited(String name, String date);
-
-  /// No description provided for @noticeAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} added a line to your output on {date}.'**
-  String noticeAdded(String name, String date);
-
-  /// No description provided for @noticeRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} removed a line from your output on {date}.'**
-  String noticeRemoved(String name, String date);
-
   /// No description provided for @noticesButton.
   ///
   /// In en, this message translates to:
@@ -2096,20 +1946,14 @@ abstract class AppLocalizations {
   /// No description provided for @timeInAgainWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Time in again allowed – waiting for the employee'**
+  /// **'Time in again allowed · waiting for the employee'**
   String get timeInAgainWaiting;
 
   /// No description provided for @testingOnly.
   ///
   /// In en, this message translates to:
-  /// **'Testing only – will be removed after testing.'**
+  /// **'Testing only.'**
   String get testingOnly;
-
-  /// No description provided for @waitingToSync.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change is saved on this phone. It will be sent when you\'re online.} other{{count} changes are saved on this phone. They will be sent when you\'re online.}}'**
-  String waitingToSync(int count);
 
   /// No description provided for @offlineBar.
   ///
@@ -2242,12 +2086,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Output per week'**
   String get anPerWeek;
-
-  /// No description provided for @anWeekOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Week of {date}'**
-  String anWeekOf(Object date);
 
   /// No description provided for @anNoWork.
   ///
@@ -2392,23 +2230,11 @@ abstract class AppLocalizations {
   /// **'No usual yet'**
   String get anNoUsual;
 
-  /// No description provided for @anOperations.
-  ///
-  /// In en, this message translates to:
-  /// **'Output per operation'**
-  String get anOperations;
-
   /// No description provided for @anBehind.
   ///
   /// In en, this message translates to:
   /// **'Behind'**
   String get anBehind;
-
-  /// No description provided for @anBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} before'**
-  String anBefore(Object count);
 
   /// No description provided for @repContents.
   ///
@@ -2566,12 +2392,6 @@ abstract class AppLocalizations {
   /// **'Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.'**
   String get repArchivesHelp;
 
-  /// No description provided for @repNextArchive.
-  ///
-  /// In en, this message translates to:
-  /// **'Next archive: {from} to {to}, saved on {on}.'**
-  String repNextArchive(Object from, Object to, Object on);
-
   /// No description provided for @repNoArchives.
   ///
   /// In en, this message translates to:
@@ -2653,7 +2473,7 @@ abstract class AppLocalizations {
   /// No description provided for @periodLastWeek.
   ///
   /// In en, this message translates to:
-  /// **'Last week'**
+  /// **'Last week (Mon–Sun)'**
   String get periodLastWeek;
 
   /// No description provided for @periodThisMonth.
@@ -2661,18 +2481,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This month'**
   String get periodThisMonth;
-
-  /// No description provided for @periodLast30.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 days'**
-  String get periodLast30;
-
-  /// No description provided for @periodCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose dates'**
-  String get periodCustom;
 
   /// No description provided for @analyticsTitle.
   ///
@@ -2689,7 +2497,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Share the records of any period as PDF or Excel.'**
+  /// **'Share period records as PDF or Excel.'**
   String get reportsSubtitle;
 
   /// No description provided for @anDoPriceMissing.
@@ -2703,12 +2511,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review the payment request of {name}. Days waiting: {days}.'**
   String anDoRequestWaiting(Object name, Object days);
-
-  /// No description provided for @anTapBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a bar to see its value.'**
-  String get anTapBar;
 
   /// No description provided for @anSeeAll.
   ///
@@ -2746,17 +2548,431 @@ abstract class AppLocalizations {
   /// **'Excel of {from} to {to}'**
   String repShareExcelOf(Object from, Object to);
 
-  /// No description provided for @periodTooLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose at most 366 days.'**
-  String get periodTooLong;
-
   /// No description provided for @anOpenRequests.
   ///
   /// In en, this message translates to:
   /// **'Open Requests'**
   String get anOpenRequests;
+
+  /// No description provided for @navInputTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get navInputTab;
+
+  /// No description provided for @navOutputTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get navOutputTab;
+
+  /// No description provided for @backToOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to output'**
+  String get backToOutput;
+
+  /// No description provided for @emptyOutputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No output recorded yet'**
+  String get emptyOutputTitle;
+
+  /// No description provided for @emptyBeforeTimeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in to start recording your work.'**
+  String get emptyBeforeTimeIn;
+
+  /// No description provided for @emptyRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your work as you finish it.'**
+  String get emptyRecording;
+
+  /// No description provided for @emptyDaySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This day was saved with no pieces.'**
+  String get emptyDaySaved;
+
+  /// No description provided for @daySavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Day saved at {time}'**
+  String daySavedAt(Object time);
+
+  /// No description provided for @saidTimedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed in. You can now add output.'**
+  String get saidTimedIn;
+
+  /// No description provided for @saidOutputSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Output saved.'**
+  String get saidOutputSaved;
+
+  /// No description provided for @saidOutputUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Output updated.'**
+  String get saidOutputUpdated;
+
+  /// No description provided for @pickerNoStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'No styles yet. Ask Dina to add them.'**
+  String get pickerNoStyles;
+
+  /// No description provided for @statusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting'**
+  String get statusAwaiting;
+
+  /// No description provided for @workDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Work days'**
+  String get workDays;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get allStatuses;
+
+  /// No description provided for @availableToRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available to request'**
+  String availableToRequest(Object amount);
+
+  /// No description provided for @availableWithEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} available to request, including earlier weeks'**
+  String availableWithEarlier(Object amount);
+
+  /// No description provided for @availableAfterPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} can be requested after Dina pays your open request.'**
+  String availableAfterPayment(Object amount);
+
+  /// No description provided for @nothingAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No work days available to request.'**
+  String get nothingAvailable;
+
+  /// No description provided for @paymentSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment request sent'**
+  String get paymentSentTitle;
+
+  /// No description provided for @paymentSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dina will review your request.'**
+  String get paymentSentBody;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @outputUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Output updated'**
+  String get outputUpdated;
+
+  /// No description provided for @outputLineAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Output line added'**
+  String get outputLineAdded;
+
+  /// No description provided for @outputLineRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Output line removed'**
+  String get outputLineRemoved;
+
+  /// No description provided for @workday.
+  ///
+  /// In en, this message translates to:
+  /// **'Workday'**
+  String get workday;
+
+  /// No description provided for @changedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by'**
+  String get changedBy;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated at'**
+  String get updatedAt;
+
+  /// No description provided for @seeWorkday.
+  ///
+  /// In en, this message translates to:
+  /// **'See this workday'**
+  String get seeWorkday;
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// No description provided for @newLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newLabel;
+
+  /// No description provided for @profileSubtitleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your contact details.'**
+  String get profileSubtitleAdmin;
+
+  /// No description provided for @contactPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact & preferences'**
+  String get contactPreferences;
+
+  /// No description provided for @contactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get contactDetails;
+
+  /// No description provided for @workLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Work location'**
+  String get workLocation;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get chooseLanguage;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get savePassword;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @unselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Unselect all'**
+  String get unselectAll;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLabel;
+
+  /// No description provided for @deleteNoticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete this notification?} other{Delete {count} notifications?}}'**
+  String deleteNoticesTitle(int count);
+
+  /// No description provided for @deleteNoticesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This only clears your list. Your output stays the same.'**
+  String get deleteNoticesBody;
+
+  /// No description provided for @noticesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 notification deleted.} other{{count} notifications deleted.}}'**
+  String noticesDeleted(int count);
+
+  /// No description provided for @noticesNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted. Check your internet and try again.'**
+  String get noticesNotDeleted;
+
+  /// No description provided for @noRecentPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments in the last {days} days.'**
+  String noRecentPayments(int days);
+
+  /// No description provided for @requestsPaidSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed payments of the last {days} days, newest first.'**
+  String requestsPaidSubtitle(int days);
+
+  /// No description provided for @reviewedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by'**
+  String get reviewedBy;
+
+  /// No description provided for @pricedSoFarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priced so far'**
+  String get pricedSoFarLabel;
+
+  /// No description provided for @paidForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid output for this day'**
+  String get paidForDay;
+
+  /// No description provided for @addMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add missing output'**
+  String get addMissingTitle;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @employeeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee profile'**
+  String get employeeProfile;
+
+  /// No description provided for @estimatedOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated output'**
+  String get estimatedOutput;
+
+  /// No description provided for @noOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'No operations recorded.'**
+  String get noOperations;
+
+  /// No description provided for @allowAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow time in again?'**
+  String get allowAgainTitle;
+
+  /// No description provided for @allowAgainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can time in once more today. For testing only.'**
+  String allowAgainBody(Object name);
+
+  /// No description provided for @allowAgainConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow time in'**
+  String get allowAgainConfirm;
+
+  /// No description provided for @anNoPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous period data'**
+  String get anNoPrevious;
+
+  /// No description provided for @anNoOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'No output recorded'**
+  String get anNoOutput;
+
+  /// No description provided for @anStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'Styles'**
+  String get anStyles;
+
+  /// No description provided for @anStyleNoOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'No output in this period'**
+  String get anStyleNoOutput;
+
+  /// No description provided for @anOperationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 operation} other{{count} operations}}'**
+  String anOperationCount(int count);
+
+  /// No description provided for @anNoOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'No operations recorded in this period.'**
+  String get anNoOperations;
+
+  /// No description provided for @anIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations without output'**
+  String get anIdle;
+
+  /// No description provided for @repNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next archive'**
+  String get repNextTitle;
+
+  /// No description provided for @repNextDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to} · Will be saved on {on}'**
+  String repNextDates(Object from, Object to, Object on);
+
+  /// No description provided for @paidHistoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments of the last {days} days.'**
+  String paidHistoryNote(int days);
 }
 
 class _AppLocalizationsDelegate

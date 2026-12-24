@@ -1,6 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/brand_bar.dart';
+import '../../core/widgets/popups.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../admin/screens/admin_home_screen.dart';
 import '../admin/screens/employees_screen.dart';
@@ -31,6 +36,9 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> {
   int _tab = 0;
 
+  /// The person switched tabs: the next screen pops in.
+  bool _switched = false;
+
   bool get _isAdmin => widget.profile.role == UserRole.admin;
 
   /// The count name of each tab (Ken's M4-10 red counts); null = a tab
@@ -55,18 +63,31 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   void _select(int i) {
-    setState(() => _tab = i);
+    setState(() {
+      _switched = _switched || i != _tab;
+      _tab = i;
+    });
     _seen(i);
+  }
+
+  /// Dina's Profile is not a tab: the round button at the top right opens it
+  /// as a full page, like the employees' Notifications (Ken, 2026-12-23).
+  Future<void> _openProfile() async {
+    ref.read(badgesProvider.notifier).open('profile');
+    await openFullPage(context, AdminProfilePage(profile: widget.profile));
+    if (mounted) _seen(_tab);
   }
 
   /// The tab icon with a red count (a circle with the number) when there
   /// is something new on that tab.
-  Widget _icon(IconData icon, String page) {
+  Widget _icon(IconData icon, String page, {bool tilted = false}) {
     final n = ref.watch(badgesProvider)[page] ?? 0;
     return Badge(
       isLabelVisible: n > 0,
       label: Text(n > 99 ? '99+' : '$n'),
-      child: Icon(icon),
+      child: tilted
+          ? Transform.rotate(angle: -8 * math.pi / 180, child: Icon(icon))
+          : Icon(icon),
     );
   }
 
@@ -93,11 +114,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         again,
       );
     }
-    final profileTab = NavigationDestination(
-      icon: _icon(Icons.person_outline, 'profile'),
-      selectedIcon: _icon(Icons.person, 'profile'),
-      label: l10n.navProfile,
-    );
     final bar = NavigationBar(
       selectedIndex: _tab,
       onDestinationSelected: _select,
@@ -123,51 +139,125 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 selectedIcon: const Icon(Icons.bar_chart),
                 label: l10n.navAnalytics,
               ),
-              profileTab,
             ]
           : [
               NavigationDestination(
-                icon: _icon(Icons.add_task_outlined, 'record'),
-                selectedIcon: _icon(Icons.add_task, 'record'),
-                label: l10n.navRecordInput,
+                icon: _icon(
+                  Icons.assignment_turned_in_outlined,
+                  'record',
+                  tilted: true,
+                ),
+                selectedIcon: _icon(
+                  Icons.assignment_turned_in,
+                  'record',
+                  tilted: true,
+                ),
+                label: l10n.navInputTab,
               ),
               NavigationDestination(
                 icon: _icon(Icons.receipt_long_outlined, 'output'),
                 selectedIcon: _icon(Icons.receipt_long, 'output'),
-                label: l10n.navYourOutput,
+                label: l10n.navOutputTab,
               ),
               NavigationDestination(
-                icon: _icon(Icons.history, 'history'),
-                selectedIcon: _icon(Icons.history, 'history'),
+                icon: _icon(Icons.schedule, 'history'),
+                selectedIcon: _icon(Icons.watch_later, 'history'),
                 label: l10n.navHistory,
               ),
-              profileTab,
+              NavigationDestination(
+                icon: _icon(Icons.person_outline, 'profile'),
+                label: l10n.navProfile,
+              ),
             ],
     );
-    final nav = bar;
-    final profile = ProfileScreen(profile: widget.profile, navigationBar: nav);
+    final nav = _TabBarStyle(child: bar);
+    final profileButton = IconButton(
+      tooltip: l10n.navProfile,
+      style: roundIconStyle,
+      icon: _icon(Icons.person_outline, 'profile'),
+      onPressed: _openProfile,
+    );
+    final Widget screen;
     if (isAdmin) {
-      // Dina: Home · Requests · Employees · Analytics · Profile.
-      return switch (_tab) {
+      // Dina: Home · Requests · Employees · Analytics.
+      screen = switch (_tab) {
         0 => AdminHomeScreen(
           profile: widget.profile,
           navigationBar: nav,
+          profileButton: profileButton,
           onOpenRequests: () => _select(1),
         ),
-        1 => RequestsScreen(profile: widget.profile, navigationBar: nav),
-        2 => EmployeesScreen(profile: widget.profile, navigationBar: nav),
-        3 => AnalyticsScreen(
+        1 => RequestsScreen(
+          profile: widget.profile,
+          navigationBar: nav,
+          profileButton: profileButton,
+        ),
+        2 => EmployeesScreen(
+          profile: widget.profile,
+          navigationBar: nav,
+          profileButton: profileButton,
+        ),
+        _ => AnalyticsScreen(
           navigationBar: nav,
           onOpenRequests: () => _select(1),
         ),
-        _ => profile,
+      };
+    } else {
+      screen = switch (_tab) {
+        0 => RecordInputScreen(profile: widget.profile, navigationBar: nav),
+        1 => YourOutputScreen(profile: widget.profile, navigationBar: nav),
+        2 => HistoryScreen(navigationBar: nav),
+        _ => ProfileScreen(profile: widget.profile, navigationBar: nav),
       };
     }
-    return switch (_tab) {
-      0 => RecordInputScreen(profile: widget.profile, navigationBar: nav),
-      1 => YourOutputScreen(profile: widget.profile, navigationBar: nav),
-      2 => HistoryScreen(navigationBar: nav),
-      _ => profile,
-    };
+    return TabSwitchScope(animate: _switched, child: screen);
+  }
+}
+
+/// The redesigned bottom bar: no shape behind the selected tab, only the
+/// colour changes. Navy with a white icon and light teal label for Dina and
+/// the employees (Ken, 2026-12-23).
+class _TabBarStyle extends StatelessWidget {
+  const _TabBarStyle({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    bool on(Set<WidgetState> s) => s.contains(WidgetState.selected);
+    const normal = Color(0xFFEDF3FA);
+    const icon = Colors.white;
+    const label = Color(0xFFB4E5DB);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Brand.navy)),
+      ),
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          height: 72,
+          elevation: 0,
+          backgroundColor: Brand.navy,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: Colors.transparent,
+          // Nothing shows on tap or hover; keyboard focus stays visible.
+          overlayColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.focused)
+                ? label.withValues(alpha: .3)
+                : Colors.transparent,
+          ),
+          iconTheme: WidgetStateProperty.resolveWith(
+            (s) => IconThemeData(color: on(s) ? icon : normal, size: 24),
+          ),
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (s) => TextStyle(
+              color: on(s) ? label : normal,
+              fontSize: 12,
+              fontWeight: on(s) ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+        child: child,
+      ),
+    );
   }
 }

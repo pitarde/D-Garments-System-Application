@@ -5,6 +5,19 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Brand {
   static const navy = Color(0xFF123B5D);
   static const teal = Color(0xFF168C88);
+
+  /// Teal for small text and links (readable on the light page).
+  static const tealText = Color(0xFF10736F);
+
+  /// Darker teal of the redesigned Record Input: selected tab, Edit, links.
+  static const tealInk = Color(0xFF106961);
+
+  /// The day card while the day is open.
+  static const softBlue = Color(0xFFE8F0FA);
+  static const softBlueLine = Color(0xFFCBDCED);
+
+  /// A chosen option (payment method, language).
+  static const softTeal = Color(0xFFE5F4F0);
   static const gold = Color(0xFFD99A32);
   static const cream = Color(0xFFFFF8EA);
   static const background = Color(0xFFF5F7FA);
@@ -18,9 +31,6 @@ abstract final class Brand {
   /// Soft grey for text-field and outlined-button borders (Ken, 2026-12-17:
   /// the darker default looked almost black on the Google button).
   static const border = Color(0xFFB4BBC4);
-
-  /// "Dirty white" fill for the login boxes on the pure-white login screen.
-  static const fieldFill = Color(0xFFF2F3F5);
 }
 
 /// Colors for status badges (Pending / Approved / Declined ...). The app is
@@ -96,7 +106,10 @@ abstract final class AppTheme {
         foregroundColor: scheme.primary,
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        // Solid white, also while the page scrolls under it: no tint and no
+        // shadow (Ken, 2026-12-23).
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
         elevation: 0,

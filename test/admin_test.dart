@@ -19,6 +19,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:d_garments_app/features/admin/data/admin_models.dart';
+import 'package:d_garments_app/features/admin/screens/admin_home_screen.dart';
+import 'package:d_garments_app/features/admin/screens/request_review_screen.dart';
+import 'package:d_garments_app/features/admin/widgets/admin_widgets.dart';
+
 import 'output_test.dart' as o;
 
 import 'package:material_ui/material_ui.dart';
@@ -108,16 +113,10 @@ FilledButton mainButton(WidgetTester t, String label) => t.widget<FilledButton>(
 
 void main() {
   testWidgets(
-    'Dina has Home, Requests, Employees, Analytics and Profile; Home overview',
+    'Dina has Home, Requests, Employees and Analytics; Home overview',
     (t) async {
       await pumpAdmin(t);
-      for (final tab in [
-        'Home',
-        'Requests',
-        'Employees',
-        'Analytics',
-        'Profile',
-      ]) {
+      for (final tab in ['Home', 'Requests', 'Employees', 'Analytics']) {
         expect(
           find.descendant(
             of: find.byType(NavigationBar),
@@ -126,6 +125,10 @@ void main() {
           findsOneWidget,
         );
       }
+      expect(
+        t.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+        hasLength(4),
+      );
       expect(find.text('Hello, Dina Pitarde'), findsOneWidget);
       expect(find.text('Payment requests waiting'), findsOneWidget);
       expect(find.text('3'), findsWidgets); // 3 waiting; 3 recording
@@ -148,13 +151,88 @@ void main() {
     },
   );
 
+  testWidgets('Profile button: on Home, Requests and Employees only', (
+    t,
+  ) async {
+    await pumpAdmin(t);
+    final button = find.byTooltip('Profile');
+    for (final (tab, shown) in [
+      ('Home', true),
+      ('Requests', true),
+      ('Employees', true),
+      ('Analytics', false),
+    ]) {
+      await openTab(t, tab);
+      expect(button, shown ? findsOneWidget : findsNothing, reason: tab);
+    }
+    await openTab(t, 'Requests');
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expect(find.text('My profile'), findsOneWidget);
+    expect(button, findsNothing);
+    // A full page like the employees' Notifications: only an X.
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text("Dina's Garments"), findsNothing);
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    expect(find.text('Payment requests'), findsOneWidget); // back here
+    expect(find.byType(NavigationBar), findsOneWidget);
+    // The phone's Back works too.
+    await t.tap(button);
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Payment requests'), findsOneWidget);
+  });
+
+  test(
+    'Warnings: a request counts once, days one by one, blank reason not',
+    () {
+      WorkDay day(int d, {int unpriced = 0, String? reason}) => WorkDay(
+        date: DateTime(2026, 12, d),
+        status: DayStatus.awaiting,
+        entries: [
+          for (var i = 0; i < unpriced; i++)
+            OutputEntry(
+              id: '$d-$i',
+              style: 'New',
+              operation: 'Op $i',
+              pieces: 1,
+            ),
+        ],
+        zeroReason: reason,
+      );
+      AdminRequest request(List<WorkDay> days) => AdminRequest(
+        id: 'r',
+        employeeId: 'e',
+        requestedAt: DateTime(2026, 12, 19),
+        days: days,
+      );
+      HomeWarnings of(List<AdminRequest> r) =>
+          HomeWarnings.of(r, const OutputCatalog({}));
+
+      final two = of([
+        request([day(1, unpriced: 2), day(2, unpriced: 1)]),
+        request([day(3, reason: 'No work'), day(4, reason: 'Sick')]),
+      ]);
+      expect((two.unpricedRequests, two.zeroDays), (1, 2));
+      expect(
+        of([
+          request([day(5, reason: '  ')]),
+        ]).none,
+        isTrue,
+      );
+      expect(of(const []).none, isTrue);
+    },
+  );
+
   testWidgets('Requests: Awaiting oldest first, Paid 10 then See all, search', (
     t,
   ) async {
     await pumpAdmin(t);
     await openTab(t, 'Requests');
     expect(find.text('Awaiting (3)'), findsOneWidget);
-    expect(find.text('Paid (12)'), findsOneWidget);
+    expect(find.text('Paid (11)'), findsOneWidget);
     final maria = t.getTopLeft(find.text('Maria Reyes')).dy;
     final ana = t.getTopLeft(find.text('Ana Santos')).dy;
     final joel = t.getTopLeft(find.text('Joel Lim')).dy;
@@ -168,15 +246,73 @@ void main() {
     await t.enterText(find.byType(TextField), '');
     await t.pumpAndSettle();
 
-    await tapText(t, 'Paid (12)');
-    expect(find.text('See all (12)'), findsOneWidget);
+    // The filter: a white bar, the chosen one navy with white text.
+    Color colorOf(String text) => t.widget<Text>(find.text(text)).style!.color!;
+    expect(colorOf('Awaiting (3)'), Colors.white);
+    expect(colorOf('Paid (11)'), Brand.navy);
+    await tapText(t, 'Paid (11)');
+    expect(colorOf('Paid (11)'), Colors.white);
+    expect(find.text('See all (11)'), findsOneWidget);
     expect(find.text('Adjusted by Rosa Cruz'), findsOneWidget);
-    await tapText(t, 'See all (12)');
-    expect(find.text('Paid history'), findsOneWidget);
-    await t.pageBack();
+    expect(
+      find.text('Completed payments of the last 10 days, newest first.'),
+      findsOneWidget,
+    );
+    expect(find.text('Paid'), findsNWidgets(10));
+    await tapText(t, 'See all (11)'); // the rest in the same list
+    expect(find.text('Paid'), findsNWidgets(11));
+    expect(find.textContaining('See all'), findsNothing);
+
+    // A request slides in from the right to the left, without a fade.
+    final first = find.byType(AdminRequestCard).first;
+    await t.ensureVisible(first);
     await t.pumpAndSettle();
-    // The chosen chip is kept after coming back.
-    expect(find.text('See all (12)'), findsOneWidget);
+    await t.tap(first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 80));
+    final page = find.byType(RequestReviewScreen);
+    final sliding = t.getTopLeft(page).dx;
+    expect(sliding, greaterThan(10));
+    expect(
+      find.ancestor(of: page, matching: find.byType(FadeTransition)),
+      findsNothing,
+    );
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(page).dx, 0);
+    expect(find.text('Reviewed by'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    // The chosen list is kept after coming back.
+    expect(
+      find.text('Completed payments of the last 10 days, newest first.'),
+      findsOneWidget,
+    );
+  });
+
+  test('Dina: a payment leaves the paid lists on the 11th day', () {
+    final s = AdminState(
+      employees: const [],
+      requests: [
+        for (final (id, who) in [('a', 'x'), ('b', 'y')])
+          AdminRequest(
+            id: id,
+            employeeId: who,
+            requestedAt: DateTime(2026, 11, 30),
+            days: const [],
+            paidAt: DateTime(2026, 12, id == 'a' ? 1 : 5, 23, 50),
+          ),
+      ],
+    );
+    List<String> on(int day) => [
+      for (final r in s.recentlyPaid(DateTime(2026, 12, day, 6))) r.id,
+    ];
+    expect(on(10), ['b', 'a']);
+    expect(on(11), ['b']);
+    expect(on(15), isEmpty);
+    expect(s.recentlyPaidOf('x', DateTime(2026, 12, 10)), hasLength(1));
+    expect(s.recentlyPaidOf('x', DateTime(2026, 12, 11)), isEmpty);
+    expect(s.request('a').isPaid, isTrue); // the record itself stays
   });
 
   testWidgets('Review: edit, add, delete lines, then Mark as paid', (t) async {
@@ -187,24 +323,57 @@ void main() {
     expect(find.text('Dina Pitarde'), findsOneWidget);
     expect(find.text('₱277.00'), findsOneWidget);
     expect(find.text('0917 123 4567'), findsOneWidget); // GCash number
+    // The values line up on the right.
+    expect(
+      t.getTopRight(find.text('Dina Pitarde')).dx,
+      closeTo(t.getTopRight(find.text('₱277.00')).dx, 1),
+    );
     expect(mainButton(t, 'Mark as paid').onPressed, isNotNull);
 
     // Day pop-up: information first; Edit/Delete behind the line menu.
     await tapText(t, 'Fri, Dec 18');
     expect(find.text('Priced output for this day'), findsOneWidget);
-    expect(find.text('Edit line'), findsNothing);
+    expect(find.text('Edit'), findsNothing);
     await t.tap(find.byTooltip('Actions for Collar Prep to Body'));
     await t.pumpAndSettle();
-    await tapText(t, 'Edit line');
-    expect(find.text('Edit output line'), findsOneWidget);
+    final menu = find.byWidgetPredicate((w) => w is PopupMenuItem);
+    expect(
+      [
+        for (final e in menu.evaluate())
+          t
+              .widget<Text>(
+                find.descendant(
+                  of: find.byWidget(e.widget),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+      ],
+      ['Edit', 'Delete', 'Add missing'],
+    );
+    await tapText(t, 'Edit');
+    expect(find.text('Edit output'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget); // the same pop-up
+    // The phone's Back returns to the day, nothing changed.
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Operations recorded'), findsOneWidget);
+    expect(find.text('Changed 30 to 28'), findsNothing);
+    await t.tap(find.byTooltip('Actions for Collar Prep to Body'));
+    await t.pumpAndSettle();
+    await tapText(t, 'Edit');
     expect(find.text('Delete entry'), findsNothing); // delete is in the menu
-    await t.enterText(find.widgetWithText(TextField, 'Finished pieces'), '28');
+    await t.enterText(find.byKey(const ValueKey('pieces-field')), '28');
+    await t.pump();
     await tapText(t, 'Save output');
     expect(find.text('Changed 30 to 28'), findsOneWidget);
     expect(find.text('₱198.00'), findsWidgets); // 28x6 + 60x0.5
 
     // Add a forgotten line.
-    await tapText(t, 'Add missing line');
+    await t.tap(find.byTooltip('Actions for Join Shoulder'));
+    await t.pumpAndSettle();
+    await tapText(t, 'Add missing');
+    expect(find.text('Add missing output'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Boss')), findsNothing);
     await t.tap(find.bySemanticsLabel(RegExp('^Style: ')));
     await t.pumpAndSettle();
@@ -212,28 +381,27 @@ void main() {
     await t.tap(find.bySemanticsLabel(RegExp('^Operation: ')));
     await t.pumpAndSettle();
     // A Sewer's job role: no Trimmer/Folder operations.
-    await t.enterText(find.widgetWithText(TextField, 'Search'), 'qc');
-    await t.pumpAndSettle();
     expect(find.text('QC'), findsNothing);
-    await t.enterText(find.widgetWithText(TextField, 'Search'), 'hem');
-    await t.pumpAndSettle();
-    await tapText(t, 'Hemming');
-    await t.enterText(find.widgetWithText(TextField, 'Finished pieces'), '10');
+    await o.pickRow(t, 'Hemming');
+    await t.enterText(find.byKey(const ValueKey('pieces-field')), '10');
+    await t.pump();
     await tapText(t, 'Save output');
     expect(find.text('Added in review'), findsOneWidget);
 
     // Delete a line: asks first (Cancel left, Delete right, red).
     await t.tap(find.byTooltip('Actions for Join Shoulder'));
     await t.pumpAndSettle();
-    await tapText(t, 'Delete line');
+    await tapText(t, 'Delete');
     expect(find.text('Delete this line?'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
     expect(
       t.getCenter(find.text('Cancel')).dx,
-      lessThan(t.getCenter(find.text('Delete line').last).dx),
+      lessThan(t.getCenter(find.text('Delete').last).dx),
     );
-    await tapText(t, 'Delete line');
+    await tapText(t, 'Delete');
     expect(find.text('Removed: Join Shoulder · 60 pieces'), findsOneWidget);
-    await tapText(t, 'Close');
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
 
     // 28x6 + 10x1.5 = 183 for Fri; Thu 67 -> 250.
     expect(find.text('₱250.00'), findsOneWidget);
@@ -241,10 +409,7 @@ void main() {
     expect(find.text('Mark request as paid?'), findsOneWidget);
     expect(find.textContaining('₱250.00 to Maria Reyes'), findsOneWidget);
     expect(find.textContaining('GCash number: 0917 123 4567'), findsOneWidget);
-    await t.enterText(
-      find.widgetWithText(TextField, 'Note (optional)'),
-      'ref 9',
-    );
+    await t.enterText(find.byKey(const ValueKey('pay-note')), 'ref 9');
     await tapText(t, 'Mark as paid');
     final r = c.read(adminControllerProvider).request('r-maria');
     expect(r.isPaid, isTrue);
@@ -253,7 +418,18 @@ void main() {
     expect(r.paidAmount, 250);
     expect(r.days.every((d) => d.status == DayStatus.paid), isTrue);
     expect(find.text('Paid ₱250.00 to Maria Reyes.'), findsOneWidget);
-    expect(find.text('Mark as paid'), findsNothing); // no pay button now
+    expect(find.text('Mark as paid'), findsNothing);
+    // Back on the list, which now shows Paid with the new one first.
+    expect(find.text('Paid (12)'), findsOneWidget);
+    expect(
+      find.text('Completed payments of the last 10 days, newest first.'),
+      findsOneWidget,
+    );
+    final cards = find.byType(AdminRequestCard);
+    expect(
+      find.descendant(of: cards.first, matching: find.text('₱250.00')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Another admin reviewing: look only, no pay, no edits', (
@@ -269,8 +445,88 @@ void main() {
       find.text('No pieces recorded. Reason: No cut pieces were ready today.'),
       findsWidgets,
     );
-    expect(find.text('Add missing line'), findsNothing);
+    expect(find.byTooltip('Add missing'), findsNothing);
     expect(find.byTooltip(RegExp('^Actions for')), findsNothing);
+  });
+
+  testWidgets('From Employees: Edit, Delete and Add missing pop up, no slide', (
+    t,
+  ) async {
+    await pumpAdmin(t);
+    await openTab(t, 'Employees');
+    // A request waiting for payment, then a paid one (both Dina's).
+    for (final (name, paid) in [('Maria Reyes', false), ('Ana Santos', true)]) {
+      await tapText(t, name);
+      final card = find.byWidgetPredicate(
+        (w) =>
+            w is AdminRequestCard &&
+            w.request.isPaid == paid &&
+            w.request.reviewer != 'Rosa Cruz', // another admin: look only
+      );
+      await t.ensureVisible(card.first);
+      await t.pumpAndSettle();
+      await t.tap(card.first);
+      await t.pumpAndSettle();
+      final day = find.byIcon(Icons.chevron_right).first;
+      await t.ensureVisible(day);
+      await t.pumpAndSettle();
+      await t.tap(day);
+      await t.pumpAndSettle();
+      for (final (i, title) in [
+        (0, 'Edit output'),
+        (1, 'Delete this line?'),
+        (2, 'Add missing output'),
+      ]) {
+        await t.tap(find.byIcon(Icons.more_horiz).first);
+        await t.pumpAndSettle();
+        await t.tap(find.byWidgetPredicate((w) => w is PopupMenuItem).at(i));
+        for (var n = 0; n < 5 && find.text(title).evaluate().isEmpty; n++) {
+          await t.pump();
+        }
+        await t.pump(const Duration(milliseconds: 20));
+        final box = find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first;
+        final growing = t.getRect(box);
+        await t.pumpAndSettle();
+        final full = t.getRect(box);
+        expect(find.text(title), findsOneWidget);
+        expect(growing.width, lessThan(full.width - 1), reason: title);
+        expect(growing.center.dx, closeTo(full.center.dx, .5)); // no slide
+        await tapText(t, 'Cancel');
+      }
+      await t.tap(find.byTooltip('Close'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      await t.pageBack(); // from the employee to the list
+      await t.pumpAndSettle();
+    }
+  });
+
+  testWidgets('A day whose lines are all deleted can still get a line', (
+    t,
+  ) async {
+    await pumpAdmin(t);
+    await openTab(t, 'Requests');
+    await tapText(t, 'Maria Reyes');
+    await tapText(t, 'Fri, Dec 18');
+    for (final op in ['Collar Prep to Body', 'Join Shoulder']) {
+      await t.tap(find.byTooltip('Actions for $op'));
+      await t.pumpAndSettle();
+      await tapText(t, 'Delete');
+      await tapText(t, 'Delete');
+    }
+    await t.tap(find.byTooltip('Add missing'));
+    await t.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing); // only Add missing
+    await tapText(t, 'Add missing');
+    expect(find.text('Add missing output'), findsOneWidget);
+    await tapText(t, 'Cancel');
+    expect(find.text('Operations recorded'), findsOneWidget);
   });
 
   testWidgets(
@@ -286,7 +542,8 @@ void main() {
         findsOneWidget,
       );
       expect(mainButton(t, 'Mark as paid').onPressed, isNull);
-      expect(find.textContaining('Time in 8:00'), findsWidgets);
+      expect(find.text('Priced so far'), findsOneWidget);
+      expect(find.textContaining('8:00'), findsWidgets);
     },
   );
 
@@ -304,8 +561,11 @@ void main() {
       find.text('Not saved. Check your internet and try again.'),
       findsOneWidget,
     );
+    // The question stays open to try again.
+    expect(find.text('Mark request as paid?'), findsOneWidget);
+    await tapText(t, 'Cancel');
     expect(find.text('Maria Reyes'), findsOneWidget); // still shown
-    await t.tap(find.byType(BackButton));
+    await t.tap(find.byTooltip('Back'));
     await t.pumpAndSettle();
     expect(find.text("You're offline"), findsOneWidget); // above the nav bar
     expect(find.text('Maria Reyes'), findsOneWidget);
@@ -416,7 +676,8 @@ void main() {
     expect(find.text('12 Mabini St., Taytay, Rizal'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
-    await openTab(t, 'Profile');
+    await t.tap(find.byTooltip('Profile'));
+    await t.pumpAndSettle();
     expect(find.text('Payment method'), findsNothing);
     expect(find.text('GCash'), findsNothing);
     expect(find.text('Mobile number'), findsOneWidget);
@@ -427,19 +688,52 @@ void main() {
     await openTab(t, 'Employees');
     expect(find.text('Maria Reyes'), findsOneWidget);
     expect(find.text('Request waiting'), findsNWidgets(3));
-    await tapText(t, 'Outside (at home)');
+    await tapText(t, 'Outside');
     expect(find.text('Maria Reyes'), findsNothing);
     expect(find.text('Joel Lim'), findsOneWidget);
     expect(find.text('Rhea Lopez'), findsOneWidget);
     expect(find.text('Recording'), findsOneWidget); // Joel
     expect(find.text('Not timed in'), findsOneWidget); // Rhea
-    await tapText(t, 'All');
+    expect(find.text('2 employees'), findsOneWidget);
+    // The filters work together; Clear filters resets all three.
+    await t.tap(find.text('Sort by'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(MenuItemButton, 'All Around'));
+    await t.pumpAndSettle();
+    expect(find.text('Sort by: All Around'), findsOneWidget);
+    expect(find.text('Joel Lim'), findsOneWidget);
+    expect(find.text('Rhea Lopez'), findsNothing);
+    await t.enterText(find.byType(TextField), 'zzz');
+    await t.pumpAndSettle();
+    expect(find.text('No employees match these filters.'), findsOneWidget);
+    await tapText(t, 'Clear filters');
+    expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('Maria Reyes'), findsOneWidget);
+    expect(find.text('Clear filters'), findsNothing);
 
     await tapText(t, 'Liza Cruz');
-    expect(find.textContaining('read only'), findsOneWidget);
+    expect(find.textContaining('Read only'), findsOneWidget);
     expect(find.text('Days not yet requested'), findsOneWidget);
     expect(find.text('Sat, Dec 19'), findsOneWidget);
     expect(find.text('No request waiting.'), findsOneWidget);
+    // Timed out: Dina may allow one more time in (testing); it asks first.
+    await tapText(t, 'Allow time in again (testing)');
+    expect(find.text('Allow time in again?'), findsOneWidget);
+    await tapText(t, 'Cancel');
+    expect(find.text('Allow time in again (testing)'), findsOneWidget);
+    await tapText(t, 'Allow time in again (testing)');
+    await tapText(t, 'Allow time in');
+    expect(
+      find.text('Time in again allowed · waiting for the employee'),
+      findsOneWidget,
+    );
+    expect(find.text('Allow time in again (testing)'), findsNothing);
+    // A day not requested yet: look only, no menu.
+    await tapText(t, 'Sat, Dec 19');
+    expect(find.text('Estimated output'), findsOneWidget);
+    expect(find.byIcon(Icons.more_horiz), findsNothing);
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
     await t.pageBack();
     await t.pumpAndSettle();
 
@@ -493,8 +787,8 @@ void main() {
             ),
           );
           await t.pumpAndSettle();
-          // pageBack() looks for the English "Back" tooltip; tap the button.
-          await t.tap(find.byType(BackButton));
+          // pageBack() looks for the English "Back" tooltip; tap the arrow.
+          await t.tap(find.byIcon(Icons.arrow_back));
           await t.pumpAndSettle();
         }
       },

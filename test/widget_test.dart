@@ -6,7 +6,12 @@ import 'package:d_garments_app/features/home/badges.dart';
 import 'package:d_garments_app/features/admin/data/admin_repository.dart';
 import 'package:d_garments_app/features/output/data/output_repository.dart';
 import 'package:d_garments_app/app.dart';
+import 'package:d_garments_app/l10n/generated/app_localizations.dart';
+import 'package:d_garments_app/core/theme/app_theme.dart';
+import 'package:d_garments_app/core/widgets/brand_art.dart';
 import 'package:d_garments_app/core/widgets/common.dart';
+import 'package:d_garments_app/features/auth/screens/welcome_screen.dart';
+import 'package:d_garments_app/features/splash/first_launch_screen.dart';
 import 'package:d_garments_app/features/splash/startup_splash.dart';
 import 'package:d_garments_app/features/auth/auth_controller.dart';
 import 'package:d_garments_app/features/auth/data/device_store.dart';
@@ -127,13 +132,31 @@ class FakeAuth implements AuthRepository {
     required String? gcashNo,
     required String language,
   }) async {
+    if (failSave) throw const AppException(AppError.noInternet);
     savedProfile = {
       'mobile': mobileNo,
+      'address': address,
       'payment': paymentMethod,
       'gcash': gcashNo,
       'language': language,
     };
+    profile = Profile(
+      id: profile.id,
+      fullName: profile.fullName,
+      email: profile.email,
+      role: profile.role,
+      workerType: profile.workerType,
+      jobRoleName: profile.jobRoleName,
+      mobileNo: mobileNo,
+      address: address,
+      paymentMethod: paymentMethod,
+      gcashNo: gcashNo,
+      language: language,
+    );
   }
+
+  /// The next profile saves fail (no internet).
+  bool failSave = false;
 }
 
 class FakeSignup implements SignupRepository {
@@ -174,6 +197,9 @@ Future<void> tapOn(WidgetTester t, Finder f) async {
   await t.tap(f.first);
 }
 
+/// "Log in" is the title and the button of the login screen.
+final logInButton = find.widgetWithText(MainButton, 'Log in');
+
 Future<(FakeAuth, FakeSignup, SharedPreferences)> pumpApp(
   WidgetTester tester, {
   FakeAuth? auth,
@@ -182,13 +208,14 @@ Future<(FakeAuth, FakeSignup, SharedPreferences)> pumpApp(
   Size size = const Size(360, 640),
   DateTime? now,
   bool settle = true,
+  bool getStarted = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   // A test has no real screen: treat the first picture as shown at once.
   StartupSplash.screenReady = () async {};
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(prefs);
+  SharedPreferences.setMockInitialValues({...prefs});
   final sp = await SharedPreferences.getInstance();
   final a = auth ?? FakeAuth();
   final s = signup ?? FakeSignup();
@@ -232,8 +259,24 @@ Future<(FakeAuth, FakeSignup, SharedPreferences)> pumpApp(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
+    // Most tests start on the login screen, past Get started.
+    final start = find.text('Get started');
+    if (!getStarted && start.evaluate().isNotEmpty) {
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+    }
   }
   return (a, s, sp);
+}
+
+/// Taps Log out in the pop-up and goes past Get started to the login screen.
+Future<void> confirmLogOut(WidgetTester t) async {
+  await t.tap(find.widgetWithText(FilledButton, 'Log out'));
+  await t.pumpAndSettle();
+  final start = find.text('Get started');
+  if (start.evaluate().isEmpty) return; // offline: still signed in
+  await t.tap(start);
+  await t.pumpAndSettle();
 }
 
 /// Employees log out from the Profile tab (no Home tab since Module 2).
@@ -249,7 +292,9 @@ void main() {
     t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     await pumpApp(t);
-    final ctx = t.element(find.textContaining('Welcome'));
+    final ctx = t.element(
+      find.text('Enter your registered Gmail and password.'),
+    );
     expect(Theme.of(ctx).brightness, Brightness.light);
   });
 
@@ -257,9 +302,12 @@ void main() {
     'Welcome shows Sign up and Sign in with Google on a small phone',
     (t) async {
       await pumpApp(t);
-      expect(find.textContaining('Welcome'), findsOneWidget);
+      expect(
+        find.text('Enter your registered Gmail and password.'),
+        findsOneWidget,
+      );
       expect(find.text('Sign up'), findsWidgets);
-      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(find.byTooltip('Sign in with Google'), findsOneWidget);
       expect(t.takeException(), isNull);
     },
   );
@@ -268,8 +316,12 @@ void main() {
     t,
   ) async {
     await pumpApp(t, size: const Size(640, 360));
-    expect(find.text('Sign in with Google'), findsOneWidget);
-    expect(find.byType(VerticalDivider), findsOneWidget); // two panes
+    expect(find.byTooltip('Sign in with Google'), findsOneWidget);
+    // Two panes: logo on the left, form on the right.
+    expect(
+      t.getRect(find.byType(BrandLockup)).right,
+      lessThan(t.getRect(find.byType(TextFormField).first).left),
+    );
     expect(t.takeException(), isNull);
   });
 
@@ -299,7 +351,7 @@ void main() {
     await t.enterText(fields.at(1), 'Ana@Gmail.com');
     await tapOn(t, find.text('Where do you work?'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Inside (workshop)').last);
+    await t.tap(find.text('Inside').last);
     await t.pumpAndSettle();
     await tapOn(t, find.text('Job role'));
     await t.pumpAndSettle();
@@ -351,7 +403,7 @@ void main() {
   ) async {
     final auth = FakeAuth()..state = AccountState.notRegistered;
     await pumpApp(t, auth: auth);
-    await tapOn(t, find.text('Sign in with Google'));
+    await tapOn(t, find.byTooltip('Sign in with Google'));
     await t.pumpAndSettle();
     expect(
       find.textContaining('This account is not registered'),
@@ -360,7 +412,10 @@ void main() {
     expect(find.text("Can't sign in"), findsOneWidget); // pop-up over Welcome
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Welcome'), findsOneWidget);
+    expect(
+      find.text('Enter your registered Gmail and password.'),
+      findsOneWidget,
+    );
     expect(auth.signOuts, 1);
   });
 
@@ -370,13 +425,16 @@ void main() {
       final auth = FakeAuth()
         ..signInError = const AppException(AppError.canceled);
       await pumpApp(t, auth: auth);
-      await tapOn(t, find.text('Sign in with Google'));
+      await tapOn(t, find.byTooltip('Sign in with Google'));
       await t.pump(); // loading
       await t.pump(); // back to Welcome
       await t.pump(); // pop-up appears after the first frame
       expect(find.text('Sign-in was canceled.'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing); // a floating toast now
-      expect(find.textContaining('Welcome'), findsOneWidget);
+      expect(
+        find.text('Enter your registered Gmail and password.'),
+        findsOneWidget,
+      );
       expect(find.text('Sign up'), findsWidgets);
       await t.pumpAndSettle(const Duration(seconds: 5));
     },
@@ -387,10 +445,10 @@ void main() {
     (t) async {
       final auth = FakeAuth()..googleGate = Completer<void>();
       await pumpApp(t, auth: auth);
-      await tapOn(t, find.text('Sign in with Google'));
+      await tapOn(t, find.byTooltip('Sign in with Google'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.text('Log in'), findsOneWidget); // still the login screen
+      expect(logInButton, findsOneWidget); // still the login screen
       expect(
         find.byKey(const ValueKey('google-busy')),
         findsOneWidget,
@@ -407,7 +465,7 @@ void main() {
       final auth = FakeAuth()
         ..signInError = const AppException(AppError.notRegistered);
       await pumpApp(t, auth: auth);
-      await tapOn(t, find.text('Sign in with Google'));
+      await tapOn(t, find.byTooltip('Sign in with Google'));
       await t.pumpAndSettle();
       expect(
         find.textContaining('This account is not registered'),
@@ -421,7 +479,7 @@ void main() {
     t,
   ) async {
     final (auth, _, sp) = await pumpApp(t);
-    await tapOn(t, find.text('Sign in with Google'));
+    await tapOn(t, find.byTooltip('Sign in with Google'));
     await t.pumpAndSettle();
     expect(find.text('Hello, Maria Reyes'), findsOneWidget);
     // Employees land on Record Input (Module 2).
@@ -444,8 +502,7 @@ void main() {
         await openProfile(t);
         await tapOn(t, find.text('Log out'));
         await t.pumpAndSettle();
-        await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-        await t.pumpAndSettle();
+        await confirmLogOut(t);
       }
 
       // Maria logs out; a new account (Apple) signs in on the same phone.
@@ -459,7 +516,7 @@ void main() {
         workerType: WorkerType.inside,
         jobRoleName: 'Sewer',
       );
-      await tapOn(t, find.text('Sign in with Google'));
+      await tapOn(t, find.byTooltip('Sign in with Google'));
       await t.pumpAndSettle();
       expect(find.text('Hello, Apple Cruz'), findsOneWidget);
       expect(find.text('Recording today'), findsNothing);
@@ -468,7 +525,7 @@ void main() {
       // Maria signs in again: her own day is back.
       await logOut();
       auth.profile = maria;
-      await tapOn(t, find.text('Sign in with Google'));
+      await tapOn(t, find.byTooltip('Sign in with Google'));
       await t.pumpAndSettle();
       expect(find.text('Hello, Maria Reyes'), findsOneWidget);
       expect(find.text('Recording today'), findsOneWidget);
@@ -482,9 +539,11 @@ void main() {
     await tapOn(t, find.text('Log out'));
     await t.pumpAndSettle();
     expect(find.text('Log out?'), findsOneWidget);
-    await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-    await t.pumpAndSettle();
-    expect(find.textContaining('Welcome'), findsOneWidget);
+    await confirmLogOut(t);
+    expect(
+      find.text('Enter your registered Gmail and password.'),
+      findsOneWidget,
+    );
     await tapOn(t, find.text('Use a saved login'));
     await t.pumpAndSettle();
     expect(find.text('Recent accounts on this phone'), findsOneWidget);
@@ -508,8 +567,7 @@ void main() {
       await openProfile(t);
       await tapOn(t, find.text('Log out'));
       await t.pumpAndSettle();
-      await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-      await t.pumpAndSettle();
+      await confirmLogOut(t);
       expect(
         find.text('No internet – you are still signed in'),
         findsOneWidget,
@@ -523,10 +581,9 @@ void main() {
       auth.online = true;
       await tapOn(t, find.text('Log out'));
       await t.pumpAndSettle();
-      await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-      await t.pumpAndSettle();
+      await confirmLogOut(t);
       expect(auth.signOuts, 1);
-      expect(find.text('Log in'), findsOneWidget);
+      expect(logInButton, findsOneWidget);
     },
   );
 
@@ -589,16 +646,16 @@ void main() {
         find.text('Enter your GCash number, or choose Cash.'),
         findsOneWidget,
       );
-      await t.ensureVisible(find.widgetWithText(TextFormField, 'GCash number'));
+      await t.ensureVisible(find.byKey(const ValueKey('profile-gcash')));
       await t.enterText(
-        find.widgetWithText(TextFormField, 'GCash number'),
+        find.byKey(const ValueKey('profile-gcash')),
         '0917 555 0000',
       );
       await t.tap(find.text('Save changes'));
       await t.pumpAndSettle();
       expect(auth.savedProfile?['payment'], PaymentMethod.gcash);
       expect(auth.savedProfile?['gcash'], '0917 555 0000');
-      expect(find.text('Your profile was saved.'), findsOneWidget);
+      expect(find.text('Changes saved.'), findsOneWidget);
     },
   );
 
@@ -611,13 +668,11 @@ void main() {
         await openProfile(t);
         await tapOn(t, find.text('Log out'));
         await t.pumpAndSettle();
-        await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-        await t.pumpAndSettle();
-        expect(find.text('Welcome back!'), findsOneWidget);
-        expect(find.text('Log in'), findsOneWidget);
+        await confirmLogOut(t);
+        expect(logInButton, findsOneWidget);
         expect(find.text('Use a saved login'), findsOneWidget);
         expect(t.takeException(), isNull);
-        await t.ensureVisible(find.text('Sign in with Google'));
+        await t.ensureVisible(find.byTooltip('Sign in with Google'));
         await t.pumpAndSettle();
         expect(t.takeException(), isNull);
       },
@@ -628,13 +683,13 @@ void main() {
     'Email + password: wrong password stays on the form, right one opens Home',
     (t) async {
       await pumpApp(t);
-      await tapOn(t, find.text('Log in'));
+      await tapOn(t, logInButton);
       await t.pumpAndSettle();
       expect(find.text('Please fill this in.'), findsOneWidget);
       expect(find.text('Enter your password.'), findsOneWidget);
       await t.enterText(find.byType(TextFormField).at(0), 'Maria@Gmail.com ');
       await t.enterText(find.byType(TextFormField).at(1), 'wrong');
-      await tapOn(t, find.text('Log in'));
+      await tapOn(t, logInButton);
       await t.pumpAndSettle();
       expect(find.textContaining('Wrong email or password'), findsOneWidget);
       expect(
@@ -642,7 +697,7 @@ void main() {
         findsOneWidget,
       ); // kept
       await t.enterText(find.byType(TextFormField).at(1), 'Correct-Password1!');
-      await tapOn(t, find.text('Log in'));
+      await tapOn(t, logInButton);
       await t.pumpAndSettle();
       expect(find.text('Hello, Maria Reyes'), findsOneWidget);
     },
@@ -694,7 +749,7 @@ void main() {
       expect(t.takeException(), isNull);
       await tapOn(t, find.widgetWithText(TextButton, 'Sign in'));
       await t.pumpAndSettle();
-      expect(find.text('Log in'), findsOneWidget);
+      expect(logInButton, findsOneWidget);
     },
   );
 
@@ -739,24 +794,24 @@ void main() {
   );
 
   testWidgets(
-    'Login screen: pure white page, dirty-white Email and Password boxes',
+    'Login screen: light page, white Email and Password boxes (redesign)',
     (t) async {
       await pumpApp(t);
       // The main button still fits a small phone (360x640) without scrolling.
-      expect(t.getRect(find.text('Log in')).bottom, lessThan(640));
+      expect(t.getRect(logInButton).bottom, lessThan(640));
       final page = t.widget<Scaffold>(find.byType(Scaffold).first);
       final bg =
           page.backgroundColor ??
           Theme.of(t.element(find.byType(Scaffold).first))
               .scaffoldBackgroundColor;
-      expect(bg, Colors.white);
+      expect(bg, Brand.background);
       final box = t.widget<InputDecorator>(
         find.descendant(
           of: find.byType(TextFormField).first,
           matching: find.byType(InputDecorator),
         ),
       );
-      expect(box.decoration.fillColor, const Color(0xFFF2F3F5));
+      expect(box.decoration.fillColor, Colors.white);
     },
   );
 
@@ -827,14 +882,17 @@ void main() {
           .map((x) => x.opacity.value)
           .reduce(math.min);
       final out = fadeOf(find.byKey(const ValueKey('startup-splash')));
-      final inn = fadeOf(find.text('Log in'));
+      final inn = fadeOf(find.byType(FirstLaunchScreen));
       expect(out, inExclusiveRange(0, 1)); // loading screen fading out
-      expect(inn, inExclusiveRange(0, 1)); // login fading in at the same time
+      expect(
+        inn,
+        inExclusiveRange(0, 1),
+      ); // Get started fading in at the same time
       expect(
         out + inn,
         closeTo(1, 0.05),
       ); // together they always cover the screen
-      // Fade only: the login screen does not move.
+      // Fade only: the next screen does not move.
       expect(
         find.descendant(
           of: find.byType(AnimatedSwitcher).first,
@@ -857,7 +915,7 @@ void main() {
 
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('startup-splash')), findsNothing);
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.byType(FirstLaunchScreen), findsOneWidget);
     },
   );
 
@@ -881,7 +939,7 @@ void main() {
         const Duration(milliseconds: 900),
       ); // the still picture stays 0.8 s
       await t.pumpAndSettle();
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.byType(FirstLaunchScreen), findsOneWidget);
     },
   );
 
@@ -904,7 +962,7 @@ void main() {
       expect(find.text('Approved'), findsOneWidget);
       await tapOn(t, find.widgetWithText(FilledButton, 'Sign in'));
       await t.pumpAndSettle();
-      expect(find.text('Log in'), findsOneWidget); // the login screen
+      expect(logInButton, findsOneWidget); // the login screen
       expect(
         find.text('Check my sign-up request'),
         findsNothing,
@@ -966,13 +1024,13 @@ void main() {
       ); // opens below the box
       expect(t.getRect(list).width, closeTo(box.width, 1));
 
-      await t.tap(find.text('Outside (at home)').last);
+      await t.tap(find.text('Outside').last);
       await t.pump(const Duration(milliseconds: 80)); // folding back
       expect(list, findsOneWidget);
       await t.pumpAndSettle();
       expect(list, findsNothing); // closed
       expect(
-        find.text('Outside (at home)'),
+        find.text('Outside'),
         findsOneWidget,
       ); // chosen value shown in the box
     },
@@ -1016,9 +1074,8 @@ void main() {
     await pumpApp(t, auth: auth);
     await tapOn(t, find.widgetWithText(TextButton, 'Log out'));
     await t.pumpAndSettle();
-    await t.tap(find.widgetWithText(FilledButton, 'Log out'));
-    await t.pumpAndSettle();
-    expect(find.text('Log in'), findsOneWidget);
+    await confirmLogOut(t);
+    expect(logInButton, findsOneWidget);
   });
 
   testWidgets('Profile: Change password any time', (t) async {
@@ -1028,37 +1085,68 @@ void main() {
     await t.pumpAndSettle();
     await tapOn(t, find.text('Change password'));
     await t.pumpAndSettle();
-    expect(find.textContaining('replaces the old one'), findsOneWidget);
-    expect(find.text('Old password'), findsOneWidget);
-    expect(find.text('Forgot your old password?'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('Current password'), findsOneWidget);
+    expect(find.text('Forgot your current password?'), findsOneWidget);
     // Old password missing.
-    await t.enterText(find.byType(TextFormField).at(1), 'Another-Pass99');
-    await t.enterText(find.byType(TextFormField).at(2), 'Another-Pass9');
-    await tapOn(t, find.text('Save my password'));
+    await t.enterText(
+      find.byKey(const ValueKey('new-password')),
+      'Another-Pass99',
+    );
+    await t.enterText(
+      find.byKey(const ValueKey('confirm-password')),
+      'Another-Pass9',
+    );
+    await tapOn(t, find.text('Save password'));
     await t.pumpAndSettle();
-    expect(find.text('Type your old password.'), findsOneWidget);
+    expect(find.text('Type your current password.'), findsOneWidget);
     expect(find.text('The passwords do not match.'), findsOneWidget);
     // Wrong old password: nothing changes.
-    await t.enterText(find.byType(TextFormField).at(0), 'Wrong-Old-Pass1!');
-    await t.enterText(find.byType(TextFormField).at(2), 'Another-Pass99');
-    await tapOn(t, find.text('Save my password'));
+    await t.enterText(
+      find.byKey(const ValueKey('old-password')),
+      'Wrong-Old-Pass1!',
+    );
+    await t.enterText(
+      find.byKey(const ValueKey('confirm-password')),
+      'Another-Pass99',
+    );
+    await tapOn(t, find.text('Save password'));
     await t.pumpAndSettle();
-    expect(find.textContaining('The old password is wrong'), findsOneWidget);
+    expect(
+      find.textContaining('The current password is wrong'),
+      findsOneWidget,
+    );
     expect(auth.newPassword, isNull);
     // Same as the old one: refused.
-    await t.enterText(find.byType(TextFormField).at(0), 'Correct-Password1!');
-    await t.enterText(find.byType(TextFormField).at(1), 'Correct-Password1!');
-    await t.enterText(find.byType(TextFormField).at(2), 'Correct-Password1!');
-    await tapOn(t, find.text('Save my password'));
+    await t.enterText(
+      find.byKey(const ValueKey('old-password')),
+      'Correct-Password1!',
+    );
+    await t.enterText(
+      find.byKey(const ValueKey('new-password')),
+      'Correct-Password1!',
+    );
+    await t.enterText(
+      find.byKey(const ValueKey('confirm-password')),
+      'Correct-Password1!',
+    );
+    await tapOn(t, find.text('Save password'));
     await t.pumpAndSettle();
     expect(find.textContaining('different from the old one'), findsOneWidget);
     // Right old password + new one.
-    await t.enterText(find.byType(TextFormField).at(1), 'Another-Pass99');
-    await t.enterText(find.byType(TextFormField).at(2), 'Another-Pass99');
-    await tapOn(t, find.text('Save my password'));
+    await t.enterText(
+      find.byKey(const ValueKey('new-password')),
+      'Another-Pass99',
+    );
+    await t.enterText(
+      find.byKey(const ValueKey('confirm-password')),
+      'Another-Pass99',
+    );
+    await tapOn(t, find.text('Save password'));
     await t.pumpAndSettle();
     expect(auth.newPassword, 'Another-Pass99');
     expect(find.text('Your password was changed.'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
     expect(find.text('My profile'), findsWidgets); // back on Profile
   });
 
@@ -1082,9 +1170,9 @@ void main() {
       );
       expect(field.controller.text.length, 60); // only 60 are kept
       expect(find.text('60/60'), findsOneWidget); // counter at the limit
-      // Mobile number keeps 20.
+      // Mobile number keeps 11 digits, spaced.
       final mobile = find.widgetWithText(TextFormField, 'Mobile number');
-      await t.enterText(mobile, '1' * 50);
+      await t.enterText(mobile, '09171234567890');
       await t.pump();
       expect(
         t
@@ -1094,7 +1182,7 @@ void main() {
             .controller
             .text
             .length,
-        20,
+        13, // 11 digits and 2 spaces
       );
     },
   );
@@ -1122,18 +1210,29 @@ void main() {
   testWidgets('"or continue with" is centred between the two lines', (t) async {
     await pumpApp(t);
     final x = t.getCenter(find.text('or continue with')).dx;
-    final mid = t.getCenter(find.text('Log in')).dx;
+    final mid = t.getCenter(logInButton).dx;
     expect((x - mid).abs(), lessThan(1));
   });
 
-  testWidgets('Language switches to Filipino', (t) async {
-    await pumpApp(t);
+  testWidgets('Globe switches English and Filipino on each tap, no menu', (
+    t,
+  ) async {
+    final (_, _, sp) = await pumpApp(t);
     await t.tap(find.byIcon(Icons.language));
     await t.pumpAndSettle();
-    await t.tap(find.text('Filipino').last);
+    expect(
+      find.text('Ilagay ang iyong rehistradong Gmail at password.'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Mag-sign in gamit ang Google'), findsOneWidget);
+    expect(sp.getString('language'), 'fil'); // remembered on this phone
+    await t.tap(find.byIcon(Icons.language));
     await t.pumpAndSettle();
-    expect(find.text('Maligayang pagdating!'), findsOneWidget);
-    expect(find.text('Mag-sign in gamit ang Google'), findsOneWidget);
+    expect(
+      find.text('Enter your registered Gmail and password.'),
+      findsOneWidget,
+    );
+    expect(sp.getString('language'), 'en');
   });
 
   testWidgets('Admin sees the Admin home', (t) async {
@@ -1149,4 +1248,155 @@ void main() {
     expect(find.text('Hello, Dina'), findsOneWidget);
     expect(find.text('Payment requests waiting'), findsOneWidget);
   });
+
+  // ------------------------------------------------ redesign 2026-12-22
+  testWidgets('Get started shows whenever nobody is logged in', (t) async {
+    final start = find.byType(FirstLaunchScreen);
+    // Also on a phone that already used the app.
+    await pumpApp(
+      t,
+      getStarted: true,
+      prefs: {
+        'recent_accounts': '[{"email":"maria@gmail.com","name":"Maria"}]',
+      },
+    );
+    expect(start, findsOneWidget);
+    expect(logInButton, findsNothing);
+
+    await t.tap(find.text('Get started'));
+    await t.tap(find.text('Get started')); // a second tap changes nothing
+    // The login screen rises into place while Get started fades away.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 60));
+    final rising = t.getTopLeft(find.byType(WelcomeScreen)).dy;
+    await t.pumpAndSettle();
+    expect(rising, greaterThan(20));
+    expect(t.getTopLeft(find.byType(WelcomeScreen)).dy, 0);
+    expect(start, findsNothing);
+    expect(logInButton, findsOneWidget);
+    // Replaced, not covered: Back can't return to it.
+    expect(Navigator.of(t.element(logInButton)).canPop(), isFalse);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Get started comes back after Log out, not after a failed login',
+    (t) async {
+      final auth = FakeAuth()..userId = 'u1';
+      await pumpApp(t, auth: auth);
+      expect(find.text('Hello, Maria Reyes'), findsOneWidget);
+      await openProfile(t);
+      await tapOn(t, find.text('Log out'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Log out'));
+      await t.pumpAndSettle();
+      expect(find.byType(FirstLaunchScreen), findsOneWidget);
+      await t.tap(find.text('Get started'));
+      await t.pumpAndSettle();
+
+      auth.state = AccountState.inactive;
+      await tapOn(t, find.byTooltip('Sign in with Google'));
+      await t.pumpAndSettle();
+      expect(find.byType(FirstLaunchScreen), findsNothing);
+      expect(find.textContaining('deactivated'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Welcome screen: parts enter in order; still without motion', (
+    t,
+  ) async {
+    double shown(Finder f) => t
+        .widget<Opacity>(
+          find.ancestor(of: f, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    Future<void> show({required bool still}) async {
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            key: ValueKey(still),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: still),
+              child: FirstLaunchScreen(onStart: () {}),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+    }
+
+    await show(still: false);
+    expect(shown(find.byType(BrandLockup)), 0);
+    await t.pump(FirstLaunchScreen.handOver);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(shown(find.byType(BrandLockup)), greaterThan(0));
+    expect(shown(find.text('Get started')), 0); // last
+    await t.pump(const Duration(milliseconds: 490));
+    expect(shown(find.text('Get started')), 1); // settled by 890 ms
+
+    await show(still: true);
+    expect(shown(find.byType(BrandLockup)), 1);
+    expect(shown(find.text('Get started')), 1);
+  });
+
+  for (final size in const [Size(320, 568), Size(360, 640), Size(640, 360)]) {
+    testWidgets(
+      'Redesigned screens fit ${size.width.toInt()}x${size.height.toInt()}, also with large text',
+      (t) async {
+        t.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(t, size: size, getStarted: true);
+        final screen = Offset.zero & size;
+        final start = t.getRect(find.byType(FilledButton));
+        expect(screen.expandToInclude(start), screen);
+        expect(start.height, greaterThanOrEqualTo(48));
+        expect(
+          t.getRect(find.byType(BrandLockup)).bottom,
+          lessThanOrEqualTo(start.top),
+        );
+        await t.tap(find.text('Get started'));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+
+        await tapOn(t, find.text('Forgot password?'));
+        await t.pumpAndSettle();
+        expect(
+          t.getRect(find.text('Send code')).bottom,
+          lessThanOrEqualTo(size.height),
+        );
+        expect(t.takeException(), isNull);
+        await tapOn(t, find.text('Back to log in'));
+        await t.pumpAndSettle();
+        expect(logInButton, findsOneWidget);
+
+        await tapOn(t, find.widgetWithText(TextButton, 'Sign up'));
+        await t.pumpAndSettle();
+        expect(
+          t.getRect(find.text('Send request')).bottom,
+          lessThanOrEqualTo(size.height),
+        );
+        expect(t.takeException(), isNull);
+        await tapOn(t, find.byTooltip('Back'));
+        await t.pumpAndSettle();
+        expect(logInButton, findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'Tall phone: actions sit right under the form; keyboard does not move them',
+    (t) async {
+      await pumpApp(t, size: const Size(392, 818));
+      await tapOn(t, find.text('Forgot password?'));
+      await t.pumpAndSettle();
+      final field = t.getRect(find.byType(TextFormField));
+      final before = t.getRect(find.byType(MainButton));
+      expect(before.top - field.bottom, inInclusiveRange(8, 32));
+      t.view.viewInsets = const FakeViewPadding(bottom: 450);
+      addTearDown(t.view.resetViewInsets);
+      await t.pumpAndSettle();
+      expect(t.getRect(find.byType(MainButton)), before);
+    },
+  );
 }

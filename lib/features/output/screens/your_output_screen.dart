@@ -1,7 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -10,14 +13,14 @@ import '../data/output_models.dart';
 import '../output_controller.dart';
 import '../widgets/day_widgets.dart';
 import '../widgets/output_widgets.dart';
+import '../../../core/widgets/popups.dart';
 import '../widgets/request_payment.dart';
 
-/// Your Output (Module 2): this week's not-yet-paid amount first, then the
-/// unpaid days, newest first, with status chips (Ken: All by default, then
-/// Recording, Recorded and Awaiting Dina). Paid days are not here; they are
-/// in Payment → Paid history. Tapping a day opens its details in a pop-up
-/// (Dina's changes show only there). Amounts are "Estimated" until Dina
-/// pays; a missing rate shows "Rate pending".
+/// Your Output (GPT's redesign, 2026-12-23): this week's not-yet-paid
+/// amount and what can be requested now, then the unpaid days, newest first,
+/// with the Sort by menu (all statuses when the screen opens). Paid days are
+/// in History. Tapping a day opens its details in a pop-up (Dina's changes
+/// show only there). A missing rate shows "Pending".
 class YourOutputScreen extends ConsumerStatefulWidget {
   const YourOutputScreen({
     super.key,
@@ -31,50 +34,78 @@ class YourOutputScreen extends ConsumerStatefulWidget {
   ConsumerState<YourOutputScreen> createState() => _YourOutputScreenState();
 }
 
-/// The filter choices, in Ken's order. null = All. Paid days are not on
-/// this screen (they are in Payment → Paid history – Ken, 2026-12-19).
-const _filters = <DayStatus?>[
-  null,
-  DayStatus.recording,
-  DayStatus.recorded,
-  DayStatus.awaiting,
-];
-
 class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
-  /// Opening the screen always starts on All.
+  /// Opening the screen always starts on all statuses (null).
   DayStatus? _filter;
+  final _sortFocus = FocusNode();
+
+  /// What the page shows while the Request payment pop-up is open, so the
+  /// days change only after it has closed.
+  OutputState? _held;
+
+  /// The days of the request that was just sent.
+  Set<String> _sent = const {};
+
+  @override
+  void dispose() {
+    _sortFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _request() async {
+    final before = ref.read(outputControllerProvider);
+    setState(() => _held = before);
+    final sent = await askForPayment(context);
+    if (!mounted) return;
+    setState(() {
+      _held = null;
+      if (!sent) return;
+      _sent = {for (final d in before.requestableDays) ?d.id};
+      // The days are Awaiting now: don't let the filter hide them.
+      if (_filter != null) _filter = DayStatus.awaiting;
+    });
+    if (!sent) return;
+    // A toast (Ken, 2026-12-23), like every other message.
+    ref
+        .read(toastProvider.notifier)
+        .show((l10n) => '${l10n.paymentSentTitle}. ${l10n.paymentSentBody}');
+    _sortFocus.requestFocus(); // the button is off now
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final s = ref.watch(outputControllerProvider);
-    final catalog = ref.watch(outputCatalogProvider);
+    final base = Theme.of(context);
+    final live = ref.watch(outputControllerProvider);
+    final s = _held ?? live;
+    final catalog = s.catalog;
     final days = s.allDays.where((d) => d.status != DayStatus.paid).toList();
     final shown = _filter == null
         ? days
         : days.where((d) => d.status == _filter).toList();
+    final canRequest = s.openRequest == null && s.requestableDays.isNotEmpty;
 
     return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        leading: const Padding(
-          padding: EdgeInsets.all(8),
-          child: AppLogo(height: 32),
-        ),
-        actions: [NoticesButton(count: s.unreadNotices)],
+      redesigned: true,
+      appBar: BrandBar(
+        action: NoticesButton(count: s.unreadNotices, round: true),
       ),
       bottomNavigationBar: widget.navigationBar,
-      // Request payment: a round icon button (Ken, 2026-12-19). The icon
-      // is cash notes; the tooltip names it for long press and screen
-      // readers.
-      floatingActionButton: RoundActionButton(
-        icon: Icons.payments_outlined,
-        tooltip: l10n.requestPayment,
-        busy: s.requesting,
-        onPressed: () => askForPayment(context, ref),
-      ),
       title: l10n.navYourOutput,
       subtitle: l10n.outputSubtitle,
+      primary: Theme(
+        data: redesignTheme(base),
+        child: Align(
+          alignment: Alignment.centerRight,
+          heightFactor: 1,
+          child: FilledButton.icon(
+            style: compactActionStyle,
+            icon: const Icon(Icons.payments_outlined, size: 20),
+            label: Text(l10n.requestPayment),
+            onPressed: canRequest ? _request : null,
+          ),
+        ),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -82,37 +113,44 @@ class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
             show: s.loadError,
             onRetry: ref.read(outputControllerProvider.notifier).refresh,
           ),
-          _WeekCard(today: s.today.date, days: days, catalog: catalog),
-          const SizedBox(height: 16),
-          // Status filter chips with counts; All when the screen opens.
-          Semantics(
-            label: l10n.filterLabel,
-            container: true,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final f in _filters) ...[
-                    ChoiceChip(
-                      label: Text(
-                        '${f == null ? l10n.filterAll : dayStatusText(l10n, f)}'
-                        ' (${f == null ? days.length : days.where((d) => d.status == f).length})',
-                      ),
-                      selected: _filter == f,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _filter = f),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
+          _WeekCard(state: s, days: days, catalog: catalog),
+          const SizedBox(height: 24),
+          SectionHeading(l10n.workDays, trailing: l10n.dayCount(shown.length)),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SortMenu<DayStatus>(
+              all: l10n.allStatuses,
+              options: [
+                for (final f in const [
+                  DayStatus.recording,
+                  DayStatus.recorded,
+                  DayStatus.awaiting,
+                ])
+                  (f, dayStatusText(l10n, f, short: true)),
+              ],
+              value: _filter,
+              focusNode: _sortFocus,
+              onSelected: (f) {
+                setState(() => _filter = f);
+                SemanticsService.sendAnnouncement(
+                  View.of(context),
+                  l10n.dayCount(
+                    f == null
+                        ? days.length
+                        : days.where((d) => d.status == f).length,
+                  ),
+                  Directionality.of(context),
+                );
+              },
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           DayList(
             days: shown,
             catalog: catalog,
-            emptyText: days.isEmpty ? l10n.noDaysYet : l10n.noDaysForFilter,
+            changed: _sent,
+            emptyText: _filter == null ? l10n.noDaysYet : l10n.noDaysForFilter,
           ),
           if (s.isSample) ...[
             const SizedBox(height: 16),
@@ -124,15 +162,16 @@ class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
   }
 }
 
-/// This Monday–Sunday week: what is not paid yet, and pieces (paid days
-/// are in Payment).
+/// This Monday–Sunday week: what is not paid yet and the pieces, and how
+/// much can be requested now (every timed-out unpaid day, also of earlier
+/// weeks, because a request always holds all of them).
 class _WeekCard extends StatelessWidget {
   const _WeekCard({
-    required this.today,
+    required this.state,
     required this.days,
     required this.catalog,
   });
-  final DateTime today;
+  final OutputState state;
   final List<WorkDay> days;
   final OutputCatalog catalog;
 
@@ -140,66 +179,70 @@ class _WeekCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final monday = mondayOf(today);
-    final week = days.where(
-      (d) => !d.date.isBefore(monday) && d.date.difference(monday).inDays < 7,
-    );
-    var unpaid = 0.0, pieces = 0;
-    for (final d in week) {
-      final e = Earnings.of(d.entries, catalog);
-      pieces += e.pieces;
-      unpaid += e.total;
-    }
+    final muted = t.bodyMedium?.copyWith(color: Brand.muted);
+    final monday = mondayOf(state.today.date);
+    final week = days
+        .where(
+          (d) =>
+              !d.date.isBefore(monday) && d.date.difference(monday).inDays < 7,
+        )
+        .toList();
+    final pieces = week.fold(0, (sum, d) => sum + d.totalPieces);
 
-    Widget figure(String label, double value, Color color) => Expanded(
+    final ready = state.requestableDays;
+    final amount = formatPeso(totalOfDays(ready, catalog));
+    final available = ready.isEmpty
+        ? l10n.nothingAvailable
+        : state.openRequest != null
+        ? l10n.availableAfterPayment(amount)
+        : ready.any((d) => d.date.isBefore(monday))
+        ? l10n.availableWithEarlier(amount)
+        : l10n.availableToRequest(amount);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Brand.softBlue,
+        border: Border.all(color: Brand.softBlueLine),
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: t.bodySmall?.copyWith(color: Brand.muted)),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(
+                l10n.thisWeek(formatWeek(context, monday)),
+                style: t.titleMedium?.copyWith(
+                  color: Brand.navy,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(l10n.piecesCount(pieces), style: muted),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(l10n.unpaidLabel, style: muted),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              formatPeso(value),
-              style: t.headlineSmall?.copyWith(
-                color: color,
+              formatPeso(totalOfDays(week, catalog)),
+              style: const TextStyle(
+                color: Brand.navy,
+                fontSize: 33,
+                height: 1.15,
                 fontWeight: FontWeight.w800,
+                letterSpacing: -1.2,
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Text(available, style: muted),
         ],
-      ),
-    );
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.thisWeek(formatWeek(context, monday)),
-                    style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                Text(
-                  l10n.piecesCount(pieces),
-                  style: t.bodySmall?.copyWith(color: Brand.muted),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(children: [figure(l10n.unpaidLabel, unpaid, Brand.navy)]),
-            const SizedBox(height: 8),
-            Text(
-              l10n.askPaymentNote,
-              style: t.bodySmall?.copyWith(color: Brand.muted),
-            ),
-          ],
-        ),
       ),
     );
   }

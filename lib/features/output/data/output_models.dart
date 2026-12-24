@@ -42,6 +42,7 @@ class OutputEntry {
     this.originalPieces,
     this.originalLabel,
     this.addedInReview = false,
+    this.price,
   });
 
   final String id;
@@ -61,6 +62,11 @@ class OutputEntry {
   /// Dina added this line in her review (the employee forgot it).
   final bool addedInReview;
 
+  /// The line's own price from the server: the price on its work date, which
+  /// can differ from today's. Null = a line not on the server yet (it uses
+  /// the catalog); `(rate: null)` = the server has no price for it.
+  final ({double? rate})? price;
+
   bool get wasCorrected => originalPieces != null && originalPieces != pieces;
 
   bool get wasRelabelled => originalLabel != null && originalLabel != label;
@@ -77,6 +83,7 @@ class OutputEntry {
         originalPieces: originalPieces,
         originalLabel: originalLabel,
         addedInReview: addedInReview,
+        price: _samePrice(style ?? this.style, operation ?? this.operation),
       );
 
   /// The same line after Dina's review change: keeps what the employee
@@ -93,7 +100,12 @@ class OutputEntry {
     originalPieces: addedInReview ? null : (originalPieces ?? this.pieces),
     originalLabel: addedInReview ? null : (originalLabel ?? label),
     addedInReview: addedInReview,
+    price: _samePrice(style, operation),
   );
+
+  /// The price stays only while the style and operation do.
+  ({double? rate})? _samePrice(String style, String operation) =>
+      style == this.style && operation == this.operation ? price : null;
 }
 
 /// One date in the employee's record.
@@ -168,8 +180,25 @@ class WorkDay {
 /// The reason the server writes on an auto-timed-out day without output.
 const autoTimeOutReason = 'Forgot to time out (auto time out at 12:00 AM)';
 
-/// Time in opens at 5:00 AM, the garments' opening (Ken, 2026-12-21).
-const timeInOpensHour = 5;
+/// The hour Time in opens. The rule is 5 (5:00 AM, the garments' opening –
+/// Ken, 2026-12-21).
+///
+/// TODO(before real use): 0 = OFF while Ken tests at any hour (2026-12-23).
+/// Set it back to 5 together with time_in_opens() in the database.
+const timeInOpensHour = 0;
+
+/// How many days a payment stays in the paid lists, counting the day it
+/// was paid (Ken, 2026-12-23): the employee's History, and Dina's Requests
+/// (Paid) and Paid history of an employee. Only the lists: the payment itself
+/// is never deleted (portal, reports, Analytics).
+const paidHistoryDays = 10;
+
+/// Whether a payment is still in the paid lists on [today] (employees and
+/// Dina): paid on Dec 1 = shown Dec 1 to 10, gone on Dec 11.
+bool inPaidHistory(DateTime paidAt, DateTime today) {
+  DateTime day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+  return day(today).difference(day(paidAt)).inDays < paidHistoryDays;
+}
 
 /// How Dina paid (from the employee's profile; Dina can change it).
 enum PayMethod { cash, gcash }
@@ -223,7 +252,7 @@ class PaymentRequest {
 }
 
 /// Earnings for a list of entries. A missing rate is never guessed: those
-/// rows show "Rate pending" and are left out of the total ([hasPending]).
+/// rows show "Pending" and are left out of the total ([hasPending]).
 class Earnings {
   const Earnings(this.total, {required this.hasPending, required this.pieces});
   final double total;
@@ -236,7 +265,7 @@ class Earnings {
     var pieces = 0;
     for (final e in entries) {
       pieces += e.pieces;
-      final rate = catalog.rateFor(e.style, e.operation);
+      final rate = catalog.rateOf(e);
       if (rate == null) {
         pending = true;
       } else {
@@ -291,6 +320,10 @@ class OutputCatalog {
 
   double? rateFor(String style, String operation) => styles[style]?[operation];
 
+  /// The price of a recorded line: its own (work date) price when known.
+  double? rateOf(OutputEntry e) =>
+      e.price != null ? e.price!.rate : rateFor(e.style, e.operation);
+
   /// Operations only a Trimmer/Folder records (Ken, 2026-12-19). A Sewer
   /// records every other one; an All Around records all of them. This is
   /// sample logic only: the real list will come from the server's
@@ -318,7 +351,7 @@ class OutputCatalog {
 
 /// SAMPLE catalog for the design test. Polo Straight uses the per-piece
 /// numbers from Ken's price-list sheet; Polo Jack has no rates yet, to show
-/// "Rate pending"; Garter Pants has no operations yet (empty picker).
+/// "Pending"; Garter Pants has no operations yet (empty picker).
 const sampleCatalog = OutputCatalog({
   'Polo Straight': {
     'Collar Prep to Body': 6,

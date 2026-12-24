@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/popups.dart';
 
 /// A round axis end at or above [v] (1, 2, 2.5, 5 × 10ⁿ).
 double niceMax(double v) {
@@ -11,36 +12,42 @@ double niceMax(double v) {
   return [1, 2, 2.5, 5, 10].map((k) => k * p).firstWhere((x) => x >= v);
 }
 
-typedef ChartBar = ({String label, String short, double value});
+/// [label] and [text] show above the chart when the bar is chosen, [short]
+/// under it. [empty] = nothing was recorded (a thin grey line).
+typedef ChartBar = ({
+  String label,
+  String short,
+  double value,
+  String text,
+  bool empty,
+});
 
-/// Bars over time in one colour. Tap (or slide over) a bar: its date and
-/// value show above the chart, in space that is always there. Screen readers
-/// read every bar.
+/// Bars over time in teal, the chosen one navy; its date and value are always
+/// readable above the chart. It starts on the first bar with output. The bars
+/// grow when the page opens and when [measure] changes.
 class OutputChart extends StatefulWidget {
   const OutputChart({
     super.key,
     required this.bars,
-    required this.format,
     required this.axis,
-    required this.hint,
+    required this.measure,
+    required this.label,
   });
   final List<ChartBar> bars;
-  final String Function(double) format;
   final String Function(double) axis;
-  final String hint;
+
+  /// What the bars show (value or pieces).
+  final Object measure;
+
+  /// For screen readers: "Output per day".
+  final String label;
 
   @override
   State<OutputChart> createState() => _OutputChartState();
 }
 
 class _OutputChartState extends State<OutputChart> {
-  int? _on;
-
-  @override
-  void didUpdateWidget(OutputChart old) {
-    super.didUpdateWidget(old);
-    if (old.bars.length != widget.bars.length) _on = null;
-  }
+  late int _on = math.max(0, widget.bars.indexWhere((b) => !b.empty));
 
   @override
   Widget build(BuildContext context) {
@@ -48,131 +55,151 @@ class _OutputChartState extends State<OutputChart> {
     final small = t.labelSmall?.copyWith(color: Brand.muted);
     final bars = widget.bars;
     final top = niceMax(bars.fold(0.0, (m, b) => math.max(m, b.value)));
-    final step = math.max(1, (bars.length / 5).ceil());
-    final on = _on == null ? null : bars[_on!];
-    const height = 140.0;
-    const axisWidth = 46.0;
+    final chosen = math.min(_on, bars.length - 1);
+    final on = bars[chosen];
+    final readout = t.bodyMedium?.copyWith(color: Brand.navy);
+    const height = 120.0;
+    const axisWidth = 40.0;
+
+    Widget bar(int i, double grown) {
+      final b = bars[i];
+      final selected = i == chosen;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: '${b.label}: ${b.text}',
+        excludeSemantics: true,
+        onTap: () => setState(() => _on = i),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: () => setState(() => _on = i),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: selected ? Brand.navy.withValues(alpha: .04) : null,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: height + 6,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      widthFactor: .72,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 36),
+                        height: b.empty
+                            ? 2
+                            : math.max(2, height * b.value / top * grown),
+                        decoration: BoxDecoration(
+                          color: b.empty
+                              ? const Color(0xFFCBD7E2)
+                              : selected
+                              ? Brand.navy
+                              : Brand.teal,
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(b.empty ? 0 : 5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  b.short,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: selected
+                      ? small?.copyWith(
+                          color: Brand.navy,
+                          fontWeight: FontWeight.w800,
+                        )
+                      : small,
+                ),
+                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          on == null ? widget.hint : '${on.label}: ${widget.format(on.value)}',
-          style: on == null
-              ? t.bodySmall?.copyWith(color: Brand.muted)
-              : t.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final p in const [1.0, 0.5, 0.0]) ...[
-                Positioned(
-                  left: axisWidth,
-                  right: 0,
-                  top: height * (1 - p),
-                  child: Container(height: 1, color: const Color(0xFFE6ECF0)),
-                ),
-                Positioned(
-                  left: 0,
-                  width: axisWidth - 6,
-                  top: height * (1 - p) - 8,
-                  child: ExcludeSemantics(
-                    child: Text(
-                      widget.axis(top * p),
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      style: small,
-                    ),
-                  ),
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+            decoration: BoxDecoration(
+              color: Brand.softBlue,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: Text(on.label, style: readout)),
+                const SizedBox(width: 8),
+                Text(
+                  on.text,
+                  style: readout?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ],
-              Positioned.fill(
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Stack(
+          children: [
+            for (final p in const [1.0, 0.5, 0.0]) ...[
+              Positioned(
                 left: axisWidth,
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    void pick(Offset o) {
-                      final i = (o.dx / c.maxWidth * bars.length).floor();
-                      setState(() => _on = i.clamp(0, bars.length - 1));
-                    }
-
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: (d) => pick(d.localPosition),
-                      onHorizontalDragUpdate: (d) => pick(d.localPosition),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, b) in bars.indexed)
-                            Expanded(
-                              child: Semantics(
-                                label: '${b.label}: ${widget.format(b.value)}',
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: FractionallySizedBox(
-                                    widthFactor: 0.7,
-                                    child: Container(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 24,
-                                      ),
-                                      height: height * b.value / top,
-                                      decoration: BoxDecoration(
-                                        color: _on == i
-                                            ? Brand.navy
-                                            : Brand.teal,
-                                        borderRadius:
-                                            const BorderRadius.vertical(
-                                              top: Radius.circular(4),
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+                right: 0,
+                top: 6 + height * (1 - p) - (p == 0 ? 1 : 0),
+                child: Container(height: 1, color: Brand.line),
+              ),
+              Positioned(
+                left: 0,
+                width: axisWidth - 6,
+                top: 6 + height * (1 - p) - (p == 0 ? 12 : 8),
+                child: ExcludeSemantics(
+                  child: Text(
+                    widget.axis(top * p),
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: small,
+                  ),
                 ),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsets.only(left: axisWidth),
-            child: SizedBox(
-              height: 18,
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final w = c.maxWidth / bars.length;
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (var i = 0; i < bars.length; i += step)
-                        Positioned(
-                          left: (w * (i + 0.5) - 26).clamp(
-                            0.0,
-                            math.max(0.0, c.maxWidth - 52),
-                          ),
-                          width: 52,
-                          child: Text(
-                            bars[i].short,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: small,
-                          ),
-                        ),
-                    ],
-                  );
-                },
+            Padding(
+              padding: const EdgeInsets.only(left: axisWidth),
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                label: widget.label,
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(widget.measure),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: noMotion(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  builder: (context, grown, _) => Material(
+                    type: MaterialType.transparency,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < bars.length; i++)
+                          Expanded(child: bar(i, grown)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ],
     );

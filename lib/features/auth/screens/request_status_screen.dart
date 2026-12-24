@@ -70,7 +70,7 @@ class RequestStatusScreen extends ConsumerWidget {
     return ScreenFrame(
       appBar: AppBar(
         title: Text(l10n.requestStatusTitle),
-        actions: const [LanguageMenu()],
+        actions: const [LanguageSwitch()],
       ),
       title: justSent ? l10n.requestSentTitle : l10n.requestStatusTitle,
       subtitle: justSent ? l10n.requestSentBody : null,

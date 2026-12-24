@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -9,11 +10,11 @@ import '../data/output_models.dart';
 import '../output_controller.dart';
 import '../widgets/day_widgets.dart';
 import '../widgets/output_widgets.dart';
+import '../../../core/widgets/popups.dart';
 
-/// History (Ken, 2026-12-19): only what Dina has paid, newest first – the
-/// 10 newest payments here, "See all" for the rest. Each payment opens its
-/// days, total, method and Dina's note. Asking to be paid is the round
-/// button on Your Output.
+/// History (GPT's redesign, 2026-12-23): only what Dina has paid, newest
+/// first, for the last 10 days (Ken; [paidHistoryDays]). A payment opens its
+/// summary; a day in it opens inside the same pop-up.
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key, required this.navigationBar});
   final Widget navigationBar;
@@ -21,99 +22,53 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
     final s = ref.watch(outputControllerProvider);
-    final catalog = ref.watch(outputCatalogProvider);
-    final paidRequests = s.requests.where((r) => r.isPaid).toList();
+    final paid = s.recentlyPaid;
+    final refresh = ref.read(outputControllerProvider.notifier).refresh;
 
     return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        leading: const Padding(
-          padding: EdgeInsets.all(8),
-          child: AppLogo(height: 32),
-        ),
+      redesigned: true,
+      appBar: BrandBar(
+        action: NoticesButton(count: s.unreadNotices, round: true),
       ),
       bottomNavigationBar: navigationBar,
       // Not real time (Ken): pull down to get the latest.
-      onRefresh: ref.read(outputControllerProvider.notifier).refresh,
+      onRefresh: refresh,
       title: l10n.navHistory,
-      subtitle: l10n.historySubtitle,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LoadProblem(
-            show: s.loadError,
-            onRetry: ref.read(outputControllerProvider.notifier).refresh,
-          ),
-          if (paidRequests.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  l10n.noPaymentsYet,
-                  textAlign: TextAlign.center,
-                  style: t.bodyMedium?.copyWith(color: Brand.muted),
-                ),
-              ),
-            )
-          else ...[
-            for (final (i, r) in paidRequests.take(_shownPaid).indexed) ...[
-              if (i > 0) const SizedBox(height: 10),
-              _PaidCard(request: r, catalog: catalog),
-            ],
-            if (paidRequests.length > _shownPaid) ...[
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => _PaidHistoryPage(catalog: catalog),
+      subtitle: l10n.historySubtitle(paidHistoryDays),
+      body: Theme(
+        data: redesignTheme(Theme.of(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LoadProblem(show: s.loadError, onRetry: refresh),
+            if (paid.isEmpty)
+              EmptyCard(l10n.noRecentPayments(paidHistoryDays))
+            else
+              for (final (i, r) in paid.indexed) ...[
+                if (i > 0) const SizedBox(height: 8),
+                _PaidRow(
+                  title: l10n.paidOn(formatDay(context, r.paidAt!)),
+                  detail: Text(
+                    '${_methodText(l10n, r.method)} · '
+                    '${l10n.dayCount(r.dates.length)}',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Brand.muted),
+                  ),
+                  amount: s.totalOf(r, s.catalog),
+                  onTap: () => showRedesignPopup<void>(
+                    context,
+                    dismissible: true,
+                    fadeOnly: true,
+                    child: _PaymentPopup(request: r),
                   ),
                 ),
-                child: Text(l10n.seeAllPaid(paidRequests.length)),
-              ),
+              ],
+            if (s.isSample) ...[
+              const SizedBox(height: 20),
+              NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),
             ],
           ],
-          if (s.isSample) ...[
-            const SizedBox(height: 20),
-            NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// How many payments History lists before "See all" (Ken: 10).
-const _shownPaid = 10;
-
-/// Every payment, newest first (opened from "See all").
-class _PaidHistoryPage extends ConsumerWidget {
-  const _PaidHistoryPage({required this.catalog});
-  final OutputCatalog catalog;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final paid = ref
-        .watch(outputControllerProvider)
-        .requests
-        .where((r) => r.isPaid)
-        .toList();
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.paidHistory)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              itemCount: paid.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, i) =>
-                  _PaidCard(request: paid[i], catalog: catalog),
-            ),
-          ),
         ),
       ),
     );
@@ -123,50 +78,58 @@ class _PaidHistoryPage extends ConsumerWidget {
 String _methodText(AppLocalizations l10n, PayMethod? m) =>
     m == PayMethod.gcash ? l10n.paymentGcash : l10n.paymentCash;
 
-/// One payment in Paid history.
-class _PaidCard extends ConsumerWidget {
-  const _PaidCard({required this.request, required this.catalog});
-  final PaymentRequest request;
-  final OutputCatalog catalog;
+/// A payment in the list, or ([tinted]) a day inside a payment: title,
+/// a line under it, the green amount and a chevron.
+class _PaidRow extends StatelessWidget {
+  const _PaidRow({
+    required this.title,
+    required this.detail,
+    required this.amount,
+    required this.onTap,
+    this.tinted = false,
+    this.autofocus = false,
+  });
+  final String title;
+  final Widget detail;
+  final double amount;
+  final VoidCallback onTap;
+  final bool tinted, autofocus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final total = ref.watch(outputControllerProvider).totalOf(request, catalog);
-    return Card(
+  Widget build(BuildContext context) {
+    final strong = Theme.of(context).textTheme.titleSmall?.copyWith(
+      color: Brand.navy,
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+    );
+    return Material(
+      color: tinted ? Brand.background : Colors.white,
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Brand.line),
+      ),
       child: InkWell(
-        onTap: () => _showRequest(context, request, catalog),
+        autofocus: autofocus,
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.paidOn(formatDay(context, request.paidAt!)),
-                      style: t.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${_methodText(l10n, request.method)} · '
-                      '${l10n.dayCount(request.dates.length)}',
-                      style: t.bodySmall?.copyWith(color: Brand.muted),
-                    ),
+                    Text(title, style: strong),
+                    const SizedBox(height: 5),
+                    detail,
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
-                formatPeso(total),
-                style: t.titleSmall?.copyWith(
-                  color: context.statusColors.okFg,
-                  fontWeight: FontWeight.w800,
-                ),
+                formatPeso(amount),
+                style: strong?.copyWith(color: context.statusColors.okFg),
               ),
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right, color: Brand.muted),
@@ -178,159 +141,108 @@ class _PaidCard extends ConsumerWidget {
   }
 }
 
-Future<void> _showRequest(
-  BuildContext context,
-  PaymentRequest request,
-  OutputCatalog catalog,
-) => showDialog<void>(
-  context: context,
-  builder: (_) => _RequestDialog(request: request, catalog: catalog),
-);
-
-/// A request's full details: its days (tap one for its table), the total,
-/// and – once paid – what Dina gave, how, and her note.
-class _RequestDialog extends ConsumerWidget {
-  const _RequestDialog({required this.request, required this.catalog});
+/// One payment: when it was sent, its days, the total, how it was paid and
+/// Dina's note. A day slides in inside the same pop-up.
+class _PaymentPopup extends ConsumerStatefulWidget {
+  const _PaymentPopup({required this.request});
   final PaymentRequest request;
-  final OutputCatalog catalog;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PaymentPopup> createState() => _PaymentPopupState();
+}
+
+class _PaymentPopupState extends ConsumerState<_PaymentPopup> {
+  /// Where the summary was scrolled to when a day was opened.
+  double _offset = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final s = ref.watch(outputControllerProvider);
+    // Show the live version (Dina may have corrected it).
+    final r = s.requests.firstWhere(
+      (x) => x.id == widget.request.id,
+      orElse: () => widget.request,
+    );
+    return DayDrillPopup(
+      title: l10n.paidOn(formatDay(context, r.paidAt!)),
+      catalog: s.catalog,
+      summary: (context, openDay, last) =>
+          _summary(context, s, r, openDay, last),
+    );
+  }
+
+  Widget _summary(
+    BuildContext context,
+    OutputState s,
+    PaymentRequest r,
+    ValueChanged<WorkDay> openDay,
+    WorkDay? last,
+  ) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final s = ref.watch(outputControllerProvider);
-    // Show the live version (Dina may have corrected or paid it).
-    final r = s.requests.firstWhere(
-      (x) => x.id == request.id,
-      orElse: () => request,
-    );
-    final days = s.daysOf(r);
-    final total = s.totalOf(r, catalog);
-    final muted = t.bodySmall?.copyWith(color: Brand.muted);
-    final bold = t.titleSmall?.copyWith(fontWeight: FontWeight.w800);
+    final green = context.statusColors.okFg;
 
     Widget row(String label, String value, {TextStyle? style}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: style ?? t.bodyMedium)),
-          Text(value, style: style ?? t.bodyMedium),
+          Text(label, style: style ?? t.bodyMedium),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: style ?? t.bodyMedium,
+            ),
+          ),
         ],
       ),
     );
 
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: kContentMaxWidth,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  r.isPaid
-                      ? l10n.paidOn(formatDay(context, r.paidAt!))
-                      : l10n.openRequestTitle,
-                  style: t.titleLarge?.copyWith(
-                    color: Brand.navy,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.submittedOn(
-                  '${formatDay(context, r.requestedAt)} '
-                  '${formatTime(context, r.requestedAt)}',
-                ),
-                style: muted,
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: Scrollbar(
-                  thumbVisibility: true,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SectionHeading(l10n.daysIncluded),
-                        for (final d in days)
-                          InkWell(
-                            onTap: () => showDayDetails(
-                              context,
-                              day: d,
-                              catalog: catalog,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          formatDay(context, d.date),
-                                          style: t.bodyMedium,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        DayStatusBadge(d.status),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(
-                                    formatPeso(
-                                      Earnings.of(d.entries, catalog).total,
-                                    ),
-                                    style: t.bodyMedium,
-                                  ),
-                                  const Icon(
-                                    Icons.chevron_right,
-                                    color: Brand.muted,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        const Divider(),
-                        row(
-                          l10n.requestTotal,
-                          formatPeso(total),
-                          style: r.isPaid
-                              ? bold?.copyWith(color: context.statusColors.okFg)
-                              : bold,
-                        ),
-                        if (r.isPaid) ...[
-                          row(
-                            l10n.paymentMethodLabel,
-                            _methodText(l10n, r.method),
-                          ),
-                          if (r.note != null && r.note!.isNotEmpty)
-                            row(l10n.noteLabel, r.note!),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton(
-                autofocus: true,
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.closeLabel),
-              ),
-            ],
+    return KeepOffset(
+      initial: _offset,
+      onChanged: (v) => _offset = v,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.submittedOn(
+              '${formatDay(context, r.requestedAt)} · '
+              '${formatTime(context, r.requestedAt)}',
+            ),
+            style: t.bodyMedium?.copyWith(color: Brand.muted),
           ),
-        ),
+          const SizedBox(height: 16),
+          SectionHeading(l10n.daysIncluded),
+          const SizedBox(height: 8),
+          for (final (i, d) in s.daysOf(r).indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _PaidRow(
+              tinted: true,
+              autofocus: last != null && last.id == d.id,
+              title: formatDay(context, d.date),
+              detail: DayStatusBadge(d.status, short: true),
+              amount: Earnings.of(d.entries, s.catalog).total,
+              onTap: () => openDay(d),
+            ),
+          ],
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Brand.line),
+          const SizedBox(height: 6),
+          row(
+            l10n.requestTotal,
+            formatPeso(s.totalOf(r, s.catalog)),
+            style: t.titleSmall?.copyWith(
+              color: green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          row(l10n.paymentMethodLabel, _methodText(l10n, r.method)),
+          if (r.note != null && r.note!.isNotEmpty)
+            row(l10n.noteLabel, r.note!),
+        ],
       ),
     );
   }

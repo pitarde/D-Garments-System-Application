@@ -40,11 +40,17 @@ class AppLocalizationsFil extends AppLocalizations {
   String get backToStart => 'Bumalik sa simula';
 
   @override
-  String get welcomeTitle => 'Maligayang pagdating!';
+  String get getStarted => 'Magsimula';
 
   @override
-  String get welcomeSubtitle =>
-      'Mag-sign in para magpatuloy sa Dina\'s Garments.';
+  String get back => 'Bumalik';
+
+  @override
+  String get backToLogin => 'Bumalik sa pag-log in';
+
+  @override
+  String get loginSubtitle =>
+      'Ilagay ang iyong rehistradong Gmail at password.';
 
   @override
   String get signInWithGoogle => 'Mag-sign in gamit ang Google';
@@ -59,11 +65,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get needHelp => 'Kailangan ng tulong? Magtanong kay Dina.';
 
   @override
-  String get signupTitle => 'Humingi ng account';
+  String get signupTitle => 'Humiling ng account';
 
   @override
-  String get signupSubtitle =>
-      'Ipapadala ang iyong detalye sa Super Admin para masuri.';
+  String get signupSubtitle => 'Susuriin ng Super Admin ang iyong kahilingan.';
 
   @override
   String get fullNameLabel => 'Buong pangalan';
@@ -90,10 +95,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get workerTypeLabel => 'Saan ka nagtatrabaho?';
 
   @override
-  String get workerInside => 'Sa loob (sa patahian)';
+  String get workerInside => 'Sa loob';
 
   @override
-  String get workerOutside => 'Sa labas (sa bahay)';
+  String get workerOutside => 'Sa labas';
 
   @override
   String get jobRoleLabel => 'Trabaho';
@@ -119,7 +124,8 @@ class AppLocalizationsFil extends AppLocalizations {
       'Maglagay ng Gmail address, hal. pangalan@gmail.com.';
 
   @override
-  String get mobileInvalid => 'Maglagay ng tamang numero ng cellphone.';
+  String get mobileInvalid =>
+      'Maglagay ng 11 numero na nagsisimula sa 09, hal. 0917 123 4567.';
 
   @override
   String get addressInvalid => 'Ilagay ang tirahan (hindi bababa sa 3 titik).';
@@ -259,19 +265,13 @@ class AppLocalizationsFil extends AppLocalizations {
   String get logoutConfirmTitle => 'Mag-log out?';
 
   @override
-  String get logoutConfirmBody =>
-      'Kailangan mong mag-sign in muli (password o Google) para magamit ang account na ito.';
+  String get logoutConfirmBody => 'Babalik ka sa login screen.';
 
   @override
   String get profileTitle => 'Aking profile';
 
   @override
-  String get profileSubtitle =>
-      'Panatilihing tama ang iyong contact at detalye ng bayad.';
-
-  @override
-  String get profileReadOnlyNote =>
-      'Ang pangalan, tungkulin at detalye ng trabaho ay ang Super Admin lang ang makakapagbago.';
+  String get profileSubtitle => 'Ayusin ang iyong contact at detalye ng bayad.';
 
   @override
   String get nameLabel => 'Pangalan';
@@ -301,7 +301,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get saveChanges => 'I-save ang mga pagbabago';
 
   @override
-  String get profileSaved => 'Na-save ang iyong profile.';
+  String get profileSaved => 'Na-save ang mga pagbabago.';
 
   @override
   String get serverChecking => 'Sinusuri ang koneksyon sa server…';
@@ -326,25 +326,16 @@ class AppLocalizationsFil extends AppLocalizations {
   String get signedOutTitle => 'Na-log out ka';
 
   @override
-  String get welcomeBackTitle => 'Maligayang pagbabalik!';
-
-  @override
   String get or => 'o';
 
   @override
   String get noAccountYet => 'Wala ka pang account?';
 
   @override
-  String get emailLabel => 'Email';
-
-  @override
-  String get emailHint => 'Ilagay ang iyong rehistradong Gmail';
+  String get emailLabel => 'Email address';
 
   @override
   String get passwordLabel => 'Password';
-
-  @override
-  String get passwordHint => 'Ilagay ang iyong password';
 
   @override
   String get showPassword => 'Ipakita ang password';
@@ -387,12 +378,11 @@ class AppLocalizationsFil extends AppLocalizations {
   String get resetTitle => 'I-reset ang iyong password';
 
   @override
-  String get resetSubtitle =>
-      'Gamitin din ito para gumawa ng una mong password.';
+  String get resetSubtitle => 'Dito mo rin magagawa ang una mong password.';
 
   @override
   String get resetEmailBody =>
-      'Ilagay ang iyong rehistradong Gmail. Kung may account ito, padadalhan ka namin ng code sa email.';
+      'Ilagay ang iyong rehistradong Gmail address. Kung may account ito, padadalhan ka namin ng code sa email.';
 
   @override
   String get sendCode => 'Ipadala ang code';
@@ -453,33 +443,30 @@ class AppLocalizationsFil extends AppLocalizations {
       'Nag-sign in ka gamit ang pansamantalang password mula sa Super Admin. Gumawa ng sarili mong password para magpatuloy. Pagkatapos, hindi na gagana ang pansamantalang password.';
 
   @override
-  String get changePasswordBody =>
-      'Papalitan ng bago mong password ang dati, kasama ang anumang password na ginawa ng Super Admin para sa iyo.';
-
-  @override
   String get saveMyPassword => 'I-save ang aking password';
 
   @override
   String get passwordChangedDone => 'Napalitan ang iyong password.';
 
   @override
-  String get oldPasswordLabel => 'Lumang password';
+  String get oldPasswordLabel => 'Kasalukuyang password';
 
   @override
   String get temporaryPasswordLabel =>
       'Pansamantalang password (mula sa email)';
 
   @override
-  String get wrongOldPassword => 'Mali ang lumang password. Walang binago.';
+  String get wrongOldPassword =>
+      'Mali ang kasalukuyang password. Walang binago.';
 
   @override
   String get samePassword => 'Pumili ng bagong password na iba sa luma.';
 
   @override
-  String get forgotOldPassword => 'Nakalimutan ang lumang password?';
+  String get forgotOldPassword => 'Nakalimutan ang password?';
 
   @override
-  String get oldPasswordRequired => 'I-type ang iyong lumang password.';
+  String get oldPasswordRequired => 'I-type ang iyong kasalukuyang password.';
 
   @override
   String get logoutOfflineTitle => 'Walang internet – naka-sign in ka pa rin';
@@ -555,7 +542,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count entry',
-      one: '1 entry',
+      one: '$count entry',
       zero: 'Walang entry',
     );
     return '$_temp0';
@@ -566,20 +553,12 @@ class AppLocalizationsFil extends AppLocalizations {
       'Wala pang naitalang output. Idagdag ang gawa mo pagkatapos mo ito.';
 
   @override
-  String get recordStartHint =>
-      'Mag-time in muna para makapagsimulang magtala.';
-
-  @override
-  String get recordingHint =>
-      'Puwede mo pang baguhin ang mga entry hanggang mag-time out ka.';
-
-  @override
   String piecesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count piraso',
-      one: '1 piraso',
+      one: '$count piraso',
     );
     return '$_temp0';
   }
@@ -594,7 +573,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get piecesLabel => 'Natapos na piraso';
 
   @override
-  String get piecesHint => 'Bilang ng piraso';
+  String get piecesHint => 'Ilagay ang bilang';
 
   @override
   String get piecesInvalid => 'Maglagay ng buong bilang na higit sa 0.';
@@ -623,23 +602,6 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get searchLabel => 'Maghanap';
-
-  @override
-  String get pickerRecent => 'Kamakailan';
-
-  @override
-  String get pickerAllStyles => 'Lahat ng estilo';
-
-  @override
-  String get pickerAllOperations => 'Lahat ng operasyon';
-
-  @override
-  String pickerOperationsFor(String style) {
-    return 'Mga operasyon para sa $style';
-  }
-
-  @override
   String get pickerNoMatch => 'Walang tumugma sa hinanap mo.';
 
   @override
@@ -647,7 +609,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'Wala pang operasyon ang estilong ito. Sabihan si Dina na idagdag ang mga ito.';
 
   @override
-  String get timeOutTitle => 'Mag-time out?';
+  String get timeOutTitle => 'Mag-time out na ngayong araw?';
 
   @override
   String get timeOutBody =>
@@ -671,16 +633,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get zeroReasonRequired => 'Maglagay ng dahilan bago mag-time out.';
-
-  @override
-  String submittedReceipt(String time) {
-    return 'Na-save ang araw noong $time. Kapag gusto mo nang mabayaran, pindutin ang button ng bayad sa Iyong Output.';
-  }
-
-  @override
-  String submittedZeroReceipt(String time) {
-    return 'Na-save ang araw mong walang output noong $time.';
-  }
 
   @override
   String get submitFailed =>
@@ -728,7 +680,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get totalLabel => 'Kabuuan';
 
   @override
-  String get ratePending => 'Wala pang presyo';
+  String get ratePending => 'Pending';
 
   @override
   String get ratePendingNote =>
@@ -749,19 +701,12 @@ class AppLocalizationsFil extends AppLocalizations {
       'Wala pang naitalang araw. Mag-time in sa Itala ang Gawa para magsimula.';
 
   @override
-  String get stillRecording =>
-      'Nagtatala pa. Mag-time out sa Itala ang Gawa para i-save ang araw na ito.';
-
-  @override
-  String get estimatedNote => 'Tantiya hanggang bayaran ni Dina.';
-
-  @override
   String dayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count araw',
-      one: '1 araw',
+      one: '$count araw',
     );
     return '$_temp0';
   }
@@ -770,10 +715,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get filterAll => 'Lahat';
 
   @override
-  String get filterLabel => 'Ipakita ang mga araw';
-
-  @override
-  String get noDaysForFilter => 'Walang araw na may ganitong status.';
+  String get noDaysForFilter => 'Walang araw sa status na ito';
 
   @override
   String openDayDetails(String date) {
@@ -782,9 +724,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get closeLabel => 'Isara';
-
-  @override
-  String get scrollForMore => 'Mag-scroll para makita ang lahat ng output.';
 
   @override
   String get submitShort => 'Ipasa';
@@ -802,22 +741,14 @@ class AppLocalizationsFil extends AppLocalizations {
   String get unpaidLabel => 'Hindi pa bayad';
 
   @override
-  String get askPaymentNote =>
-      'Para mabayaran, pindutin ang bilog na button ng bayad sa ibaba.';
-
-  @override
   String get requestPayment => 'Humingi ng bayad';
 
   @override
   String get requestTitle => 'Humingi ng bayad?';
 
   @override
-  String requestBody(String days, String amount) {
-    return 'Ipapadala kay Dina ang $days ($amount) para suriin. Hindi na ito makakansela.';
-  }
-
-  @override
-  String get openRequestTitle => 'Hiling na bayad';
+  String get requestBody =>
+      'Ipapadala ang mga araw na ito kay Dina para suriin. Hindi na makakansela ang hiling kapag naipadala na.';
 
   @override
   String get nothingToRequest =>
@@ -874,8 +805,9 @@ class AppLocalizationsFil extends AppLocalizations {
   String get navHistory => 'Kasaysayan';
 
   @override
-  String get historySubtitle =>
-      'Ang mga ibinayad sa iyo ni Dina, pinakabago muna.';
+  String historySubtitle(int days) {
+    return 'Ang mga ibinayad ni Dina sa nakaraang $days araw, pinakabago muna.';
+  }
 
   @override
   String get navRequests => 'Kahilingan';
@@ -912,7 +844,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count hiling ang may',
-      one: '1 hiling ang may',
+      one: '$count hiling ang may',
     );
     return '$_temp0 linyang walang presyo. Hindi ito mababayaran hangga\'t hindi naglalagay ng presyo ang Super Admin.';
   }
@@ -923,7 +855,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count araw',
-      one: '1 araw',
+      one: '$count araw',
     );
     return '$_temp0 na walang output (may dahilan) sa mga naghihintay na hiling.';
   }
@@ -936,7 +868,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get requestsSubtitle =>
-      'Suriin ang output, saka magbayad. Pinakaluma muna.';
+      'Suriin ang output bago magbayad. Pinakaluma muna.';
 
   @override
   String get filterAwaiting => 'Naghihintay';
@@ -982,7 +914,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count linya ang',
-      one: '1 linya ang',
+      one: '$count linya ang',
     );
     return '$_temp0 walang presyo. Ipalagay muna ito sa Super Admin bago magbayad.';
   }
@@ -999,9 +931,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get markAsPaid => 'Markahan bilang bayad';
 
   @override
-  String get tapToCheck => 'I-tap para suriin ang mga linya';
-
-  @override
   String get pricedForDay => 'May presyong output sa araw na ito';
 
   @override
@@ -1010,7 +939,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count linya',
-      one: '1 linya',
+      one: '$count linya',
     );
     return '$_temp0';
   }
@@ -1027,16 +956,10 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get editLine => 'Baguhin ang linya';
+  String get deleteLine => 'Burahin';
 
   @override
-  String get deleteLine => 'Burahin ang linya';
-
-  @override
-  String get addMissingLine => 'Idagdag ang nakalimutang linya';
-
-  @override
-  String get editLineTitle => 'Baguhin ang linya ng output';
+  String get addMissingLine => 'Magdagdag';
 
   @override
   String get lineFormNote => 'Makikita ito ng empleyado at aabisuhan siya.';
@@ -1103,19 +1026,13 @@ class AppLocalizationsFil extends AppLocalizations {
   String get allJobRoles => 'Lahat ng trabaho';
 
   @override
-  String get noEmployeesMatch => 'Walang tumugmang empleyado.';
+  String get noEmployeesMatch => 'Walang empleyadong tumugma sa mga filter.';
 
   @override
   String get requestWaitingBadge => 'May hiling';
 
   @override
-  String unpaidAmount(String amount) {
-    return 'Hindi pa bayad: $amount';
-  }
-
-  @override
-  String get profileReadOnly =>
-      'Profile (basahin lang – ang Super Admin ang nag-aayos ng account)';
+  String get profileReadOnly => 'Basahin lang · inaayos ng Super Admin';
 
   @override
   String get unrequestedDays => 'Mga araw na hindi pa hinihiling';
@@ -1177,21 +1094,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get noticesNone => 'Wala pang binago.';
 
   @override
-  String noticeEdited(String name, String date) {
-    return 'Binago ni $name ang output mo noong $date.';
-  }
-
-  @override
-  String noticeAdded(String name, String date) {
-    return 'Nagdagdag si $name ng linya sa output mo noong $date.';
-  }
-
-  @override
-  String noticeRemoved(String name, String date) {
-    return 'Nagtanggal si $name ng linya sa output mo noong $date.';
-  }
-
-  @override
   String noticesButton(int count) {
     return 'Mga binago ng admin ($count bago)';
   }
@@ -1206,22 +1108,10 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get timeInAgainWaiting =>
-      'Pinayagan nang mag-time in ulit – hinihintay ang empleyado';
+      'Pinayagan nang mag-time in ulit · hinihintay ang empleyado';
 
   @override
-  String get testingOnly => 'Pansubok lang – aalisin pagkatapos ng testing.';
-
-  @override
-  String waitingToSync(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'May $count pagbabagong naka-save sa phone na ito. Ipapadala ang mga ito kapag may internet na.',
-      one: 'May 1 pagbabagong naka-save sa phone na ito. Ipapadala ito kapag may internet na.',
-    );
-    return '$_temp0';
-  }
+  String get testingOnly => 'Pansubok lang.';
 
   @override
   String get offlineBar => 'Wala kang internet';
@@ -1260,7 +1150,7 @@ class AppLocalizationsFil extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count empleyado',
-      one: '1 empleyado',
+      one: '$count empleyado',
     );
     return '$_temp0';
   }
@@ -1307,11 +1197,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get anPerWeek => 'Output bawat linggo';
-
-  @override
-  String anWeekOf(Object date) {
-    return 'Linggo ng $date';
-  }
 
   @override
   String get anNoWork => 'Walang naitalang output sa panahong ito.';
@@ -1407,15 +1292,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get anNoUsual => 'Wala pang karaniwan';
 
   @override
-  String get anOperations => 'Output bawat operasyon';
-
-  @override
   String get anBehind => 'Nahuhuli';
-
-  @override
-  String anBefore(Object count) {
-    return '$count dati';
-  }
 
   @override
   String get repContents =>
@@ -1504,11 +1381,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Kusang nase-save pagkatapos ng bawat 3 buong linggo at hindi na nababago. Nananatili sa sistema ang iyong mga tala.';
 
   @override
-  String repNextArchive(Object from, Object to, Object on) {
-    return 'Susunod na archive: $from hanggang $to, mase-save sa $on.';
-  }
-
-  @override
   String get repNoArchives => 'Wala pang archive.';
 
   @override
@@ -1548,16 +1420,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get periodThisWeek => 'Ngayong linggo (Lun–Lin)';
 
   @override
-  String get periodLastWeek => 'Nakaraang linggo';
+  String get periodLastWeek => 'Nakaraang linggo (Lun–Lin)';
 
   @override
   String get periodThisMonth => 'Ngayong buwan';
-
-  @override
-  String get periodLast30 => 'Huling 30 araw';
-
-  @override
-  String get periodCustom => 'Pumili ng petsa';
 
   @override
   String get analyticsTitle => 'Analytics';
@@ -1568,7 +1434,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get reportsSubtitle =>
-      'Ibahagi ang mga tala ng anumang panahon bilang PDF o Excel.';
+      'Ibahagi ang mga tala ng panahon bilang PDF o Excel.';
 
   @override
   String anDoPriceMissing(Object style, Object operation, Object count) {
@@ -1579,9 +1445,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String anDoRequestWaiting(Object name, Object days) {
     return 'Suriin ang hiling sa bayad ni $name. Mga araw na naghihintay: $days.';
   }
-
-  @override
-  String get anTapBar => 'Pindutin ang isang bar para makita ang halaga.';
 
   @override
   String anSeeAll(Object count) {
@@ -1608,8 +1471,251 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get periodTooLong => 'Pumili ng hindi hihigit sa 366 araw.';
+  String get anOpenRequests => 'Buksan ang Mga Hiling';
 
   @override
-  String get anOpenRequests => 'Buksan ang Mga Hiling';
+  String get navInputTab => 'Itala';
+
+  @override
+  String get navOutputTab => 'Output';
+
+  @override
+  String get backToOutput => 'Bumalik sa output';
+
+  @override
+  String get emptyOutputTitle => 'Wala pang naitalang output';
+
+  @override
+  String get emptyBeforeTimeIn => 'Mag-time in para makapagsimulang magtala.';
+
+  @override
+  String get emptyRecording => 'Idagdag ang gawa mo pagkatapos mo ito.';
+
+  @override
+  String get emptyDaySaved => 'Na-save ang araw na ito nang walang piraso.';
+
+  @override
+  String daySavedAt(Object time) {
+    return 'Na-save ang araw noong $time';
+  }
+
+  @override
+  String get saidTimedIn =>
+      'Naka-time in ka na. Puwede ka nang magdagdag ng output.';
+
+  @override
+  String get saidOutputSaved => 'Na-save ang output.';
+
+  @override
+  String get saidOutputUpdated => 'Nabago ang output.';
+
+  @override
+  String get pickerNoStyles =>
+      'Wala pang estilo. Sabihan si Dina na magdagdag.';
+
+  @override
+  String get statusAwaiting => 'Naghihintay';
+
+  @override
+  String get workDays => 'Mga araw ng trabaho';
+
+  @override
+  String get sortBy => 'Ayusin ayon sa';
+
+  @override
+  String get allStatuses => 'Lahat ng status';
+
+  @override
+  String availableToRequest(Object amount) {
+    return '$amount ang puwedeng hilingin';
+  }
+
+  @override
+  String availableWithEarlier(Object amount) {
+    return '$amount ang puwedeng hilingin, kasama ang mga nakaraang linggo';
+  }
+
+  @override
+  String availableAfterPayment(Object amount) {
+    return 'Puwedeng hilingin ang $amount kapag nabayaran na ni Dina ang kasalukuyan mong hiling.';
+  }
+
+  @override
+  String get nothingAvailable => 'Walang araw ng trabaho na puwedeng hilingin.';
+
+  @override
+  String get paymentSentTitle => 'Naipadala ang hiling na bayad';
+
+  @override
+  String get paymentSentBody => 'Susuriin ni Dina ang hiling mo.';
+
+  @override
+  String get notifications => 'Mga abiso';
+
+  @override
+  String get outputUpdated => 'Binago ang output';
+
+  @override
+  String get outputLineAdded => 'May idinagdag na linya';
+
+  @override
+  String get outputLineRemoved => 'May tinanggal na linya';
+
+  @override
+  String get workday => 'Araw ng trabaho';
+
+  @override
+  String get changedBy => 'Binago ni';
+
+  @override
+  String get updatedAt => 'Oras ng pagbabago';
+
+  @override
+  String get seeWorkday => 'Tingnan ang araw na ito';
+
+  @override
+  String get goBack => 'Bumalik';
+
+  @override
+  String get newLabel => 'Bago';
+
+  @override
+  String get profileSubtitleAdmin => 'Ayusin ang iyong contact.';
+
+  @override
+  String get contactPreferences => 'Contact at bayad';
+
+  @override
+  String get contactDetails => 'Contact';
+
+  @override
+  String get workLocation => 'Lugar ng trabaho';
+
+  @override
+  String get chooseLanguage => 'Pumili ng wika';
+
+  @override
+  String get confirmNewPassword => 'Kumpirmahin ang bagong password';
+
+  @override
+  String get savePassword => 'I-save ang password';
+
+  @override
+  String get selectAll => 'Piliin lahat';
+
+  @override
+  String get unselectAll => 'Alisin ang pili';
+
+  @override
+  String selectedCount(int count) {
+    return '$count ang napili';
+  }
+
+  @override
+  String get deleteLabel => 'Burahin';
+
+  @override
+  String deleteNoticesTitle(int count) {
+    return 'Burahin ang $count abiso?';
+  }
+
+  @override
+  String get deleteNoticesBody =>
+      'Aalisin ito sa iyong listahan. Hindi magbabago ang iyong output.';
+
+  @override
+  String noticesDeleted(int count) {
+    return 'Nabura ang $count abiso.';
+  }
+
+  @override
+  String get noticesNotDeleted =>
+      'Hindi nabura. Tingnan ang internet at subukang muli.';
+
+  @override
+  String noRecentPayments(int days) {
+    return 'Walang bayad sa nakaraang $days araw.';
+  }
+
+  @override
+  String requestsPaidSubtitle(int days) {
+    return 'Mga tapos na bayad sa nakaraang $days araw, pinakabago muna.';
+  }
+
+  @override
+  String get reviewedBy => 'Sinuri ni';
+
+  @override
+  String get pricedSoFarLabel => 'May presyo sa ngayon';
+
+  @override
+  String get paidForDay => 'Bayad na output sa araw na ito';
+
+  @override
+  String get addMissingTitle => 'Idagdag ang nakalimutang output';
+
+  @override
+  String get clearFilters => 'Alisin ang mga filter';
+
+  @override
+  String get employeeProfile => 'Profile ng empleyado';
+
+  @override
+  String get estimatedOutput => 'Tantiyang output';
+
+  @override
+  String get noOperations => 'Walang naitalang operasyon.';
+
+  @override
+  String get allowAgainTitle => 'Payagang mag-time in ulit?';
+
+  @override
+  String allowAgainBody(Object name) {
+    return 'Makakapag-time in ulit si $name ngayong araw. Pansubok lang.';
+  }
+
+  @override
+  String get allowAgainConfirm => 'Payagan';
+
+  @override
+  String get anNoPrevious => 'Walang datos sa nakaraang panahon';
+
+  @override
+  String get anNoOutput => 'Walang naitalang output';
+
+  @override
+  String get anStyles => 'Mga estilo';
+
+  @override
+  String get anStyleNoOutput => 'Walang output sa panahong ito';
+
+  @override
+  String anOperationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count operasyon',
+      one: '$count operasyon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoOperations => 'Walang naitalang operasyon sa panahong ito.';
+
+  @override
+  String get anIdle => 'Mga operasyong walang output';
+
+  @override
+  String get repNextTitle => 'Susunod na archive';
+
+  @override
+  String repNextDates(Object from, Object to, Object on) {
+    return '$from – $to · Mase-save sa $on';
+  }
+
+  @override
+  String paidHistoryNote(int days) {
+    return 'Mga bayad sa nakaraang $days araw.';
+  }
 }

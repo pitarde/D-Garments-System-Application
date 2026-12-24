@@ -44,6 +44,7 @@ Future<ProviderContainer> pumpShell(
   Size size = const Size(360, 640),
   Locale locale = const Locale('en'),
   SampleBadgeRepository? badgeRepo,
+  int opensHour = timeInOpensHour,
 }) async {
   final badges = badgeRepo ?? SampleBadgeRepository();
   t.view.physicalSize = size;
@@ -53,6 +54,7 @@ Future<ProviderContainer> pumpShell(
     retry: (_, _) => null,
     overrides: [
       clockProvider.overrideWithValue(() => now),
+      timeInOpensHourProvider.overrideWithValue(opensHour),
       submitDelayProvider.overrideWithValue(Duration.zero),
       outputRepositoryProvider.overrideWith(
         (ref) => SampleOutputRepository(clock: ref.read(clockProvider)),
@@ -104,6 +106,25 @@ Future<void> pick(WidgetTester t, String label, String value) async {
   await t.pumpAndSettle();
 }
 
+/// Picks [text] in the open Style or Operation list, scrolling to it.
+Future<void> pickRow(WidgetTester t, String text) async {
+  final row = find.descendant(
+    of: find.byKey(const ValueKey('pick-list')),
+    matching: find.text(text),
+  );
+  await t.scrollUntilVisible(
+    row,
+    60,
+    scrollable: find.descendant(
+      of: find.byKey(const ValueKey('pick-list')),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await t.pumpAndSettle();
+  await t.tap(row);
+  await t.pumpAndSettle();
+}
+
 /// Adds one entry through the form (style and operation via the
 /// pickers; null keeps what the form remembered).
 Future<void> addEntry(
@@ -112,22 +133,27 @@ Future<void> addEntry(
   required String operation,
   required String pieces,
 }) async {
-  await t.tap(find.byTooltip('Add output'));
+  await t.tap(find.text('Add output'));
   await t.pumpAndSettle();
   if (style != null) {
     await t.tap(find.bySemanticsLabel(RegExp('^Style: ')));
     await t.pumpAndSettle();
-    await t.tap(find.text(style).last);
-    await t.pumpAndSettle();
+    await pickRow(t, style);
   }
   await t.tap(find.bySemanticsLabel(RegExp('^Operation: ')));
   await t.pumpAndSettle();
-  await t.enterText(find.widgetWithText(TextField, 'Search'), operation);
-  await t.pumpAndSettle();
-  await t.tap(find.text(operation).last);
-  await t.pumpAndSettle();
-  await t.enterText(find.widgetWithText(TextField, 'Finished pieces'), pieces);
+  await pickRow(t, operation);
+  await t.enterText(find.byKey(const ValueKey('pieces-field')), pieces);
+  await t.pump();
   await t.tap(find.text('Save output'));
+  await t.pumpAndSettle();
+}
+
+/// Opens a day's details pop-up from its card.
+Future<void> openDay(WidgetTester t, String date) async {
+  await t.ensureVisible(find.text(date).first);
+  await t.pumpAndSettle();
+  await t.tap(find.text(date).first);
   await t.pumpAndSettle();
 }
 
@@ -137,7 +163,8 @@ void main() {
     (t) async {
       await pumpShell(t);
       expect(find.text('Record Input'), findsWidgets);
-      expect(find.text('Your Output'), findsOneWidget);
+      expect(find.text('Input'), findsOneWidget);
+      expect(find.text('Output'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Hello, Maria Reyes'), findsOneWidget);
       expect(find.text('Not timed in yet'), findsOneWidget);
@@ -160,16 +187,19 @@ void main() {
 
   testWidgets('Time in, add, edit, then time out & submit once', (t) async {
     final c = await pumpShell(t);
-    expect(find.byTooltip('Add output'), findsNothing); // time in first
+    expect(find.text('Add output'), findsNothing); // time in first
     await t.tap(find.text('Time in'));
     await t.pumpAndSettle();
     expect(find.text('Recording today'), findsOneWidget);
     expect(find.textContaining('Time in · 8:00'), findsOneWidget);
 
-    // Form checks: nothing chosen -> messages, nothing saved.
-    await t.tap(find.byTooltip('Add output'));
+    // Form checks: Save output stays off until everything is valid.
+    await t.tap(find.text('Add output'));
     await t.pumpAndSettle();
     await t.tap(find.text('Save output'));
+    await t.pumpAndSettle();
+    expect(find.text('Finished pieces'), findsOneWidget); // still open
+    await t.enterText(find.byKey(const ValueKey('pieces-field')), '0');
     await t.pumpAndSettle();
     expect(find.text('Enter a whole number above 0.'), findsOneWidget);
     await tapText(t, 'Cancel');
@@ -188,27 +218,28 @@ void main() {
     await t.tap(find.bySemanticsLabel('Edit Side Close'));
     await t.pumpAndSettle();
     expect(find.text('Edit output'), findsOneWidget);
-    await t.enterText(find.widgetWithText(TextField, 'Finished pieces'), '36');
+    await t.enterText(find.byKey(const ValueKey('pieces-field')), '36');
+    await t.pump();
     await t.tap(find.text('Save output'));
     await t.pumpAndSettle();
     expect(find.text('36 pieces'), findsOneWidget);
 
     // Time out: summary first; Keep working changes nothing.
     await tapText(t, 'Time out');
-    expect(find.text('Time out?'), findsOneWidget);
+    expect(find.text('Time out for today?'), findsOneWidget);
     expect(find.text('84 pieces'), findsOneWidget);
     await tapText(t, 'Keep working');
     expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
 
     now = DateTime(2026, 12, 19, 17, 5);
     await tapText(t, 'Time out');
-    await tapText(t, 'Submit');
+    await tapText(t, 'Time out');
     final day = c.read(outputControllerProvider).today;
     expect(day.status, DayStatus.recorded);
     expect(find.textContaining('Day saved at 5:05'), findsOneWidget);
     expect(find.text('Recorded'), findsOneWidget);
     // Read-only now; no second session today.
-    expect(find.byTooltip('Add output'), findsNothing);
+    expect(find.text('Add output'), findsNothing);
     expect(find.text('Time in'), findsNothing);
     expect(find.bySemanticsLabel('Edit Side Close'), findsNothing);
     c.read(outputControllerProvider.notifier).timeIn();
@@ -222,7 +253,7 @@ void main() {
       await pumpShell(t);
       await t.tap(find.text('Time in'));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('Add output'));
+      await t.tap(find.text('Add output'));
       await t.pumpAndSettle();
       // Style first, then the operation (Ken: no boss field).
       expect(find.bySemanticsLabel(RegExp('^Boss')), findsNothing);
@@ -238,15 +269,12 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.bySemanticsLabel(RegExp('^Operation: ')));
       await t.pumpAndSettle();
-      expect(find.text('Operations for Polo Straight'), findsOneWidget);
+      expect(find.text('Choose an operation'), findsOneWidget);
       // A Sewer cannot pick a Trimmer/Folder operation.
-      await t.enterText(find.widgetWithText(TextField, 'Search'), 'qc');
-      await t.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing); // no search box
+      expect(find.text('1.'), findsOneWidget);
       expect(find.text('QC'), findsNothing);
-      await t.enterText(find.widgetWithText(TextField, 'Search'), 'button h');
-      await t.pumpAndSettle();
-      await t.tap(find.text('Button Hole').last);
-      await t.pumpAndSettle();
+      await pickRow(t, 'Button Hole');
       expect(find.bySemanticsLabel('Operation: Button Hole'), findsOneWidget);
 
       await t.tap(find.bySemanticsLabel(RegExp('^Style: ')));
@@ -263,6 +291,7 @@ void main() {
         find.text('This style has no operations yet. Ask Dina to add them.'),
         findsOneWidget,
       );
+      await tapText(t, 'Back to output');
       await tapText(t, 'Cancel');
     },
   );
@@ -272,7 +301,7 @@ void main() {
     await t.tap(find.text('Time in'));
     await t.pumpAndSettle();
     await addEntry(t, operation: 'Collar Prep to Body', pieces: '10');
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
     expect(find.text('₱60.00'), findsWidgets); // 10 x 6.00
   });
@@ -285,13 +314,22 @@ void main() {
     await t.pumpAndSettle();
     await tapText(t, 'Time out');
     expect(find.text('Time out with no output?'), findsOneWidget);
-    await tapText(t, 'Submit'); // empty reason
-    expect(find.text('Enter a reason before timing out.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '   ');
+    await tapText(t, 'Submit'); // off: spaces are not a reason
+    expect(find.text('Time out with no output?'), findsOneWidget);
+    expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
     await t.enterText(find.byType(TextField), 'No cut pieces were ready');
     await tapText(t, 'Submit');
     final day = c.read(outputControllerProvider).today;
     expect(day.status, DayStatus.recorded);
     expect(day.zeroReason, 'No cut pieces were ready');
+    expect(find.textContaining('Day saved at'), findsOneWidget); // toast
+    await t.pumpAndSettle(const Duration(seconds: 4));
+    expect(find.textContaining('Day saved at'), findsNothing);
+    // The reason is in the day's details.
+    await t.tap(find.text('Output'));
+    await t.pumpAndSettle();
+    await openDay(t, 'Sat, Dec 19');
     expect(
       find.textContaining('Reason: No cut pieces were ready'),
       findsOneWidget,
@@ -310,24 +348,30 @@ void main() {
     expect(find.text('Recording today'), findsOneWidget);
     await addEntry(t, operation: 'Pocket', pieces: '12');
     expect(find.text('Pocket'), findsOneWidget);
-    expect(find.textContaining('saved on this phone'), findsOneWidget);
+    // Waiting to be sent is not shown to the employee (Ken, 2026-12-22).
+    expect(find.textContaining('saved on this phone'), findsNothing);
+    expect(find.byIcon(Icons.cloud_upload_outlined), findsNothing);
     await tapText(t, 'Time out');
-    await tapText(t, 'Submit');
+    await tapText(t, 'Time out');
     var s = c.read(outputControllerProvider);
     expect(s.today.status, DayStatus.recorded);
     expect(s.pendingCount, 3); // time in, the line, time out
     expect(repo.sent, isEmpty);
 
-    // Request payment needs the internet: a toast says so.
-    await t.tap(find.text('Your Output'));
+    // Request payment needs the internet: the pop-up stays and says so.
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Request payment'));
+    await t.tap(find.text('Request payment'));
     await t.pumpAndSettle();
     await tapText(t, 'Send request');
     expect(
       find.text('Not sent. Check your internet and try again.'),
       findsOneWidget,
     );
+
+    expect(find.text('Request payment?'), findsOneWidget);
+    expect(c.read(outputControllerProvider).openRequest, isNull);
+    await tapText(t, 'Cancel');
 
     // Back online 30 minutes later: sent in order, once, with the phone's
     // time, and marked as recorded offline.
@@ -346,16 +390,19 @@ void main() {
     now = DateTime(2026, 12, 19, 8);
   });
 
-  /// Opens a day's details pop-up from its card.
-  Future<void> openDay(WidgetTester t, String date) async {
-    await t.ensureVisible(find.text(date).first);
-    await t.pumpAndSettle();
-    await t.tap(find.text(date).first);
+  Future<void> closePopup(WidgetTester t) async {
+    final text = find.text('Close');
+    await t.tap(text.evaluate().isEmpty ? find.byTooltip('Close').last : text);
     await t.pumpAndSettle();
   }
 
-  Future<void> closePopup(WidgetTester t) async {
-    await t.tap(find.text('Close'));
+  /// Picks a choice of the Sort by menu.
+  Future<void> sortBy(WidgetTester t, String choice) async {
+    await t.ensureVisible(find.textContaining('Sort by'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Sort by'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(MenuItemButton, choice));
     await t.pumpAndSettle();
   }
 
@@ -363,9 +410,9 @@ void main() {
     'Your Output: week total, details pop-up, rate pending, zero day',
     (t) async {
       await pumpShell(t);
-      await t.tap(find.text('Your Output'));
+      await t.tap(find.text('Output'));
       await t.pumpAndSettle();
-      expect(find.text('This week · Dec 14 – Dec 20'), findsOneWidget);
+      expect(find.text('This week · Dec 14–20'), findsOneWidget);
       // Days are closed cards; details open in a pop-up.
       expect(find.text('Attach Sleeve'), findsNothing);
       expect(find.byType(Dialog), findsNothing);
@@ -376,7 +423,7 @@ void main() {
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.text('Attach Sleeve'), findsOneWidget);
       expect(find.text('₱84.00'), findsWidgets);
-      expect(find.text('Rate pending'), findsOneWidget);
+      expect(find.text('Pending'), findsOneWidget);
       expect(
         find.text(
           'Some operations have no rate yet, so they are not in the total.',
@@ -402,36 +449,58 @@ void main() {
     await pumpShell(t);
     await t.tap(find.text('Time in'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
-    // Chips starting on All; paid days are not on this screen.
+    // Starts on all statuses; paid days are not on this screen.
     // Today recording + 3 recorded sample days.
-    expect(find.text('All (4)'), findsOneWidget);
-    expect(find.text('Recording (1)'), findsOneWidget);
-    expect(find.text('Recorded (3)'), findsOneWidget);
-    expect(find.text('Awaiting Dina (0)'), findsOneWidget);
+    expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('4 days'), findsOneWidget);
+    await t.ensureVisible(find.text('Sort by'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Sort by'));
+    await t.pumpAndSettle();
+    expect(
+      t
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(MenuItemButton),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((x) => x.data),
+      ['All statuses', 'Recording', 'Recorded', 'Awaiting'],
+    );
+    await t.tapAt(const Offset(350, 300)); // outside: closes, no change
+    await t.pumpAndSettle();
+    expect(find.byType(MenuItemButton), findsNothing);
+    expect(find.text('4 days'), findsOneWidget);
     expect(find.textContaining('Paid'), findsNothing);
     expect(find.textContaining('Corrected'), findsNothing);
     expect(find.text('Sat, Dec 19'), findsOneWidget);
     expect(find.text('Tue, Dec 15'), findsNothing); // paid
 
-    await tapText(t, 'Recorded (3)');
+    await sortBy(t, 'Recorded');
+    expect(find.text('Sort by: Recorded'), findsOneWidget);
+    expect(find.text('3 days'), findsOneWidget);
+    expect(find.text('₱294.00'), findsWidgets); // the week stays whole
     expect(find.text('Sat, Dec 19'), findsNothing);
     expect(find.text('Thu, Dec 17'), findsOneWidget);
 
-    await tapText(t, 'Awaiting Dina (0)');
-    expect(find.text('No days with this status.'), findsOneWidget);
+    await sortBy(t, 'Awaiting');
+    expect(find.text('No days in this status'), findsOneWidget);
 
     // Leaving and coming back starts on All again.
     await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
     expect(find.text('Sat, Dec 19'), findsOneWidget);
     expect(find.text('Thu, Dec 17'), findsOneWidget);
   });
 
-  testWidgets('History lists only paid: 10 newest, then See all', (t) async {
+  testWidgets('History lists only what was paid in the last 10 days', (
+    t,
+  ) async {
     await pumpShell(t);
     await t.tap(find.text('History'));
     await t.pumpAndSettle();
@@ -441,47 +510,73 @@ void main() {
     await t.fling(find.text('History').last, const Offset(0, 400), 1000);
     await t.pumpAndSettle();
     expect(find.text('Unpaid balance'), findsNothing);
-    expect(find.byTooltip('Request payment'), findsNothing);
+    expect(find.text('Request payment'), findsNothing);
     expect(find.text('Paid Wed, Dec 16'), findsOneWidget);
     expect(find.text('₱289.60'), findsOneWidget); // 50 + 120x1.08 + 70 + 40
     await tapText(t, 'Paid Sat, Dec 12');
     expect(find.text('GCash ref 0012345'), findsOneWidget);
+    expect(find.textContaining('Sent Fri, Dec 11 · 5:05'), findsOneWidget);
     await closePopup(t);
     // A paid day shows Dina's change in its details, without "Dina".
     await tapText(t, 'Paid Wed, Dec 16');
     await tapText(t, 'Mon, Dec 14');
     expect(find.text('Changed 72 to 70'), findsOneWidget);
     expect(find.textContaining('Dina changed'), findsNothing);
-    await tapText(t, 'Close');
-    await tapText(t, 'Close');
-    // 13 payments: the 10 newest here, the rest under See all.
-    expect(find.text('Paid Thu, Nov 19'), findsNothing);
-    await tapText(t, 'See all (13)');
-    expect(find.text('Paid history'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Paid Thu, Nov 19'), 300);
-    expect(find.text('Paid Thu, Nov 19'), findsOneWidget);
-    await t.pageBack();
+    // One pop-up all the time; Go back, then the phone's Back.
+    expect(find.byType(Dialog), findsOneWidget);
+    await tapText(t, 'Go back');
+    expect(find.text('Days included'), findsOneWidget);
+    await tapText(t, 'Mon, Dec 14');
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
+    expect(find.text('Days included'), findsOneWidget);
+    // The X closes everything, also from a day.
+    await tapText(t, 'Mon, Dec 14');
+    await closePopup(t);
+    expect(find.byType(Dialog), findsNothing);
+    // Paid Dec 9 is 10 days ago: gone today, Dec 19.
+    expect(find.text('Paid Wed, Dec 9'), findsNothing);
+    expect(find.textContaining('Paid '), findsNWidgets(2));
+    expect(find.textContaining('See all'), findsNothing);
   });
 
-  testWidgets('Round Request payment on Your Output: ask, send, Dina pays', (
+  testWidgets('Request payment on Your Output: ask, send, Dina pays', (
     t,
   ) async {
     final c = await pumpShell(t);
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
     // Not yet paid this week: Fri 84.00 (Polo Jack Hemming: rate pending)
     // + Thu 210.00 (30 x 6.00 + 60 x 0.50) + Wed zero day.
     expect(find.text('₱294.00'), findsOneWidget);
-    final round = find.byTooltip('Request payment');
-    expect(round, findsOneWidget);
-    expect(find.text('Request payment'), findsNothing); // icon only
+    expect(find.text('₱294.00 available to request'), findsOneWidget);
+    final round = find.text('Request payment');
+    bool isOn() => t
+        .widget<ButtonStyleButton>(
+          find
+              .ancestor(
+                of: round,
+                matching: find.byWidgetPredicate((w) => w is FilledButton),
+              )
+              .first,
+        )
+        .enabled;
+    expect(isOn(), isTrue);
+    await sortBy(t, 'Recorded');
 
     await t.tap(round);
     await t.pumpAndSettle();
     expect(find.text('Request payment?'), findsOneWidget);
-    expect(find.textContaining('3 days (₱294.00)'), findsOneWidget);
-    // Same layout as Add output: Cancel (red) left, Send request right.
+    final popup = find.byType(Dialog);
+    expect(
+      find.descendant(of: popup, matching: find.text('3 days')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: popup, matching: find.text('₱294.00')),
+      findsOneWidget,
+    );
+    // Same layout as Add output: Cancel left, Send request right.
     final cancel = t.getCenter(find.text('Cancel'));
     final send = t.getCenter(find.text('Send request'));
     expect(cancel.dx, lessThan(send.dx));
@@ -495,16 +590,24 @@ void main() {
     var s = c.read(outputControllerProvider);
     expect(s.openRequest!.dates, hasLength(3));
     expect(s.requestableDays, isEmpty);
-    expect(find.text('Awaiting Dina (3)'), findsOneWidget);
-
-    // Pressing again explains why it cannot be sent now.
-    await t.tap(round);
-    await t.pumpAndSettle();
+    // A toast, not a green box on the page.
     expect(
-      find.text('You can request again after Dina pays this one.'),
+      find.descendant(
+        of: find.byType(ToastHost),
+        matching: find.text(
+          'Payment request sent. Dina will review your request.',
+        ),
+      ),
       findsOneWidget,
     );
-    await t.pumpAndSettle(const Duration(seconds: 5));
+    await t.pumpAndSettle(const Duration(seconds: 4));
+    expect(find.textContaining('Payment request sent'), findsNothing);
+    // The filter would hide them: it moved to Awaiting.
+    expect(find.text('Sort by: Awaiting'), findsOneWidget);
+    expect(find.text('Awaiting'), findsNWidgets(3));
+    expect(find.text('₱294.00'), findsOneWidget); // still unpaid
+    expect(find.text('No work days available to request.'), findsOneWidget);
+    expect(isOn(), isFalse);
 
     // Dina (sample stand-in) lowers Thu's Collar Prep to Body 30 -> 28. The
     // day stays Awaiting Dina; the change shows only in its details, and the
@@ -518,11 +621,8 @@ void main() {
     expect(find.byTooltip('Changes by the admin (1 new)'), findsOneWidget);
     await t.tap(find.byTooltip('Changes by the admin (1 new)'));
     await t.pumpAndSettle();
-    expect(
-      find.text('Dina Pitarde changed your output on Thu, Dec 17.'),
-      findsOneWidget,
-    );
-    await t.tapAt(const Offset(10, 10));
+    expect(find.text('Output updated'), findsOneWidget);
+    await t.tap(find.byTooltip('Close'));
     await t.pumpAndSettle();
     expect(find.byTooltip('Changes by the admin'), findsOneWidget); // read
     expect(find.textContaining('Corrected'), findsNothing);
@@ -540,13 +640,7 @@ void main() {
     expect(s.openRequest, isNull);
     expect(find.text('Thu, Dec 17'), findsNothing);
     expect(find.text('₱0.00'), findsOneWidget);
-    await t.tap(round);
-    await t.pumpAndSettle();
-    expect(
-      find.text('Nothing to request yet. Time out a day first.'),
-      findsOneWidget,
-    );
-    await t.pumpAndSettle(const Duration(seconds: 5));
+    expect(isOn(), isFalse);
     await t.tap(find.text('History'));
     await t.pumpAndSettle();
     expect(find.text('Paid Sat, Dec 19'), findsOneWidget);
@@ -569,8 +663,11 @@ void main() {
     addTearDown(c.dispose);
     final ctrl = c.read(outputControllerProvider.notifier);
     await ctrl.refresh();
-    expect(await ctrl.requestPayment(), isTrue);
-    expect(await ctrl.requestPayment(), isFalse); // one open request only
+    expect(await ctrl.requestPayment(), isNull);
+    expect(
+      await ctrl.requestPayment(),
+      AppError.requestOpen,
+    ); // one open request only
     final open = c.read(outputControllerProvider).openRequest!;
     expect(
       c.read(outputControllerProvider).totalOf(open, sampleCatalog),
@@ -619,36 +716,94 @@ void main() {
     expect(ctrl.canRequest, isFalse); // wait for Dina to pay
   });
 
-  testWidgets('Time out pop-up keeps its size; 20 outputs scroll', (t) async {
+  testWidgets('Time out sheet: one size for 1 or 20 outputs; it scrolls', (
+    t,
+  ) async {
     final c = await pumpShell(t, size: const Size(412, 915));
     final ctrl = c.read(outputControllerProvider.notifier);
     await ctrl.timeIn();
-    for (var i = 1; i <= 20; i++) {
-      // 20 different operations (the same one would be one line, M2-11).
-      await ctrl.saveEntry(
-        style: 'Polo Straight',
-        operation: 'Operation $i',
-        pieces: i,
-      );
+    Future<double> openedHeight() async {
+      await t.pumpAndSettle();
+      await tapText(t, 'Time out');
+      return t
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .height;
     }
+
+    Future<void> add(int i) => ctrl.saveEntry(
+      style: 'Polo Straight',
+      operation: 'Operation $i',
+      pieces: i,
+    );
+    await add(1);
+    final one = await openedHeight();
+    // A tap outside slides it down; the day stays open.
+    final top = t.getTopLeft(find.text('Time out for today?')).dy;
+    await t.tapAt(const Offset(200, 20));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(t.getTopLeft(find.text('Time out for today?')).dy, greaterThan(top));
     await t.pumpAndSettle();
-    await tapText(t, 'Time out');
+    expect(find.byType(Dialog), findsNothing);
+    expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
+
+    for (var i = 2; i <= 20; i++) {
+      await add(i);
+    }
+    expect(await openedHeight(), one);
     expect(find.text('20 entries'), findsWidgets);
-    expect(find.text('Scroll to see all outputs.'), findsOneWidget);
-    final list = find.descendant(
+    final last = find.descendant(
       of: find.byType(Dialog),
-      matching: find.byType(ListView),
+      matching: find.text('Operation 20'),
     );
-    expect(t.getSize(list).height, lessThanOrEqualTo(540));
-    final dialog = t.getSize(
-      find
-          .descendant(of: find.byType(Dialog), matching: find.byType(Material))
-          .first,
+    expect(last, findsNothing);
+    await t.scrollUntilVisible(
+      last,
+      100,
+      scrollable: find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scrollable),
+      ),
     );
-    expect(dialog.height, lessThanOrEqualTo(915 * 0.85));
-    expect(t.getSize(list).height, greaterThan(400)); // about 10 rows
+    expect(last, findsOneWidget);
     await t.tap(find.text('Keep working'));
     await t.pumpAndSettle();
+  });
+
+  testWidgets('Switching tabs pops the page in; the tabs stay still', (
+    t,
+  ) async {
+    await pumpShell(t, size: const Size(392, 810));
+    final bar = t.getRect(find.byType(NavigationBar));
+    await t.tap(find.text('Output'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 20));
+    final title = find.text('Your Output');
+    final small = t.getRect(title).width;
+    expect(t.getRect(find.byType(NavigationBar)), bar);
+    await t.pumpAndSettle();
+    expect(small, lessThan(t.getRect(title).width));
+
+    // "Remove animations" on the phone: there at once.
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pump();
+    await t.tap(find.text('History'));
+    await t.pump();
+    final text = find.text(
+      'What Dina paid you in the last 10 days, newest first.',
+    );
+    final first = t.getRect(text);
+    await t.pumpAndSettle();
+    expect(t.getRect(text), first);
   });
 
   testWidgets('Today shows at the top of Your Output', (t) async {
@@ -656,15 +811,13 @@ void main() {
     await t.tap(find.text('Time in'));
     await t.pumpAndSettle();
     await addEntry(t, operation: 'Collar Prep to Body', pieces: '10');
-    await t.tap(find.text('Your Output'));
+    await t.tap(find.text('Output'));
     await t.pumpAndSettle();
     expect(find.text('Sat, Dec 19'), findsOneWidget);
     expect(find.text('₱60.00'), findsWidgets); // 10 x 6.00
     await openDay(t, 'Sat, Dec 19');
-    expect(
-      find.text('Still recording. Time out on Record Input to save this day.'),
-      findsOneWidget,
-    );
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.textContaining('Time out'), findsNothing); // not yet
   });
 
   for (final size in const [Size(360, 640), Size(640, 360)]) {
@@ -680,9 +833,12 @@ void main() {
           await t.tap(find.byIcon(Icons.receipt_long_outlined));
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
-          await t.ensureVisible(find.byType(ChoiceChip).at(2));
+          await t.ensureVisible(find.byType(MenuAnchor));
           await t.pumpAndSettle();
-          await t.tap(find.byType(ChoiceChip).at(2));
+          await t.tap(find.byType(MenuAnchor));
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+          await t.tap(find.byType(MenuItemButton).at(2));
           await t.pumpAndSettle();
           await t.ensureVisible(find.byIcon(Icons.chevron_right).first);
           await t.pumpAndSettle();
@@ -690,7 +846,7 @@ void main() {
           await t.pumpAndSettle();
           expect(find.byType(Dialog), findsOneWidget);
           expect(t.takeException(), isNull);
-          await t.tap(find.byType(OutlinedButton).last);
+          await t.tap(find.byIcon(Icons.close));
           await t.pumpAndSettle();
           // The Request payment pop-up fits too.
           await t.tap(find.byIcon(Icons.payments_outlined));
@@ -704,7 +860,7 @@ void main() {
             ),
           );
           await t.pumpAndSettle();
-          await t.tap(find.byIcon(Icons.history));
+          await t.tap(find.byIcon(Icons.schedule));
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
         }

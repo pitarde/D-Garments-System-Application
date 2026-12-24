@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
-import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../auth_controller.dart';
 import '../data/models.dart';
@@ -97,11 +97,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           );
 
     if (!_codeSent) {
-      return ScreenFrame(
-        appBar: AppBar(
-          title: Text(l10n.resetTitle),
-          actions: const [LanguageMenu()],
-        ),
+      return AuthFrame(
+        key: const ValueKey('reset-email'),
+        showBack: true,
         title: l10n.resetTitle,
         subtitle: l10n.resetSubtitle,
         body: Form(
@@ -110,8 +108,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               errorBox,
-              Text(l10n.resetEmailBody),
-              const SizedBox(height: 16),
+              Text(
+                l10n.resetEmailBody,
+                style: const TextStyle(color: Brand.muted),
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _email,
                 maxLength: FieldLimits.email,
@@ -120,8 +121,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 autofillHints: const [AutofillHints.email],
                 autocorrect: false,
                 decoration: InputDecoration(
-                  labelText: l10n.emailLabel,
-                  hintText: l10n.emailHint,
+                  labelText: l10n.gmailLabel,
                   prefixIcon: const Icon(Icons.mail_outline),
                 ),
                 onFieldSubmitted: (_) => _sendCode(),
@@ -141,6 +141,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           busy: _busy,
           onPressed: _sendCode,
         ),
+        secondary: [
+          // Not when opened from Profile > Change password (signed in).
+          if (ref.watch(signedInUserIdProvider) == null)
+            Center(
+              child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: Brand.tealText),
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(l10n.backToLogin),
+              ),
+            ),
+        ],
       );
     }
 
@@ -169,11 +180,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       onPressed: () => setState(() => _hide = !_hide),
     );
 
-    return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.resetTitle),
-        actions: const [LanguageMenu()],
-      ),
+    return AuthFrame(
+      key: const ValueKey('reset-code'),
+      showBack: true,
       title: l10n.resetTitle,
       subtitle: l10n.resetSubtitle,
       body: Form(

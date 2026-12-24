@@ -10,14 +10,16 @@
   "retry": "Try again",
   "refresh": "Refresh",
   "backToStart": "Back to start",
-  "welcomeTitle": "Welcome!",
-  "welcomeSubtitle": "Sign in to continue to Dina's Garments.",
+  "getStarted": "Get started",
+  "back": "Back",
+  "backToLogin": "Back to log in",
+  "loginSubtitle": "Enter your registered Gmail and password.",
   "signInWithGoogle": "Sign in with Google",
   "signUp": "Sign up",
   "checkRequestStatus": "Check my sign-up request",
   "needHelp": "Need help? Ask Dina.",
-  "signupTitle": "Ask for an account",
-  "signupSubtitle": "Your details go to the Super Admin for review.",
+  "signupTitle": "Request an account",
+  "signupSubtitle": "The Super Admin will review your request.",
   "fullNameLabel": "Full name",
   "fullNameHint": "e.g. Maria Reyes",
   "gmailLabel": "Gmail address",
@@ -26,8 +28,8 @@
   "mobileHint": "e.g. 0917 123 4567",
   "addressLabel": "Address",
   "workerTypeLabel": "Where do you work?",
-  "workerInside": "Inside (workshop)",
-  "workerOutside": "Outside (at home)",
+  "workerInside": "Inside",
+  "workerOutside": "Outside",
   "jobRoleLabel": "Job role",
   "chooseOption": "Choose…",
   "submitRequest": "Send request",
@@ -35,7 +37,7 @@
   "fieldRequired": "Please fill this in.",
   "nameInvalid": "Enter your full name (at least 2 letters).",
   "gmailInvalid": "Enter a Gmail address, e.g. name@gmail.com.",
-  "mobileInvalid": "Enter a valid mobile number.",
+  "mobileInvalid": "Enter 11 digits starting with 09, e.g. 0917 123 4567.",
   "addressInvalid": "Enter your address (at least 3 characters).",
   "jobRolesLoadFailed": "Could not load the job roles. Check your internet and try again.",
   "errorNoInternet": "No internet connection. Check your connection and try again.",
@@ -95,10 +97,9 @@
   "navProfile": "Profile",
   "logout": "Log out",
   "logoutConfirmTitle": "Log out?",
-  "logoutConfirmBody": "You will need to sign in again (password or Google) to use this account.",
+  "logoutConfirmBody": "You'll return to the login screen.",
   "profileTitle": "My profile",
-  "profileSubtitle": "Keep your contact and payment details up to date.",
-  "profileReadOnlyNote": "Name, role and work details can only be changed by the Super Admin.",
+  "profileSubtitle": "Manage your contact and payment details.",
   "nameLabel": "Name",
   "roleLabel": "Role",
   "paymentMethodLabel": "Payment method",
@@ -108,7 +109,7 @@
   "gcashHint": "e.g. 0917 123 4567",
   "gcashRequired": "Enter your GCash number, or choose Cash.",
   "saveChanges": "Save changes",
-  "profileSaved": "Your profile was saved.",
+  "profileSaved": "Changes saved.",
   "serverChecking": "Checking server connection…",
   "serverOnline": "Server connected",
   "serverOffline": "No connection to the server",
@@ -116,13 +117,10 @@
   "ok": "OK",
   "signInProblemTitle": "Can't sign in",
   "signedOutTitle": "You were signed out",
-  "welcomeBackTitle": "Welcome back!",
   "or": "or",
   "noAccountYet": "Don't have an account?",
-  "emailLabel": "Email",
-  "emailHint": "Enter your registered Gmail",
+  "emailLabel": "Email address",
   "passwordLabel": "Password",
-  "passwordHint": "Enter your password",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "useSavedLogin": "Use a saved login",
@@ -135,8 +133,8 @@
   "codeInvalid": "The code is wrong or has expired. Send a new code.",
   "weakPassword": "This password does not follow the rules below.",
   "resetTitle": "Reset your password",
-  "resetSubtitle": "Also use this to make your first password.",
-  "resetEmailBody": "Enter your registered Gmail. If it has an account, we will email you a code.",
+  "resetSubtitle": "You can also set your first password here.",
+  "resetEmailBody": "Enter your registered Gmail address. If it's linked to an account, we'll email you a code.",
   "sendCode": "Send code",
   "codeSent": "If {email} has an account, a code was sent to it. Check the inbox and the Spam folder.",
   "@codeSent": {
@@ -162,15 +160,14 @@
   "changePasswordTitle": "Change password",
   "mustChangeTitle": "Make your own password",
   "mustChangeBody": "You signed in with a temporary password from the Super Admin. Make your own password to continue. The temporary one then stops working.",
-  "changePasswordBody": "Your new password replaces the old one, including any password the Super Admin made for you.",
   "saveMyPassword": "Save my password",
   "passwordChangedDone": "Your password was changed.",
-  "oldPasswordLabel": "Old password",
+  "oldPasswordLabel": "Current password",
   "temporaryPasswordLabel": "Temporary password (from the email)",
-  "wrongOldPassword": "The old password is wrong. Nothing was changed.",
+  "wrongOldPassword": "The current password is wrong. Nothing was changed.",
   "samePassword": "Choose a new password that is different from the old one.",
-  "forgotOldPassword": "Forgot your old password?",
-  "oldPasswordRequired": "Type your old password.",
+  "forgotOldPassword": "Forgot your current password?",
+  "oldPasswordRequired": "Type your current password.",
   "logoutOfflineTitle": "No internet – you are still signed in",
   "logoutOfflineBody": "Logging out needs internet, so nothing on this phone is lost. Connect to Wi-Fi or mobile data, then tap Log out again.",
   "navRecordInput": "Record Input",
@@ -224,8 +221,6 @@
     }
   },
   "noOutputYet": "No output recorded yet. Add your work as you finish it.",
-  "recordStartHint": "Time in first to start recording your work.",
-  "recordingHint": "You can still edit entries until you time out.",
   "piecesCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@piecesCount": {
     "placeholders": {
@@ -237,7 +232,7 @@
   "styleLabel": "Style",
   "operationLabel": "Operation",
   "piecesLabel": "Finished pieces",
-  "piecesHint": "Number of pieces",
+  "piecesHint": "Enter quantity",
   "piecesInvalid": "Enter a whole number above 0.",
   "chooseStyle": "Choose a style",
   "chooseOperation": "Choose an operation",
@@ -256,21 +251,9 @@
       }
     }
   },
-  "searchLabel": "Search",
-  "pickerRecent": "Recent",
-  "pickerAllStyles": "All styles",
-  "pickerAllOperations": "All operations",
-  "pickerOperationsFor": "Operations for {style}",
-  "@pickerOperationsFor": {
-    "placeholders": {
-      "style": {
-        "type": "String"
-      }
-    }
-  },
   "pickerNoMatch": "Nothing matches your search.",
   "pickerNoOperations": "This style has no operations yet. Ask Dina to add them.",
-  "timeOutTitle": "Time out?",
+  "timeOutTitle": "Time out for today?",
   "timeOutBody": "Your entries are saved to your record. You can't change them after this, and you can't time in again today.",
   "keepWorking": "Keep working",
   "zeroTitle": "Time out with no output?",
@@ -278,22 +261,6 @@
   "zeroReasonLabel": "Reason",
   "zeroReasonHint": "Example: no cut pieces were ready",
   "zeroReasonRequired": "Enter a reason before timing out.",
-  "submittedReceipt": "Day saved at {time}. When you want to be paid, tap the payment button on Your Output.",
-  "@submittedReceipt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "submittedZeroReceipt": "Your day with no output was saved at {time}.",
-  "@submittedZeroReceipt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "submitFailed": "Not saved. Check your internet, then tap Time out again. Your entries are kept.",
   "daySubmitted": "Day recorded",
   "todayPaidNote": "Today's output is paid. You can see it in History.",
@@ -314,7 +281,7 @@
   "colRate": "Rate",
   "colAmount": "Amount",
   "totalLabel": "Total",
-  "ratePending": "Rate pending",
+  "ratePending": "Pending",
   "ratePendingNote": "Some operations have no rate yet, so they are not in the total.",
   "correctedFrom": "Changed {was} to {now}",
   "@correctedFrom": {
@@ -336,15 +303,11 @@
     }
   },
   "noDaysYet": "No days recorded yet. Time in on Record Input to start.",
-  "stillRecording": "Still recording. Time out on Record Input to save this day.",
-  "estimatedNote": "Estimated until Dina pays it.",
   "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
   "filterAll": "All",
-  "filterLabel": "Show days",
-  "noDaysForFilter": "No days with this status.",
+  "noDaysForFilter": "No days in this status",
   "openDayDetails": "Open the details for {date}",
   "closeLabel": "Close",
-  "scrollForMore": "Scroll to see all outputs.",
   "@dayCount": {
     "placeholders": {
       "count": {
@@ -364,11 +327,9 @@
   "statusPaid": "Paid",
   "paidLabel": "Paid",
   "unpaidLabel": "Not yet paid",
-  "askPaymentNote": "To get paid, tap the round payment button below.",
   "requestPayment": "Request payment",
   "requestTitle": "Request payment?",
-  "requestBody": "{days} ({amount}) go to Dina for review. You can't cancel after sending.",
-  "openRequestTitle": "Payment request",
+  "requestBody": "Send these days to Dina for review. You can't cancel the request after sending.",
   "nothingToRequest": "Nothing to request yet. Time out a day first.",
   "todayNotIncluded": "Today is not included until you time out.",
   "waitForPayment": "You can request again after Dina pays this one.",
@@ -382,16 +343,6 @@
   "sampleTools": "Test tools – sample only, removed when the app is connected:",
   "sampleDinaCorrects": "Dina corrects a number",
   "sampleDinaPays": "Dina pays",
-  "@requestBody": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "@paidOn": {
     "placeholders": {
       "date": {
@@ -408,7 +359,7 @@
     }
   },
   "navHistory": "History",
-  "historySubtitle": "What Dina has paid you, newest first.",
+  "historySubtitle": "What Dina paid you in the last {days} days, newest first.",
   "navRequests": "Requests",
   "navEmployees": "Employees",
   "adminHomeSubtitle": "What needs your attention today.",
@@ -418,11 +369,11 @@
   "todayTimedOut": "Timed out",
   "todayNotIn": "Not timed in",
   "warningsTitle": "Warnings",
-  "ratePendingWarning": "{count, plural, =1{1 request has} other{{count} requests have}} a line without a price. It can't be paid until the Super Admin sets the price.",
+  "ratePendingWarning": "{count, plural, =1{1 request has a line without a price. It can't be paid until the Super Admin sets the price.} other{{count} requests have lines without a price. They can't be paid until the Super Admin sets the prices.}}",
   "zeroDaysWarning": "{count, plural, =1{1 day} other{{count} days}} with no output (reason given) in waiting requests.",
   "noWarnings": "Nothing needs attention.",
   "requestsTitle": "Payment requests",
-  "requestsSubtitle": "Check the output, then pay. Oldest requests first.",
+  "requestsSubtitle": "Review output before paying. Oldest requests first.",
   "filterAwaiting": "Awaiting",
   "searchEmployee": "Search employee",
   "noRequestsWaiting": "No requests waiting.",
@@ -437,16 +388,13 @@
   "otherReviewing": "{name} is reviewing this request. You can look, but you can't change or pay it.",
   "daysInRequest": "Days in this request",
   "markAsPaid": "Mark as paid",
-  "tapToCheck": "Tap to check the lines",
   "pricedForDay": "Priced output for this day",
   "lineCount": "{count, plural, =1{1 line} other{{count} lines}}",
   "operationsRecorded": "Operations recorded",
   "ratePerPiece": "Rate / piece",
   "lineActions": "Actions for {operation}",
-  "editLine": "Edit line",
-  "deleteLine": "Delete line",
-  "addMissingLine": "Add missing line",
-  "editLineTitle": "Edit output line",
+  "deleteLine": "Delete",
+  "addMissingLine": "Add missing",
   "lineFormNote": "The employee will see this change and get a notification.",
   "deleteLineTitle": "Delete this line?",
   "deleteLineBody": "{line} will be removed. The employee will see this change.",
@@ -464,10 +412,9 @@
   "employeesSubtitle": "Find an employee and check their records.",
   "searchName": "Search name",
   "allJobRoles": "All job roles",
-  "noEmployeesMatch": "No employees match.",
+  "noEmployeesMatch": "No employees match these filters.",
   "requestWaitingBadge": "Request waiting",
-  "unpaidAmount": "Not yet paid: {amount}",
-  "profileReadOnly": "Profile (read only – the Super Admin edits accounts)",
+  "profileReadOnly": "Read only · managed by the Super Admin",
   "unrequestedDays": "Days not yet requested",
   "noUnrequestedDays": "No days waiting to be requested.",
   "noOpenRequest": "No request waiting.",
@@ -597,13 +544,6 @@
       }
     }
   },
-  "@unpaidAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "changedBadge": "Changed in review",
   "todayAll": "Today · all workers",
   "todayLabel": "Today",
@@ -617,44 +557,11 @@
   "notSavedTryAgain": "Not saved. Check your internet and try again.",
   "noticesTitle": "Changes by the admin",
   "noticesNone": "No changes yet.",
-  "noticeEdited": "{name} changed your output on {date}.",
-  "noticeAdded": "{name} added a line to your output on {date}.",
-  "noticeRemoved": "{name} removed a line from your output on {date}.",
   "noticesButton": "Changes by the admin ({count} new)",
   "allowTimeInAgain": "Allow time in again (testing)",
   "timeInAgainAllowed": "{name} can time in again today.",
-  "timeInAgainWaiting": "Time in again allowed – waiting for the employee",
-  "testingOnly": "Testing only – will be removed after testing.",
-  "@noticeEdited": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@noticeAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@noticeRemoved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "timeInAgainWaiting": "Time in again allowed · waiting for the employee",
+  "testingOnly": "Testing only.",
   "@timeInAgainAllowed": {
     "placeholders": {
       "name": {
@@ -669,16 +576,8 @@
       }
     }
   },
-  "waitingToSync": "{count, plural, =1{1 change is saved on this phone. It will be sent when you're online.} other{{count} changes are saved on this phone. They will be sent when you're online.}}",
   "offlineBar": "You're offline",
   "savedOffline": "Saved offline",
-  "@waitingToSync": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "autoTimeOutBadge": "Auto time out",
   "autoTimeOutReasonText": "Forgot to time out (auto time out at 12:00 AM)",
   "timeInOpensAt5": "Time in opens at 5:00 AM",
@@ -716,7 +615,6 @@
   "anMeasure": "Show in the chart",
   "anPerDay": "Output per day",
   "anPerWeek": "Output per week",
-  "anWeekOf": "Week of {date}",
   "anNoWork": "No output recorded in this period.",
   "anNextWeek": "What may come next week",
   "anAbout": "About {value}",
@@ -799,9 +697,7 @@
   "anUsual": "Usual per day",
   "anLow": "Low",
   "anNoUsual": "No usual yet",
-  "anOperations": "Output per operation",
   "anBehind": "Behind",
-  "anBefore": "{count} before",
   "repContents": "The file has the summary, employees, operations, payments, every output line and every work day of the period.",
   "repMaking": "Making the file…",
   "repFailed": "The file could not be made. Try again.",
@@ -861,20 +757,6 @@
   "repTimeOut": "Time out",
   "repArchives": "Automatic 3-week archives",
   "repArchivesHelp": "Saved by itself after every 3 full weeks and never changed afterwards. Your records stay in the system.",
-  "repNextArchive": "Next archive: {from} to {to}, saved on {on}.",
-  "@repNextArchive": {
-    "placeholders": {
-      "from": {
-        "type": "Object"
-      },
-      "to": {
-        "type": "Object"
-      },
-      "on": {
-        "type": "Object"
-      }
-    }
-  },
   "repNoArchives": "No archive yet.",
   "colEmployee": "Employee",
   "colJobRole": "Job role",
@@ -888,13 +770,11 @@
   "colPaid": "Paid",
   "filterPeriod": "Period",
   "periodThisWeek": "This week (Mon–Sun)",
-  "periodLastWeek": "Last week",
+  "periodLastWeek": "Last week (Mon–Sun)",
   "periodThisMonth": "This month",
-  "periodLast30": "Last 30 days",
-  "periodCustom": "Choose dates",
   "analyticsTitle": "Analytics",
   "analyticsSubtitle": "How production is going and what to do next.",
-  "reportsSubtitle": "Share the records of any period as PDF or Excel.",
+  "reportsSubtitle": "Share period records as PDF or Excel.",
   "anDoPriceMissing": "Ask the Super Admin to set the price of {style} · {operation}. Lines that can't be paid: {count}.",
   "@anDoPriceMissing": {
     "placeholders": {
@@ -920,7 +800,6 @@
       }
     }
   },
-  "anTapBar": "Tap a bar to see its value.",
   "anSeeAll": "See all ({count})",
   "anShowFewer": "Show fewer",
   "repShareIt": "Share PDF",
@@ -947,6 +826,144 @@
       }
     }
   },
-  "periodTooLong": "Choose at most 366 days.",
-  "anOpenRequests": "Open Requests"
+  "anOpenRequests": "Open Requests",
+  "navInputTab": "Input",
+  "navOutputTab": "Output",
+  "backToOutput": "Back to output",
+  "emptyOutputTitle": "No output recorded yet",
+  "emptyBeforeTimeIn": "Time in to start recording your work.",
+  "emptyRecording": "Add your work as you finish it.",
+  "emptyDaySaved": "This day was saved with no pieces.",
+  "daySavedAt": "Day saved at {time}",
+  "saidTimedIn": "Timed in. You can now add output.",
+  "saidOutputSaved": "Output saved.",
+  "saidOutputUpdated": "Output updated.",
+  "pickerNoStyles": "No styles yet. Ask Dina to add them.",
+  "statusAwaiting": "Awaiting",
+  "workDays": "Work days",
+  "sortBy": "Sort by",
+  "allStatuses": "All statuses",
+  "availableToRequest": "{amount} available to request",
+  "availableWithEarlier": "{amount} available to request, including earlier weeks",
+  "availableAfterPayment": "{amount} can be requested after Dina pays your open request.",
+  "nothingAvailable": "No work days available to request.",
+  "paymentSentTitle": "Payment request sent",
+  "paymentSentBody": "Dina will review your request.",
+  "notifications": "Notifications",
+  "outputUpdated": "Output updated",
+  "outputLineAdded": "Output line added",
+  "outputLineRemoved": "Output line removed",
+  "workday": "Workday",
+  "changedBy": "Changed by",
+  "updatedAt": "Updated at",
+  "seeWorkday": "See this workday",
+  "goBack": "Go back",
+  "newLabel": "New",
+  "profileSubtitleAdmin": "Manage your contact details.",
+  "contactPreferences": "Contact & preferences",
+  "contactDetails": "Contact details",
+  "workLocation": "Work location",
+  "chooseLanguage": "Choose language",
+  "confirmNewPassword": "Confirm new password",
+  "savePassword": "Save password",
+  "selectAll": "Select all",
+  "unselectAll": "Unselect all",
+  "selectedCount": "{count} selected",
+  "deleteLabel": "Delete",
+  "deleteNoticesTitle": "{count, plural, =1{Delete this notification?} other{Delete {count} notifications?}}",
+  "deleteNoticesBody": "This only clears your list. Your output stays the same.",
+  "noticesDeleted": "{count, plural, =1{1 notification deleted.} other{{count} notifications deleted.}}",
+  "noticesNotDeleted": "Not deleted. Check your internet and try again.",
+  "noRecentPayments": "No payments in the last {days} days.",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteNoticesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@noticesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@noRecentPayments": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@historySubtitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsPaidSubtitle": "Completed payments of the last {days} days, newest first.",
+  "reviewedBy": "Reviewed by",
+  "pricedSoFarLabel": "Priced so far",
+  "paidForDay": "Paid output for this day",
+  "addMissingTitle": "Add missing output",
+  "clearFilters": "Clear filters",
+  "employeeProfile": "Employee profile",
+  "estimatedOutput": "Estimated output",
+  "noOperations": "No operations recorded.",
+  "allowAgainTitle": "Allow time in again?",
+  "allowAgainBody": "{name} can time in once more today. For testing only.",
+  "allowAgainConfirm": "Allow time in",
+  "anNoPrevious": "No previous period data",
+  "anNoOutput": "No output recorded",
+  "anStyles": "Styles",
+  "anStyleNoOutput": "No output in this period",
+  "anOperationCount": "{count, plural, =1{1 operation} other{{count} operations}}",
+  "anNoOperations": "No operations recorded in this period.",
+  "anIdle": "Operations without output",
+  "repNextTitle": "Next archive",
+  "repNextDates": "{from} – {to} · Will be saved on {on}",
+  "@anOperationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@repNextDates": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "on": {
+        "type": "Object"
+      }
+    }
+  },
+  "paidHistoryNote": "Payments of the last {days} days.",
+  "@requestsPaidSubtitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@paidHistoryNote": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

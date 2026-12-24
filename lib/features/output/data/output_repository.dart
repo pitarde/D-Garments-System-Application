@@ -100,6 +100,9 @@ abstract class OutputRepository {
   });
   Future<void> requestPayment();
   Future<void> markNoticesRead();
+
+  /// Removes these notifications from the employee's own list.
+  Future<void> deleteNotices(List<String> ids);
 }
 
 /// One repository per signed-in person (Ken's M4-09 security rule): its
@@ -167,6 +170,7 @@ WorkDay dayFromJson(
       originalPieces: l['original_pieces'] as int?,
       originalLabel: l['original_label'] as String?,
       addedInReview: l['added_in_review'] as bool? ?? false,
+      price: (rate: _num(l['rate'])),
     );
     (l['removed'] == true ? removed : entries).add(e);
   }
@@ -235,7 +239,7 @@ OutputSnapshot employeeSnapshotFromJson(Map<String, dynamic> j) {
   return OutputSnapshot(
     today: _date(j['today']),
     pickable: pickable,
-    catalog: pickable.merge(OutputCatalog(rates)),
+    catalog: OutputCatalog(rates).merge(pickable), // today's price wins
     days: days,
     requests: requests,
     notices: notices,
@@ -410,6 +414,10 @@ class SupabaseOutputRepository implements OutputRepository {
   @override
   Future<void> markNoticesRead() =>
       _call(() => _db.rpc('mark_my_notices_read'));
+
+  @override
+  Future<void> deleteNotices(List<String> ids) =>
+      _call(() => _db.rpc('delete_my_notices', params: {'p_ids': ids}));
 }
 
 // ================================ Sample (tests) =================================
@@ -616,6 +624,12 @@ class SampleOutputRepository implements OutputRepository {
   }
 
   @override
+  Future<void> deleteNotices(List<String> ids) async {
+    await _wait();
+    _notices.removeWhere((n) => ids.contains(n.id));
+  }
+
+  @override
   Future<void> markNoticesRead() async {
     await _wait();
     for (var i = 0; i < _notices.length; i++) {
@@ -686,6 +700,18 @@ class SampleOutputRepository implements OutputRepository {
       }
     }
   }
+
+  /// SAMPLE: one more notification about the day before yesterday.
+  void addSampleNotice(NoticeKind kind) => _notices.insert(
+    0,
+    OutputNotice(
+      id: 'sample-${_notices.length}',
+      kind: kind,
+      workDate: _today.subtract(const Duration(days: 2)),
+      by: 'Dina Pitarde',
+      at: clock(),
+    ),
+  );
 
   /// SAMPLE days and payments. Three recent days are recorded but not
   /// requested yet, so Request payment can be tried.

@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
@@ -19,14 +21,17 @@ import '../widgets/insight_widgets.dart';
 /// Module 6 – Reports: any period as PDF or Excel through the phone's share
 /// window, and the automatic 3-weekly archives. Read only.
 class ReportsScreen extends ConsumerStatefulWidget {
-  const ReportsScreen({super.key});
+  const ReportsScreen({super.key, required this.period});
+
+  /// The period Analytics shows; changing it here stays here.
+  final PeriodChoice period;
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
 }
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
-  late PeriodChoice _period = thisWeek(ref.read(clockProvider)());
+  late PeriodChoice _period = widget.period;
 
   /// The file being made ("main-pdf", an archive's id + "-xlsx"…).
   String? _busy;
@@ -111,7 +116,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           Text(
             '${file.format(x.from)} – ${file.format(x.to)}',
-            style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            style: t.titleSmall?.copyWith(
+              color: Brand.navy,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           Text(
             '${l10n.piecesCount(x.pieces)} · ${formatPeso(x.amount)}',
@@ -125,96 +133,103 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       );
     }
 
-    return ScreenFrame(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      title: l10n.navReports,
-      subtitle: l10n.reportsSubtitle,
-      primary: MainButton(
-        label: l10n.repShareIt,
-        busy: _busy == 'main-pdf',
-        onPressed: () => _share('main', current, pdf: true),
-      ),
-      secondary: [
-        OutlinedButton(
-          onPressed: _busy != null
-              ? null
-              : () => _share('main', current, pdf: false),
-          child: Text(
-            _busy == 'main-xlsx' ? l10n.repMaking : l10n.repShareExcel,
-          ),
+    return Theme(
+      data: redesignTheme(Theme.of(context), buttonHeight: 52),
+      child: ScreenFrame(
+        redesigned: true,
+        actionsBar: true,
+        appBar: const BrandBar(back: true),
+        title: l10n.navReports,
+        subtitle: l10n.reportsSubtitle,
+        primary: MainButton(
+          label: l10n.repShareIt,
+          busy: _busy == 'main-pdf',
+          onPressed: () => _share('main', current, pdf: true),
         ),
-      ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PeriodPicker(
-            value: _period,
-            onChanged: (p) => setState(() => _period = p),
-          ),
-          const SizedBox(height: 12),
-          LoadedPart(
-            value: report,
-            label: l10n.navReports,
-            onRetry: () => ref.invalidate(data),
-            builder: (r) {
-              num n(String k) => (r.summary[k] as num?) ?? 0;
-              return MetricGrid([
-                (
-                  label: l10n.repEmployees,
-                  value: wholeText(n('workers')),
-                  note: null,
-                ),
-                (
-                  label: l10n.colPieces,
-                  value: wholeText(n('pieces')),
-                  note: null,
-                ),
-                (
-                  label: l10n.anWorkValue,
-                  value: formatPeso(n('amount').toDouble()),
-                  note: null,
-                ),
-                (
-                  label: l10n.colPaid,
-                  value: formatPeso(n('paid').toDouble()),
-                  note: null,
-                ),
-              ]);
-            },
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.repContents, style: small),
-          const SizedBox(height: 20),
-          SectionHeading(l10n.repArchives),
-          const SizedBox(height: 4),
-          Text(l10n.repArchivesHelp, style: small),
-          const SizedBox(height: 8),
-          LoadedPart(
-            value: ref.watch(archives),
-            label: l10n.repArchives,
-            onRetry: () => ref.invalidate(archives),
-            builder: (list) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NoticeBox(
-                  list.nextFrom == null
-                      ? l10n.repNoArchives
-                      : l10n.repNextArchive(
-                          formatDay(context, list.nextFrom!),
-                          formatDay(context, list.nextTo!),
-                          formatDay(context, list.nextOn!),
-                        ),
-                ),
-                if (list.archives.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  LineList(
-                    children: [for (final x in list.archives) archiveLine(x)],
-                  ),
-                ],
-              ],
+        secondary: [
+          OutlinedButton(
+            onPressed: _busy != null
+                ? null
+                : () => _share('main', current, pdf: false),
+            child: Text(
+              _busy == 'main-xlsx' ? l10n.repMaking : l10n.repShareExcel,
             ),
           ),
         ],
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PeriodPicker(
+              value: _period,
+              onChanged: (p) => setState(() => _period = p),
+            ),
+            const SizedBox(height: 12),
+            LoadedPart(
+              value: report,
+              label: l10n.navReports,
+              onRetry: () => ref.invalidate(data),
+              builder: (r) {
+                num n(String k) => (r.summary[k] as num?) ?? 0;
+                return MetricGrid([
+                  (
+                    label: l10n.repEmployees,
+                    value: wholeText(n('workers')),
+                    note: null,
+                  ),
+                  (
+                    label: l10n.colPieces,
+                    value: wholeText(n('pieces')),
+                    note: null,
+                  ),
+                  (
+                    label: l10n.anWorkValue,
+                    value: formatPeso(n('amount').toDouble()),
+                    note: null,
+                  ),
+                  (
+                    label: l10n.colPaid,
+                    value: formatPeso(n('paid').toDouble()),
+                    note: null,
+                  ),
+                ]);
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.repContents, style: small),
+            const SizedBox(height: 20),
+            SectionHeading(l10n.repArchives),
+            const SizedBox(height: 4),
+            Text(l10n.repArchivesHelp, style: small),
+            const SizedBox(height: 8),
+            LoadedPart(
+              value: ref.watch(archives),
+              label: l10n.repArchives,
+              onRetry: () => ref.invalidate(archives),
+              builder: (list) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (list.nextFrom == null)
+                    InfoNote(l10n.repNoArchives)
+                  else
+                    InfoNote(
+                      l10n.repNextDates(
+                        formatDay(context, list.nextFrom!),
+                        formatDay(context, list.nextTo!),
+                        formatDay(context, list.nextOn!),
+                      ),
+                      title: l10n.repNextTitle,
+                    ),
+                  if (list.archives.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    LineList(
+                      children: [for (final x in list.archives) archiveLine(x)],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

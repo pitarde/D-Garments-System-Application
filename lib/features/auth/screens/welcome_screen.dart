@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -15,11 +16,10 @@ import 'forgot_password_screen.dart';
 import 'request_status_screen.dart';
 import 'signup_screen.dart';
 
-/// The only signed-out screen (Ken, 2026-12-17), laid out like the
-/// KinetixFSL login Ken sent as a reference: big centred title, subtitle,
-/// centred logo, Email + Password, "Use a saved login" / "Forgot password?",
-/// the filled Log in button, "or continue with" Google (the quick way), then
-/// "Don't have an account? Sign up". No guest mode (confirmed rule).
+/// The login screen (redesign 2026-12-22, GPT's "Login Preview v2"): cream
+/// header with the logo, then Email + Password, "Use a saved login" /
+/// "Forgot password?", Log in, the round Google button and "Don't have an
+/// account? Sign up". No guest mode (confirmed rule).
 /// Any [notice] is shown as a pop-up: a short bar for "canceled", a dialog
 /// for the rest. Wrong password etc. show inline so the typed Gmail stays.
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -213,44 +213,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    // --- pieces -----------------------------------------------------------
-    Widget heading({required bool compact}) => Column(
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            hasRecent ? l10n.welcomeBackTitle : l10n.welcomeTitle,
-            textAlign: TextAlign.center,
-            style:
-                (compact
-                        ? theme.textTheme.headlineMedium
-                        : theme.textTheme.displaySmall)
-                    ?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w900,
-                    ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.welcomeSubtitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-
-    Widget fieldLabel(String text) => Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 6),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: scheme.primary,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+    final linkStyle = TextButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
     );
 
     final form = Form(
@@ -259,7 +224,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            fieldLabel(l10n.emailLabel),
             TextFormField(
               controller: _email,
               maxLength: FieldLimits.email,
@@ -269,7 +233,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               autofillHints: const [AutofillHints.email],
               autocorrect: false,
               decoration: InputDecoration(
-                hintText: l10n.emailHint,
+                labelText: l10n.emailLabel,
                 prefixIcon: const Icon(Icons.mail_outline),
               ),
               onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
@@ -279,8 +243,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 return SignupRules.gmail.hasMatch(t) ? null : l10n.gmailInvalid;
               },
             ),
-            const SizedBox(height: 16),
-            fieldLabel(l10n.passwordLabel),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _password,
               maxLength: FieldLimits.password,
@@ -290,7 +253,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
               decoration: InputDecoration(
-                hintText: l10n.passwordHint,
+                labelText: l10n.passwordLabel,
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   tooltip: _hidePassword
@@ -309,7 +272,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               validator: (v) =>
                   (v ?? '').isEmpty ? l10n.passwordRequired : null,
             ),
-            const SizedBox(height: 4),
             Wrap(
               alignment: hasRecent
                   ? WrapAlignment.spaceBetween
@@ -317,14 +279,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               children: [
                 if (hasRecent)
                   TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
+                    style: linkStyle,
                     onPressed: _busy ? null : _pickSavedLogin,
                     child: Text(l10n.useSavedLogin),
                   ),
                 TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  style: linkStyle,
                   onPressed: _busy ? null : _openReset,
                   child: Text(l10n.forgotPassword),
                 ),
@@ -335,7 +295,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               NoticeBox(errorText(l10n, _error!), kind: BadgeKind.error),
               const SizedBox(height: 8),
             ],
-            const SizedBox(height: 8),
             MainButton(
               label: l10n.login,
               busy: _busy,
@@ -368,26 +327,27 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             const Expanded(child: Divider()),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         _GoogleButton(
           label: l10n.signInWithGoogle,
           busy: _googleBusy,
           onPressed: _busy || _googleBusy ? null : _googleSignIn,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
+        const Divider(height: 1),
+        const SizedBox(height: 4),
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l10n.noAccountYet, style: theme.textTheme.bodyLarge),
+            Text(l10n.noAccountYet, style: TextStyle(color: Brand.muted)),
             TextButton(
               onPressed: _openSignup,
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: scheme.secondary,
-                textStyle: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                foregroundColor: Brand.tealText,
+                textStyle: const TextStyle(fontWeight: FontWeight.w700),
               ),
               child: Text(l10n.signUp),
             ),
@@ -410,105 +370,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ],
     );
 
-    Widget capped(Widget child) => Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-        child: child,
-      ),
-    );
-
-    // --- layout -----------------------------------------------------------
-    // Pure white page so the logo blends in; the Email and Password boxes
-    // are dirty white so they still stand out (Ken, 2026-12-17).
-    final page = Theme.of(context);
-    return Theme(
-      data: page.copyWith(
-        scaffoldBackgroundColor: Colors.white,
-        inputDecorationTheme: page.inputDecorationTheme.copyWith(
-          fillColor: Brand.fieldFill,
-        ),
-      ),
-      child: Scaffold(
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final landscape = c.maxWidth > c.maxHeight && c.maxWidth >= 560;
-              const language = Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: EdgeInsets.only(right: 4),
-                  child: LanguageMenu(),
-                ),
-              );
-              if (landscape) {
-                // Two panes: welcome + logo on the left, the sign-in form on the right.
-                return Row(
-                  children: [
-                    SizedBox(
-                      width: c.maxWidth * 0.40,
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
-                          child: Column(
-                            children: [
-                              heading(compact: true),
-                              const SizedBox(height: 16),
-                              AppLogo(height: math.min(88, c.maxHeight * 0.28)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          language,
-                          Expanded(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 20, 16),
-                              child: capped(
-                                Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [form, rest],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return Column(
-                children: [
-                  language,
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                      child: capped(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            heading(compact: false),
-                            // More room above and below the logo (Ken, 2026-12-17).
-                            const SizedBox(height: 32),
-                            const Center(child: AppLogo(height: 72)),
-                            const SizedBox(height: 32),
-                            form,
-                            rest,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+    return AuthFrame(
+      title: l10n.login,
+      subtitle: l10n.loginSubtitle,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [form, rest],
       ),
     );
   }
@@ -519,8 +386,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 }
 
-/// "Sign in with Google": white rounded button with Google's "G", like the
-/// reference. The quick way in; Log in (password) is the filled main button.
+/// "Sign in with Google": round white button with Google's "G". The label is
+/// its tooltip and what screen readers say. The quick way in; Log in
+/// (password) is the filled main button.
 class _GoogleButton extends StatelessWidget {
   const _GoogleButton({
     required this.label,
@@ -530,47 +398,38 @@ class _GoogleButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Signing in with Google: a spinner instead of the label, button stays white.
+  /// Signing in with Google: a spinner instead of the G, button stays white.
   final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
-        shape: const StadiumBorder(),
-        side: const BorderSide(
-          color: Brand.border,
-        ), // same soft grey as the text fields
-        backgroundColor: Colors.white,
-        disabledBackgroundColor: Colors.white,
-        foregroundColor: Theme.of(context).colorScheme.primary,
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-      ),
-      onPressed: onPressed,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        child: busy
-            ? SizedBox.square(
-                key: const ValueKey('google-busy'),
-                dimension: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  semanticsLabel: label,
-                ),
-              )
-            : Row(
-                key: const ValueKey('google-label'),
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox.square(
-                    dimension: 22,
-                    child: CustomPaint(painter: _GoogleGPainter()),
+    return Center(
+      child: IconButton(
+        tooltip: label,
+        style: IconButton.styleFrom(
+          fixedSize: const Size.square(50),
+          backgroundColor: Colors.white,
+          disabledBackgroundColor: Colors.white,
+          side: const BorderSide(color: Brand.line),
+        ),
+        onPressed: onPressed,
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: busy
+              ? SizedBox.square(
+                  key: const ValueKey('google-busy'),
+                  dimension: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    semanticsLabel: label,
                   ),
-                  const SizedBox(width: 12),
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                ],
-              ),
+                )
+              : const SizedBox.square(
+                  key: ValueKey('google-label'),
+                  dimension: 22,
+                  child: CustomPaint(painter: _GoogleGPainter()),
+                ),
+        ),
       ),
     );
   }

@@ -1,25 +1,29 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../data/output_models.dart';
 import '../output_controller.dart';
+import '../widgets/entry_form.dart';
 import '../widgets/output_widgets.dart';
+import '../../../core/widgets/popups.dart';
 
-/// Record Input (Module 2, GPT's "Your Output – Daily Recording" draft):
-/// Time in → Add output (as often as needed, editable) → Time out. Time out
-/// saves and locks the day in the employee's record; asking to be paid is
-/// on the Payment tab (Ken, 2026-12-19).
+/// Record Input (GPT's redesign, 2026-12-22): Time in → Add output (as often
+/// as needed, editable) → Time out. Time out saves and locks the day in the
+/// employee's record; asking to be paid is on Your Output (Ken, 2026-12-19).
 ///
-/// Buttons (HCI rule, one main button per screen): the pinned main button is
-/// the next everyday step – "Time in" before work, then "Add output". "Time
-/// out" ends the day, so it sits apart in the day card as an outlined
-/// button and always asks first (no accidental time out).
-class RecordInputScreen extends ConsumerWidget {
+/// "Time in" fills the action area and shrinks into "Add output" once timed
+/// in; "Time out" ends the day, so it sits in the day card and asks first.
+class RecordInputScreen extends ConsumerStatefulWidget {
   const RecordInputScreen({
     super.key,
     required this.profile,
@@ -28,180 +32,307 @@ class RecordInputScreen extends ConsumerWidget {
   final Profile profile;
   final Widget navigationBar;
 
-  Future<void> _openForm(
-    BuildContext context,
-    WidgetRef ref, {
-    OutputEntry? entry,
-  }) async {
+  @override
+  ConsumerState<RecordInputScreen> createState() => _RecordInputScreenState();
+}
+
+class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
+  /// The person just pressed Time in or Time out: animate that change (not
+  /// the ones that come from loading or from the server).
+  bool _changingDay = false;
+
+  /// The status whose card fades in.
+  DayStatus? _arrived;
+
+  /// The person just saved a line: find it, show it and fade it in.
+  bool _savingLine = false;
+  String? _changedLine;
+  int _changes = 0;
+  final _changedRow = GlobalKey();
+
+  OutputController get _c => ref.read(outputControllerProvider.notifier);
+
+  void _announce(String text) => SemanticsService.sendAnnouncement(
+    View.of(context),
+    text,
+    Directionality.of(context),
+  );
+
+  void _onChange(WorkDay? before, WorkDay now) {
+    if (before == null) return;
+    final l10n = AppLocalizations.of(context);
+    if (_changingDay && before.status != now.status) {
+      _changingDay = false;
+      setState(() => _arrived = now.status);
+      if (now.status == DayStatus.recording) {
+        _announce(l10n.saidTimedIn);
+      } else {
+        // A short toast (Ken, 2026-12-23); screen readers read it too.
+        final time = formatTime(context, now.timeOut!);
+        ref.read(toastProvider.notifier).show((l10n) => l10n.daySavedAt(time));
+      }
+    }
+    if (_savingLine) {
+      final old = {for (final e in before.entries) e.id: (e.label, e.pieces)};
+      for (final e in now.entries) {
+        if (old[e.id] == (e.label, e.pieces)) continue;
+        _savingLine = false;
+        setState(() {
+          _changedLine = e.id;
+          _changes++;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showChangedRow());
+        break;
+      }
+    }
+  }
+
+  /// Scrolls only when the changed line is outside the screen.
+  void _showChangedRow() {
+    final row = _changedRow.currentContext;
+    if (row == null) return;
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      Scrollable.ensureVisible(row, alignmentPolicy: policy);
+    }
+  }
+
+  Future<void> _timeIn() async {
+    _changingDay = true;
+    await _c.timeIn();
+    _changingDay = false;
+  }
+
+  Future<void> _openForm([OutputEntry? entry]) async {
     final s = ref.read(outputControllerProvider);
     final result = await showEntryForm(
       context,
-      catalog: s.pickCatalog(profile.jobRoleName),
+      catalog: s.pickCatalog(widget.profile.jobRoleName),
       entry: entry,
       lastStyle: s.lastStyle,
-      recentStyles: s.recentStyles,
-      recentOperations: s.recentOperations,
     );
-    final c = ref.read(outputControllerProvider.notifier);
+    if (!mounted) return;
     switch (result) {
       case EntrySaved(:final style, :final operation, :final pieces):
-        c.saveEntry(
+        _savingLine = true;
+        final said = AppLocalizations.of(context);
+        final saving = _c.saveEntry(
           id: entry?.id,
           style: style,
           operation: operation,
           pieces: pieces,
         );
+        _announce(
+          entry == null ? said.saidOutputSaved : said.saidOutputUpdated,
+        );
+        await saving;
+        _savingLine = false;
       case EntryDeleted():
-        if (entry != null) c.deleteEntry(entry.id);
+        if (entry != null) await _c.deleteEntry(entry.id);
       case null:
         break;
     }
   }
 
-  Future<void> _timeOut(BuildContext context, WidgetRef ref) async {
+  Future<void> _timeOut() async {
     final day = ref.read(outputControllerProvider).today;
-    final String? reason;
+    String? reason;
     if (day.entries.isEmpty) {
-      reason = await showDialog<String>(
-        context: context,
-        builder: (_) => const _ZeroOutputDialog(),
+      reason = await showRedesignPopup<String>(
+        context,
+        sheet: true,
+        child: const _ZeroOutputSheet(),
       );
       if (reason == null) return;
     } else {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (_) => _TimeOutDialog(day: day),
+      final ok = await showRedesignPopup<bool>(
+        context,
+        sheet: true,
+        child: _TimeOutSheet(day: day),
       );
       if (ok != true) return;
-      reason = null;
     }
-    await ref
-        .read(outputControllerProvider.notifier)
-        .timeOut(zeroReason: reason);
+    if (!mounted) return;
+    _changingDay = true;
+    await _c.timeOut(zeroReason: reason);
+    _changingDay = false;
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
+    final base = Theme.of(context);
+    ref.listen(outputControllerProvider.select((s) => s.today), _onChange);
     final s = ref.watch(outputControllerProvider);
     final day = s.today;
-    final c = ref.read(outputControllerProvider.notifier);
+    final started = day.status != DayStatus.notStarted;
+    final recording = day.status == DayStatus.recording;
     // Ken (M2-20): once Dina pays today's output, Record Input is clear –
     // the paid lines are in History and the balance is 0.
     final paid = day.status == DayStatus.paid;
     final entries = paid ? const <OutputEntry>[] : day.entries;
+    final animate = _arrived == day.status;
 
-    final Widget? primary = day.status == DayStatus.notStarted
-        ? MainButton(
-            // Before 5:00 AM the button says when Time in opens (Ken).
-            label: c.timeInOpen ? l10n.timeIn : l10n.timeInOpensAt5,
-            busy: s.loading,
-            onPressed: c.timeIn,
-          )
-        : null;
-    // Add output: a round plus button (Ken, 2026-12-19).
-    final Widget? addButton = day.status == DayStatus.recording
-        ? RoundActionButton(
-            icon: Icons.add,
-            tooltip: l10n.addOutput,
-            onPressed: s.submitting ? null : () => _openForm(context, ref),
-          )
-        : null;
-
-    final hint = switch (day.status) {
-      DayStatus.notStarted => l10n.recordStartHint,
-      DayStatus.recording => l10n.recordingHint,
+    final note = switch (day.status) {
+      DayStatus.notStarted || DayStatus.recording => null,
       DayStatus.paid => l10n.dayPaidHint,
       _ => l10n.daySubmittedHint,
     };
 
     return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        leading: const Padding(
-          padding: EdgeInsets.all(8),
-          child: AppLogo(height: 32),
-        ),
+      redesigned: true,
+      appBar: BrandBar(
         // Dina's changes (real time) – also here (Ken, 2026-12-20).
-        actions: [NoticesButton(count: s.unreadNotices)],
+        action: NoticesButton(count: s.unreadNotices, round: true),
       ),
-      bottomNavigationBar: navigationBar,
+      bottomNavigationBar: widget.navigationBar,
       header: Text(
-        l10n.homeHello(profile.fullName),
-        style: t.bodyMedium?.copyWith(color: Brand.muted),
+        l10n.homeHello(widget.profile.fullName),
+        style: const TextStyle(
+          color: Brand.muted,
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       title: l10n.navRecordInput,
       subtitle: l10n.todayDate(formatDay(context, day.date)),
-      primary: primary,
-      floatingActionButton: addButton,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LoadProblem(show: s.loadError, onRetry: c.refresh),
-          _DayCard(
-            day: day,
-            submitting: s.submitting,
-            onTimeOut: () => _timeOut(context, ref),
-          ),
-          // Saved on the phone, sent when the internet is back (offline).
-          if (s.pendingCount > 0) ...[
-            const SizedBox(height: 12),
-            NoticeBox(
-              l10n.waitingToSync(s.pendingCount),
-              icon: Icons.cloud_upload_outlined,
+      primary: started && !recording
+          ? null
+          : Theme(
+              data: redesignTheme(base, buttonHeight: 52),
+              child: _DayAction(
+                recording: recording,
+                animate: animate,
+                // Before 5:00 AM the button says when Time in opens (Ken).
+                timeInLabel: _c.timeInOpen ? l10n.timeIn : l10n.timeInOpensAt5,
+                busy: s.loading,
+                onTimeIn: _timeIn,
+                onAdd: s.submitting ? null : _openForm,
+              ),
             ),
-          ],
-          if (day.status != DayStatus.notStarted &&
-              day.status != DayStatus.recording) ...[
-            const SizedBox(height: 12),
-            NoticeBox(
-              paid
-                  ? l10n.todayPaidNote
-                  : day.entries.isEmpty
-                  ? '${l10n.submittedZeroReceipt(formatTime(context, day.timeOut!))}\n${l10n.zeroReasonLabel}: ${zeroReasonText(l10n, day.zeroReason ?? '')}'
-                  : l10n.submittedReceipt(formatTime(context, day.timeOut!)),
-              kind: BadgeKind.ok,
+      body: Theme(
+        data: redesignTheme(base),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LoadProblem(show: s.loadError, onRetry: _c.refresh),
+            RiseIn(
+              key: ValueKey(('card', day.status)),
+              play: animate,
+              child: _DayCard(
+                day: day,
+                onTimeOut: s.submitting ? null : _timeOut,
+              ),
             ),
-          ],
-          const SizedBox(height: 20),
-          SectionHeading(
-            l10n.todaysOutput,
-            trailing: l10n.entryCount(entries.length),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            if (paid) ...[
+              const SizedBox(height: 10),
+              NoticeBox(l10n.todayPaidNote, kind: BadgeKind.ok),
+            ],
+            const SizedBox(height: 22),
+            SectionHeading(
+              l10n.todaysOutput,
+              trailing: l10n.entryCount(entries.length),
+            ),
+            const SizedBox(height: 9),
+            _WhiteCard(
               child: entries.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      child: Text(
-                        l10n.noOutputYet,
-                        textAlign: TextAlign.center,
-                        style: t.bodyMedium?.copyWith(color: Brand.muted),
-                      ),
-                    )
+                  ? _NoOutput(status: day.status)
                   : Column(
                       children: [
                         for (final (i, e) in entries.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          EntryTile(
-                            entry: e,
-                            onEdit: day.isEditable && !s.submitting
-                                ? () => _openForm(context, ref, entry: e)
-                                : null,
-                          ),
+                          if (i > 0)
+                            const Divider(height: 1, color: Brand.line),
+                          _row(e, recording && !s.submitting),
                         ],
                       ],
                     ),
             ),
+            if (note != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                note,
+                style: base.textTheme.bodySmall?.copyWith(color: Brand.muted),
+              ),
+            ],
+            if (s.isSample) ...[
+              const SizedBox(height: 16),
+              NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(OutputEntry e, bool canEdit) {
+    final changed = e.id == _changedLine;
+    final row = RiseIn(
+      key: ValueKey((e.id, changed ? _changes : 0)),
+      play: changed,
+      distance: 8,
+      from: 0,
+      duration: const Duration(milliseconds: 300),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(14, 4, canEdit ? 10 : 14, 4),
+        child: EntryTile(entry: e, onEdit: canEdit ? () => _openForm(e) : null),
+      ),
+    );
+    return changed ? KeyedSubtree(key: _changedRow, child: row) : row;
+  }
+}
+
+/// White card of the redesign: thin line, 16 dp corners.
+class _WhiteCard extends StatelessWidget {
+  const _WhiteCard({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Brand.line),
+    ),
+    child: child,
+  );
+}
+
+class _NoOutput extends StatelessWidget {
+  const _NoOutput({required this.status});
+  final DayStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final detail = switch (status) {
+      DayStatus.notStarted => l10n.emptyBeforeTimeIn,
+      DayStatus.recording => l10n.emptyRecording,
+      DayStatus.paid => null, // the green note says where it went
+      _ => l10n.emptyDaySaved,
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 24),
+      child: Column(
+        children: [
+          Text(
+            l10n.emptyOutputTitle,
+            textAlign: TextAlign.center,
+            style: t.titleSmall?.copyWith(
+              color: Brand.navy,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const SizedBox(height: 10),
-          Text(hint, style: t.bodySmall?.copyWith(color: Brand.muted)),
-          if (s.isSample) ...[
-            const SizedBox(height: 16),
-            NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),
+          if (detail != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: t.bodyMedium?.copyWith(color: Brand.muted),
+            ),
           ],
         ],
       ),
@@ -210,20 +341,18 @@ class RecordInputScreen extends ConsumerWidget {
 }
 
 /// Today's session: state, status badge, times and the Time out button.
+/// Soft blue until the day is saved, then white.
 class _DayCard extends StatelessWidget {
-  const _DayCard({
-    required this.day,
-    required this.submitting,
-    required this.onTimeOut,
-  });
+  const _DayCard({required this.day, required this.onTimeOut});
   final WorkDay day;
-  final bool submitting;
-  final VoidCallback onTimeOut;
+  final VoidCallback? onTimeOut;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
+    final open =
+        day.status == DayStatus.notStarted || day.status == DayStatus.recording;
     final title = switch (day.status) {
       DayStatus.notStarted => l10n.notTimedIn,
       DayStatus.recording => l10n.recordingToday,
@@ -237,185 +366,297 @@ class _DayCard extends StatelessWidget {
         formatTime(context, day.timeOut!),
       ),
     };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                  ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: open ? Brand.softBlue : Colors.white,
+        border: Border.all(color: open ? Brand.softBlueLine : Brand.line),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The badge moves under the title when both don't fit.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Text(
+                title,
+                style: t.titleMedium?.copyWith(
+                  color: Brand.navy,
+                  fontWeight: FontWeight.w800,
                 ),
-                DayStatusBadge(day.status),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.schedule, size: 18, color: Brand.muted),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    times,
-                    style: t.bodyMedium?.copyWith(color: Brand.muted),
-                  ),
+              ),
+              DayStatusBadge(day.status),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.schedule, size: 18, color: Brand.muted),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  times,
+                  style: t.bodyMedium?.copyWith(color: Brand.muted),
                 ),
-              ],
-            ),
-            if (day.status == DayStatus.recording) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: submitting
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2.2),
-                      )
-                    : const Icon(Icons.logout),
-                label: Text(l10n.timeOutSubmit),
-                onPressed: submitting ? null : onTimeOut,
               ),
             ],
+          ),
+          if (day.status == DayStatus.recording) ...[
+            const SizedBox(height: 14),
+            FilledButton(onPressed: onTimeOut, child: Text(l10n.timeOutSubmit)),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Summary of the day before it is sent (Keep working | Time out & submit).
-/// How many outputs the Time out pop-up shows before it scrolls (Ken: 10),
-/// and the height of one output row.
-const _visibleOutputs = 10;
-const _outputRowHeight = 54.0;
+/// "Time in" across the action area; after a successful Time in it shrinks
+/// toward its right edge into "+ Add output" (300 ms) while the new label
+/// fades in and rises 5 dp (75 ms later).
+class _DayAction extends StatefulWidget {
+  const _DayAction({
+    required this.recording,
+    required this.animate,
+    required this.timeInLabel,
+    required this.busy,
+    required this.onTimeIn,
+    required this.onAdd,
+  });
+  final bool recording, animate, busy;
+  final String timeInLabel;
+  final VoidCallback onTimeIn;
+  final VoidCallback? onAdd;
 
-class _TimeOutDialog extends StatelessWidget {
-  const _TimeOutDialog({required this.day});
+  @override
+  State<_DayAction> createState() => _DayActionState();
+}
+
+class _DayActionState extends State<_DayAction>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 375),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_DayAction old) {
+    super.didUpdateWidget(old);
+    if (widget.recording &&
+        !old.recording &&
+        widget.animate &&
+        !noMotion(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.recording) {
+      return MainButton(
+        label: widget.timeInLabel,
+        busy: widget.busy,
+        onPressed: widget.onTimeIn,
+      );
+    }
+    final label = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.add, size: 20),
+        const SizedBox(width: 6),
+        Flexible(child: Text(AppLocalizations.of(context).addOutput)),
+      ],
+    );
+    return Align(
+      alignment: Alignment.centerRight,
+      heightFactor: 1,
+      child: AnimatedBuilder(
+        animation: _c,
+        child: label,
+        builder: (_, label) {
+          final text = const Interval(
+            .2,
+            1,
+            curve: kPopCurve,
+          ).transform(_c.value).clamp(0.0, 1.0);
+          return _ShrinkToFit(
+            progress: const Interval(
+              0,
+              .8,
+              curve: kPopCurve,
+            ).transform(_c.value).clamp(0.0, 1.0),
+            child: FilledButton(
+              style: compactActionStyle,
+              onPressed: widget.onAdd,
+              child: Opacity(
+                opacity: text,
+                child: Transform.translate(
+                  offset: Offset(0, 5 * (1 - text)),
+                  child: label,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// As wide as allowed at [progress] 0, as wide as its child needs at 1.
+class _ShrinkToFit extends SingleChildRenderObjectWidget {
+  const _ShrinkToFit({required this.progress, required super.child});
+  final double progress;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderShrinkToFit(progress);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderShrinkToFit box) =>
+      box.progress = progress;
+}
+
+class _RenderShrinkToFit extends RenderProxyBox {
+  _RenderShrinkToFit(this._progress);
+  double _progress;
+  set progress(double v) {
+    if (v == _progress) return;
+    _progress = v;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _inner(BoxConstraints c) {
+    final needed = child!.getMaxIntrinsicWidth(double.infinity);
+    final width = needed >= c.maxWidth
+        ? c.maxWidth
+        : lerpDouble(c.maxWidth, needed, _progress)!;
+    return c.tighten(width: width);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child!.getDryLayout(_inner(constraints));
+
+  @override
+  void performLayout() {
+    child!.layout(_inner(constraints), parentUsesSize: true);
+    size = child!.size;
+  }
+}
+
+/// The Time out sheet is always the same size (Ken, 2026-12-23): room for
+/// about five outputs, however many there are; more scroll.
+const _outputsHeight = 270.0;
+
+/// Summary of the day before it is saved (Keep working | Time out).
+class _TimeOutSheet extends StatefulWidget {
+  const _TimeOutSheet({required this.day});
   final WorkDay day;
+
+  @override
+  State<_TimeOutSheet> createState() => _TimeOutSheetState();
+}
+
+class _TimeOutSheetState extends State<_TimeOutSheet> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: kContentMaxWidth,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final day = widget.day;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PopupHeader(l10n.timeOutTitle, sheet: true),
+          const SizedBox(height: 4),
+          Text(
+            l10n.timeOutBody,
+            style: t.bodyMedium?.copyWith(color: Brand.muted),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.entryCount(day.entries.length),
+            style: t.labelLarge?.copyWith(color: Brand.muted),
+          ),
+          // On a phone held sideways it gets smaller to fit.
+          Flexible(
+            child: SizedBox(
+              height: _outputsHeight,
+              child: Scrollbar(
+                controller: _scroll,
+                thumbVisibility: true,
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.only(right: 12),
+                  children: [for (final e in day.entries) EntryTile(entry: e)],
+                ),
+              ),
+            ),
+          ),
+          const Divider(color: Brand.line),
+          Row(
             children: [
-              Semantics(
-                header: true,
+              Expanded(
                 child: Text(
-                  l10n.timeOutTitle,
-                  style: t.titleLarge?.copyWith(
-                    color: Brand.navy,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  l10n.totalLabel,
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(l10n.timeOutBody, style: t.bodyMedium),
-              const SizedBox(height: 8),
               Text(
-                l10n.entryCount(day.entries.length),
-                style: t.labelLarge?.copyWith(color: Brand.muted),
-              ),
-              // Fixed size (Ken): room for about 10 outputs; more scroll.
-              // On a short screen it gets smaller still and scrolls.
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxHeight: _visibleOutputs * _outputRowHeight,
-                  ),
-                  child: Scrollbar(
-                    thumbVisibility: day.entries.length > _visibleOutputs,
-                    child: ListView(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(right: 8),
-                      children: [
-                        for (final e in day.entries) EntryTile(entry: e),
-                      ],
-                    ),
-                  ),
+                l10n.piecesCount(day.totalPieces),
+                style: t.titleSmall?.copyWith(
+                  color: Brand.navy,
+                  fontWeight: FontWeight.w800,
                 ),
-              ),
-              if (day.entries.length > _visibleOutputs)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    l10n.scrollForMore,
-                    style: t.bodySmall?.copyWith(color: Brand.muted),
-                  ),
-                ),
-              const Divider(),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.totalLabel,
-                      style: t.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    l10n.piecesCount(day.totalPieces),
-                    style: t.titleSmall?.copyWith(
-                      color: Brand.navy,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      autofocus: true,
-                      onPressed: () => Navigator.pop(context, false),
-                      child: Text(l10n.keepWorking),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: Text(l10n.submitShort),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
+          PopupActions(
+            cancelLabel: l10n.keepWorking,
+            label: l10n.timeOutSubmit,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
       ),
     );
   }
 }
 
 /// Zero-output day: a reason is required and goes to Dina (Ken).
-class _ZeroOutputDialog extends StatefulWidget {
-  const _ZeroOutputDialog();
+class _ZeroOutputSheet extends StatefulWidget {
+  const _ZeroOutputSheet();
 
   @override
-  State<_ZeroOutputDialog> createState() => _ZeroOutputDialogState();
+  State<_ZeroOutputSheet> createState() => _ZeroOutputSheetState();
 }
 
-class _ZeroOutputDialogState extends State<_ZeroOutputDialog> {
+class _ZeroOutputSheetState extends State<_ZeroOutputSheet> {
   final _reason = TextEditingController();
-  bool _tried = false;
 
   @override
   void dispose() {
@@ -423,77 +664,56 @@ class _ZeroOutputDialogState extends State<_ZeroOutputDialog> {
     super.dispose();
   }
 
-  void _submit() {
-    if (_reason.text.trim().isEmpty) {
-      setState(() => _tried = true);
-      return;
-    }
-    Navigator.pop(context, _reason.text.trim());
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.zeroTitle,
-                  style: t.titleLarge?.copyWith(
-                    color: Brand.navy,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(l10n.zeroBody, style: t.bodyMedium),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _reason,
-                autofocus: true,
-                minLines: 2,
-                maxLines: 4,
-                maxLength: FieldLimits.reason,
-                buildCounter: nearLimitCounter,
-                onChanged: (_) =>
-                    _tried ? setState(() => _tried = false) : null,
-                decoration: InputDecoration(
-                  labelText: l10n.zeroReasonLabel,
-                  hintText: l10n.zeroReasonHint,
-                  errorText: _tried ? l10n.zeroReasonRequired : null,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n.keepWorking),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _submit,
-                      child: Text(l10n.submitShort),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    final reason = _reason.text.trim();
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PopupHeader(l10n.zeroTitle, sheet: true),
+          const SizedBox(height: 4),
+          Text(
+            l10n.zeroBody,
+            style: t.bodyMedium?.copyWith(color: Brand.muted),
           ),
-        ),
+          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Text(
+              l10n.zeroReasonLabel,
+              style: const TextStyle(
+                color: Brand.navy,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Semantics(
+            label: l10n.zeroReasonLabel,
+            child: TextField(
+              controller: _reason,
+              minLines: 3,
+              maxLines: 4,
+              maxLength: FieldLimits.reason,
+              buildCounter: nearLimitCounter,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(hintText: l10n.zeroReasonHint),
+            ),
+          ),
+          const SizedBox(height: 16),
+          PopupActions(
+            cancelLabel: l10n.keepWorking,
+            label: l10n.submitShort,
+            onPressed: reason.isEmpty
+                ? null
+                : () => Navigator.pop(context, reason),
+          ),
+        ],
       ),
     );
   }

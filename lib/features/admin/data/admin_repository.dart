@@ -577,12 +577,12 @@ class SampleAdminRepository implements AdminRepository {
       ),
     ];
 
-    // Paid history: 12 payments so "See all" can be tried; Ben's newest one
-    // was adjusted after it was paid.
+    // Paid history: 11 recent payments, so "See all" can be tried, and one
+    // older than 10 days. Ben's newest one was adjusted after it was paid.
     final names = ['ben', 'maria', 'ana', 'rhea', 'liza', 'joel'];
     for (var k = 0; k < 12; k++) {
       final who = names[k % names.length];
-      final ago = 3 + k * 2;
+      final ago = k == 11 ? 25 : 3 + k ~/ 2;
       final d = worked(ago, pd, [e('Attach Sleeve', 40 + k), e('Pocket', 20)]);
       var r = AdminRequest(
         id: 'p$k',

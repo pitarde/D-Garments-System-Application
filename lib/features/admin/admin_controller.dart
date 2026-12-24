@@ -47,9 +47,13 @@ class AdminState {
       requests.where((r) => !r.isPaid).toList()
         ..sort((a, b) => a.requestedAt.compareTo(b.requestedAt));
 
-  /// Paid requests, NEWEST payment first.
-  List<AdminRequest> get paid =>
-      requests.where((r) => r.isPaid).toList()
+  /// What was paid in the last [paidHistoryDays] days, NEWEST payment first
+  /// (Ken, 2026-12-23: like the employees' History). Older payments only
+  /// leave the lists; the records stay (portal, reports, Analytics).
+  List<AdminRequest> recentlyPaid(DateTime today) =>
+      requests
+          .where((r) => r.isPaid && inPaidHistory(r.paidAt!, today))
+          .toList()
         ..sort((a, b) => b.paidAt!.compareTo(a.paidAt!));
 
   AdminRequest? openRequestOf(String employeeId) {
@@ -59,8 +63,8 @@ class AdminState {
     return null;
   }
 
-  List<AdminRequest> paidOf(String employeeId) =>
-      paid.where((r) => r.employeeId == employeeId).toList();
+  List<AdminRequest> recentlyPaidOf(String employeeId, DateTime today) =>
+      recentlyPaid(today).where((r) => r.employeeId == employeeId).toList();
 
   AdminState copyWith({
     List<AdminEmployee>? employees,
