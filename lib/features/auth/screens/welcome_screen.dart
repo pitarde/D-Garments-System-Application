@@ -9,6 +9,7 @@ import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../legal/legal_page.dart';
 import '../auth_controller.dart';
 import '../data/device_store.dart';
 import '../data/models.dart';
@@ -367,6 +368,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             color: scheme.onSurfaceVariant,
           ),
         ),
+        const LegalNotice(),
       ],
     );
 

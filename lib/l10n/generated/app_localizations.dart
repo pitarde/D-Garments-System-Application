@@ -1655,12 +1655,6 @@ abstract class AppLocalizations {
   /// **'Operations recorded'**
   String get operationsRecorded;
 
-  /// No description provided for @ratePerPiece.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate / piece'**
-  String get ratePerPiece;
-
   /// No description provided for @lineActions.
   ///
   /// In en, this message translates to:
@@ -2667,6 +2661,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get showFewer;
+
+  /// No description provided for @legalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and Privacy'**
+  String get legalTitle;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String legalUpdated(Object date);
+
+  /// No description provided for @legalSignup.
+  ///
+  /// In en, this message translates to:
+  /// **'By sending this request, you agree to the'**
+  String get legalSignup;
+
+  /// No description provided for @legalFirstUse.
+  ///
+  /// In en, this message translates to:
+  /// **'By using the app, you agree to the'**
+  String get legalFirstUse;
 
   /// No description provided for @loggingIn.
   ///

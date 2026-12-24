@@ -73,6 +73,7 @@ class DayStatusBadge extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return StatusBadge(
       dayStatusText(l10n, status, short: short),
+      blinking: status == DayStatus.recording,
       kind: switch (status) {
         DayStatus.notStarted => BadgeKind.info,
         DayStatus.recording => BadgeKind.error, // red = recording now
@@ -116,11 +117,10 @@ class SectionHeading extends StatelessWidget {
 
 // ----------------------------------------------------------- entry tile
 
-/// One recorded entry: operation, style, pieces; Edit while open.
+/// One recorded entry in the Time out sheet: operation, style, pieces.
 class EntryTile extends StatelessWidget {
-  const EntryTile({super.key, required this.entry, this.onEdit});
+  const EntryTile({super.key, required this.entry});
   final OutputEntry entry;
-  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -152,18 +152,6 @@ class EntryTile extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          if (onEdit != null)
-            TextButton(
-              onPressed: onEdit,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(56, 48),
-                foregroundColor: Brand.tealInk,
-              ),
-              child: Text(
-                l10n.editEntry,
-                semanticsLabel: '${l10n.editEntry} ${entry.operation}',
-              ),
-            ),
         ],
       ),
     );
@@ -181,61 +169,113 @@ List<String> reviewNotes(AppLocalizations l10n, OutputEntry e) => [
   if (e.wasCorrected) l10n.correctedFrom('${e.originalPieces}', '${e.pieces}'),
 ];
 
-/// Operation | Pieces | Rate | Amount, with a Total row. A missing rate
-/// shows "Pending" – never a made-up amount.
+/// Column titles of the navy tables: bigger than the rows (Ken, 2026-12-24).
+const tableTitleStyle = TextStyle(
+  color: Colors.white,
+  fontSize: 15,
+  height: 1.3,
+  fontWeight: FontWeight.w700,
+);
+
+/// The sky blue box behind a Total under or over a list, like the Recording
+/// today card (Ken, 2026-12-24).
+class TotalBox extends StatelessWidget {
+  const TotalBox({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: Brand.softBlue,
+      border: Border.all(color: Brand.softBlueLine),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: child,
+  );
+}
+
+/// The output of a day as a table, like today's output on Record Input (Ken,
+/// 2026-12-24): navy heading, bold text, every column left-aligned. Operation
+/// (with its style) | Pieces | Rate | Amount and, for the employee, a Total
+/// row. A missing rate shows "Pending" – never a made-up amount.
 class EarningsTable extends StatelessWidget {
   const EarningsTable({
     super.key,
     required this.entries,
     required this.catalog,
+    this.showTotal = true,
+    this.menuOf,
   });
   final List<OutputEntry> entries;
   final OutputCatalog catalog;
+
+  /// Off for Dina: her pop-up has the total above the table.
+  final bool showTotal;
+
+  /// Dina's ⋯ menu at the end of a row.
+  final Widget Function(OutputEntry)? menuOf;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final small = t.bodySmall?.copyWith(color: Brand.muted);
-    final head = small?.copyWith(fontWeight: FontWeight.w700);
-    final cell = t.bodyMedium;
-    final bold = t.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w800,
+    final cell = t.bodyMedium?.copyWith(
       color: Brand.navy,
+      fontSize: 13,
+      fontWeight: FontWeight.w800,
+    );
+    final warn = small?.copyWith(
+      color: context.statusColors.pendingFg,
+      fontWeight: FontWeight.w700,
     );
     final earnings = Earnings.of(entries, catalog);
+    final menu = menuOf;
     const line = BorderSide(color: Brand.line);
 
-    Widget pad(Widget w, {bool right = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
-      child: Align(
-        alignment: right ? Alignment.centerRight : Alignment.centerLeft,
-        child: w,
+    Widget pad(Widget w, {bool first = false}) => Padding(
+      padding: EdgeInsets.fromLTRB(first ? 11 : 4, 8, 6, 8),
+      child: Align(alignment: Alignment.centerLeft, child: w),
+    );
+    // Titles and numbers never break over two lines; a very long one gets
+    // smaller, so the operation always keeps its room.
+    Widget number(String text, TextStyle? style, {bool first = false}) => pad(
+      first: first,
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(text, softWrap: false, style: style),
       ),
     );
 
-    return Table(
+    final table = Table(
       columnWidths: const {
-        0: FlexColumnWidth(3.2),
-        1: FlexColumnWidth(1.3),
-        2: FlexColumnWidth(1.5),
-        3: FlexColumnWidth(1.9),
+        0: FlexColumnWidth(),
+        1: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(.2)),
+        2: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(.2)),
+        3: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(.24)),
+        4: FixedColumnWidth(44),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: const TableBorder(horizontalInside: line),
       children: [
         TableRow(
+          decoration: const BoxDecoration(color: Brand.navy),
           children: [
-            pad(Text(l10n.operationLabel, style: head)),
-            pad(Text(l10n.colPieces, style: head), right: true),
-            pad(Text(l10n.colRate, style: head), right: true),
-            pad(Text(l10n.colAmount, style: head), right: true),
+            number(l10n.operationLabel, tableTitleStyle, first: true),
+            number(l10n.colPieces, tableTitleStyle),
+            number(l10n.colRate, tableTitleStyle),
+            number(l10n.colAmount, tableTitleStyle),
+            if (menu != null) const SizedBox.shrink(),
           ],
         ),
-        for (final e in entries)
+        for (final (i, e) in entries.indexed)
           () {
             final rate = catalog.rateOf(e);
             return TableRow(
+              decoration: i == 0
+                  ? null
+                  : const BoxDecoration(border: Border(top: line)),
               children: [
                 pad(
                   Column(
@@ -244,46 +284,51 @@ class EarningsTable extends StatelessWidget {
                       Text(e.operation, style: cell),
                       Text(e.style, style: small),
                       for (final n in reviewNotes(l10n, e))
-                        Text(
-                          n,
-                          style: small?.copyWith(
-                            color: context.statusColors.pendingFg,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        Text(n, style: warn),
                     ],
                   ),
+                  first: true,
                 ),
-                pad(Text('${e.pieces}', style: cell), right: true),
-                pad(
-                  Text(rate == null ? '—' : formatRate(rate), style: cell),
-                  right: true,
-                ),
-                pad(
-                  rate == null
-                      ? Text(
-                          l10n.ratePending,
-                          textAlign: TextAlign.right,
-                          style: small?.copyWith(
-                            color: context.statusColors.pendingFg,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        )
-                      : Text(formatPeso(rate * e.pieces), style: cell),
-                  right: true,
-                ),
+                number('${e.pieces}', cell),
+                number(rate == null ? '—' : formatRate(rate), cell),
+                rate == null
+                    ? number(l10n.ratePending, warn)
+                    : number(formatPeso(rate * e.pieces), cell),
+                if (menu != null) menu(e),
               ],
             );
           }(),
-        TableRow(
-          children: [
-            pad(Text(l10n.totalLabel, style: bold)),
-            pad(Text('${earnings.pieces}', style: bold), right: true),
-            pad(const SizedBox.shrink()),
-            pad(Text(formatPeso(earnings.total), style: bold), right: true),
-          ],
-        ),
+        if (showTotal)
+          TableRow(
+            decoration: const BoxDecoration(
+              color: Brand.softBlue,
+              border: Border(top: line),
+            ),
+            children: [
+              pad(Text(l10n.totalLabel, style: cell), first: true),
+              number('${earnings.pieces}', cell),
+              const SizedBox.shrink(),
+              number(formatPeso(earnings.total), cell),
+              if (menu != null) const SizedBox.shrink(),
+            ],
+          ),
       ],
+    );
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: Brand.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      // Four columns in a pop-up: very large text would squeeze the names.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: table,
+      ),
     );
   }
 }

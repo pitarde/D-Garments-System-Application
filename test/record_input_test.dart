@@ -1,11 +1,15 @@
 // The redesigned Record Input (GPT's draft, 2026-12-22).
+import 'dart:math' as math;
+
 import 'package:d_garments_app/core/theme/app_theme.dart';
+import 'package:d_garments_app/core/widgets/blinking_dot.dart';
 import 'package:d_garments_app/features/output/data/output_models.dart';
 import 'package:d_garments_app/features/output/output_controller.dart';
 import 'package:d_garments_app/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'admin_test.dart' as a;
 import 'output_test.dart' show addEntry, pickRow, pumpShell, tapText;
 
 void main() {
@@ -43,6 +47,88 @@ void main() {
     expect(small.width, lessThan(full.width * .7));
     expect(small.right, full.right);
     expect(small.bottom, full.bottom);
+  });
+
+  testWidgets('Recording has a blinking dot; still with Remove animations', (
+    t,
+  ) async {
+    double dot() => t
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byType(BlinkingDot),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+    await pumpShell(t);
+    expect(find.byType(BlinkingDot), findsNothing); // not timed in yet
+    await t.tap(find.text('Time in'));
+    await t.pumpAndSettle();
+    final badge = find.text('Recording');
+    expect(
+      t.getCenter(find.byType(BlinkingDot)).dx,
+      lessThan(t.getTopLeft(badge).dx),
+    );
+    final seen = <double>[];
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+      seen.add(dot());
+    }
+    expect(seen.reduce(math.min), lessThan(.2));
+    expect(seen.reduce(math.max), 1);
+
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+      expect(dot(), 1);
+    }
+  });
+
+  testWidgets('The dot blinks at every Recording, all together', (t) async {
+    List<double> dots() => [
+      for (final e
+          in find
+              .descendant(
+                of: find.byType(BlinkingDot),
+                matching: find.byType(FadeTransition),
+              )
+              .evaluate())
+        (e.widget as FadeTransition).opacity.value,
+    ];
+    // Employee: the day in Your Output and its details.
+    final c = await pumpShell(t);
+    await c.read(outputControllerProvider.notifier).timeIn();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Output'));
+    await t.pumpAndSettle();
+    expect(dots(), hasLength(1));
+    await tapText(t, 'Sat, Dec 19');
+    expect(dots(), hasLength(2)); // the list behind it too
+
+    // Dina: Home (4 are recording), the Employees list, one employee.
+    await t.pumpWidget(const SizedBox());
+    await a.pumpAdmin(t);
+    expect(dots(), hasLength(1));
+    await a.openTab(t, 'Employees');
+    expect(dots(), hasLength(4));
+    var blinked = false;
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+      expect(dots().toSet(), hasLength(1)); // the same moment
+      blinked = blinked || dots().first < .2;
+    }
+    expect(blinked, isTrue);
+    await a.tapText(t, 'Maria Reyes');
+    expect(dots(), isNotEmpty);
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
+    await a.openTab(t, 'Requests');
+    expect(dots(), isEmpty); // nobody records there
   });
 
   testWidgets('Remove animations: everything is there at once', (t) async {
@@ -128,9 +214,9 @@ void main() {
         .opacity;
 
     // The page scrolls behind Add output.
-    await t.ensureVisible(find.bySemanticsLabel('Edit Pocket'));
+    await t.ensureVisible(find.byTooltip('Edit Pocket'));
     await t.pumpAndSettle();
-    await t.tap(find.bySemanticsLabel('Edit Pocket'));
+    await t.tap(find.byTooltip('Edit Pocket'));
     await t.pumpAndSettle();
     await t.enterText(pieces, '20');
     await t.pumpAndSettle();
@@ -141,7 +227,7 @@ void main() {
     expect(c.read(outputControllerProvider).today.entries.single.pieces, 20);
 
     await addEntry(t, operation: 'Side Close', pieces: '5');
-    await t.tap(find.bySemanticsLabel('Edit Side Close'));
+    await t.tap(find.byTooltip('Edit Side Close'));
     await t.pumpAndSettle();
     await t.enterText(pieces, '6');
     await t.pumpAndSettle();
@@ -149,7 +235,7 @@ void main() {
     var seen = false;
     for (var i = 0; i < 60 && !seen; i++) {
       await t.pump(const Duration(milliseconds: 20));
-      if (find.text('6 pieces').evaluate().isEmpty) continue;
+      if (find.text('6').evaluate().isEmpty) continue;
       if (opacity('Side Close') < 1) seen = true;
       expect(opacity('Pocket'), 1);
     }

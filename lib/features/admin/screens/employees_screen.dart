@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/connection/connection.dart';
 import '../../../core/format/ph_mobile.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/blinking_dot.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/popups.dart';
@@ -246,6 +247,7 @@ class _EmployeeCard extends StatelessWidget {
                           StatusBadge(
                             todayText(l10n, e.today),
                             // Red = recording now, like everywhere.
+                            blinking: e.today == TodayStatus.recording,
                             kind: e.today == TodayStatus.recording
                                 ? BadgeKind.error
                                 : BadgeKind.info,
@@ -507,13 +509,25 @@ class _ProfileCard extends StatelessWidget {
                   Text(label, style: muted),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      value,
-                      textAlign: TextAlign.right,
-                      style: t.bodyMedium?.copyWith(
-                        color: Brand.navy,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (label == l10n.todayLabel &&
+                            e.today == TodayStatus.recording) ...[
+                          const BlinkingDot(color: Brand.error),
+                          const SizedBox(width: 7),
+                        ],
+                        Flexible(
+                          child: Text(
+                            value,
+                            textAlign: TextAlign.right,
+                            style: t.bodyMedium?.copyWith(
+                              color: Brand.navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

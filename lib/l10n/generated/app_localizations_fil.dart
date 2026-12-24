@@ -938,9 +938,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get operationsRecorded => 'Mga naitalang operasyon';
 
   @override
-  String get ratePerPiece => 'Presyo / piraso';
-
-  @override
   String lineActions(String operation) {
     return 'Mga aksyon para sa $operation';
   }
@@ -1541,6 +1538,26 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get showFewer => 'Ipakita ang mas kaunti';
+
+  @override
+  String get legalTitle => 'Mga Tuntunin at Privacy';
+
+  @override
+  String get legalTerms => 'Tuntunin';
+
+  @override
+  String get legalPrivacy => 'Privacy';
+
+  @override
+  String legalUpdated(Object date) {
+    return 'Binago noong $date';
+  }
+
+  @override
+  String get legalSignup => 'Sa pagpapadala nito, sumasang-ayon ka sa';
+
+  @override
+  String get legalFirstUse => 'Sa paggamit ng app, sumasang-ayon ka sa';
 
   @override
   String get loggingIn => 'Nagla-log in…';

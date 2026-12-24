@@ -328,10 +328,24 @@ void main() {
     expect(find.text('Dina Pitarde'), findsOneWidget);
     expect(find.text('₱277.00'), findsOneWidget);
     expect(find.text('0917 123 4567'), findsOneWidget); // GCash number
-    // The values line up on the right.
+    // The total has its own blue box, 12 inside the values above it.
     expect(
       t.getTopRight(find.text('Dina Pitarde')).dx,
-      closeTo(t.getTopRight(find.text('₱277.00')).dx, 1),
+      closeTo(t.getTopRight(find.text('₱277.00')).dx + 12, 1),
+    );
+    expect(
+      find.ancestor(
+        of: find.text('₱277.00'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration! as BoxDecoration).color == Brand.softBlue &&
+              (w.decoration! as BoxDecoration).borderRadius ==
+                  BorderRadius.circular(10),
+        ),
+      ),
+      findsOneWidget,
     );
     expect(mainButton(t, 'Mark as paid').onPressed, isNotNull);
 
@@ -375,6 +389,8 @@ void main() {
     expect(find.text('₱198.00'), findsWidgets); // 28x6 + 60x0.5
 
     // Add a forgotten line.
+    await t.ensureVisible(find.byTooltip('Actions for Join Shoulder'));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip('Actions for Join Shoulder'));
     await t.pumpAndSettle();
     await tapText(t, 'Add missing');
@@ -394,6 +410,8 @@ void main() {
     expect(find.text('Added in review'), findsOneWidget);
 
     // Delete a line: asks first (Cancel left, Delete right, red).
+    await t.ensureVisible(find.byTooltip('Actions for Join Shoulder'));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip('Actions for Join Shoulder'));
     await t.pumpAndSettle();
     await tapText(t, 'Delete');

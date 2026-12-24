@@ -91,15 +91,18 @@ void main() {
     final add = find.text('Add output');
     expect(t.getRect(add).bottom, lessThan(bar.top));
     // A touch beside the button moves the page.
-    final before = t.getTopLeft(find.text('Edit').first).dy;
+    final before = t.getTopLeft(find.byIcon(Icons.edit_outlined).first).dy;
     await t.dragFrom(Offset(40, t.getCenter(add).dy), const Offset(0, -150));
     await t.pumpAndSettle();
-    expect(t.getTopLeft(find.text('Edit').first).dy, lessThan(before));
+    expect(
+      t.getTopLeft(find.byIcon(Icons.edit_outlined).first).dy,
+      lessThan(before),
+    );
     // At the end the last line is above the button.
     await t.drag(page.first, const Offset(0, -3000));
     await t.pumpAndSettle();
     expect(
-      t.getRect(find.text('Edit').last).bottom,
+      t.getRect(find.byIcon(Icons.edit_outlined).last).bottom,
       lessThan(
         t
             .getRect(

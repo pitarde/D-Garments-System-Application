@@ -218,7 +218,8 @@ class _DayDetailsState extends State<_DayDetails> {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Brand.softTeal,
+                          color: Brand.softBlue,
+                          border: Border.all(color: Brand.softBlueLine),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(

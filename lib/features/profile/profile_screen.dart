@@ -13,6 +13,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/models.dart';
 import '../auth/screens/change_password_popup.dart';
+import '../legal/legal_page.dart';
 import '../output/output_controller.dart';
 import '../output/widgets/output_widgets.dart';
 
@@ -220,6 +221,11 @@ class ProfileScreenState extends ConsumerState<ProfileScreen> {
                     _ActionRow(
                       label: l10n.changePasswordTitle,
                       onTap: () => showChangePassword(context, p.email),
+                    ),
+                    const Divider(height: 1, color: Brand.line),
+                    _ActionRow(
+                      label: l10n.legalTitle,
+                      onTap: () => showLegal(context),
                     ),
                     const Divider(height: 1, color: Brand.line),
                     // Red, apart from the main button, and it always asks.

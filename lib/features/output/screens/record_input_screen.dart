@@ -265,10 +265,10 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
                     ? _NoOutput(status: day.status)
                     : Column(
                         children: [
-                          for (final (i, e) in entries.indexed) ...[
-                            if (i > 0)
-                              const Divider(height: 1, color: Brand.line),
-                            _row(e, recording && !s.submitting),
+                          _OutputRow.head(l10n, editable: recording),
+                          for (final e in entries) ...[
+                            const Divider(height: 1, color: Brand.line),
+                            _row(e, recording, recording && !s.submitting),
                           ],
                         ],
                       ),
@@ -290,7 +290,7 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
     );
   }
 
-  Widget _row(OutputEntry e, bool canEdit) {
+  Widget _row(OutputEntry e, bool recording, bool canEdit) {
     final changed = e.id == _changedLine;
     final row = RiseIn(
       key: ValueKey((e.id, changed ? _changes : 0)),
@@ -298,12 +298,122 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
       distance: 8,
       from: 0,
       duration: const Duration(milliseconds: 300),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(14, 4, canEdit ? 10 : 14, 4),
-        child: EntryTile(entry: e, onEdit: canEdit ? () => _openForm(e) : null),
+      child: _OutputRow.entry(
+        AppLocalizations.of(context),
+        e,
+        editable: recording,
+        onEdit: canEdit ? () => _openForm(e) : null,
       ),
     );
     return changed ? KeyedSubtree(key: _changedRow, child: row) : row;
+  }
+}
+
+/// One row of today's output as a table (Ken, 2026-12-24): Style | Operation |
+/// Pieces, and a pencil (Edit) while the day is open. The heading row has the same
+/// columns, so everything lines up; long names wrap.
+class _OutputRow extends StatelessWidget {
+  const _OutputRow._({
+    required this.style,
+    required this.operation,
+    required this.pieces,
+    required this.editable,
+    this.piecesLabel,
+    this.head = false,
+    this.onEdit,
+  });
+
+  _OutputRow.head(AppLocalizations l10n, {required bool editable})
+    : this._(
+        style: l10n.styleLabel,
+        operation: l10n.operationLabel,
+        pieces: l10n.colPieces,
+        editable: editable,
+        head: true,
+      );
+
+  _OutputRow.entry(
+    AppLocalizations l10n,
+    OutputEntry e, {
+    required bool editable,
+    VoidCallback? onEdit,
+  }) : this._(
+         style: e.style,
+         operation: e.operation,
+         pieces: '${e.pieces}',
+         piecesLabel: l10n.piecesCount(e.pieces),
+         editable: editable,
+         onEdit: onEdit,
+       );
+
+  final String style, operation, pieces;
+
+  /// What screen readers say: "12 pieces" instead of "12".
+  final String? piecesLabel;
+
+  /// Keeps the Edit column, also in the heading and while sending.
+  final bool editable;
+  final bool head;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    // Like the other tables: very large text would squeeze the names.
+    maxScaleFactor: 1.2,
+    child: Builder(builder: _row),
+  );
+
+  Widget _row(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    // The heading has the navy of the bottom bar (Ken, 2026-12-24).
+    final text = head
+        ? tableTitleStyle
+        : t.bodyMedium?.copyWith(
+            color: Brand.navy,
+            fontWeight: FontWeight.w800,
+          );
+    // A title stays on one line, smaller when a column is very narrow.
+    Widget cell(String s, {String? label}) {
+      final w = Text(s, semanticsLabel: label, style: text, softWrap: !head);
+      return head
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: w,
+            )
+          : w;
+    }
+
+    return Container(
+      color: head ? Brand.navy : null,
+      constraints: BoxConstraints(minHeight: head ? 44 : 54),
+      padding: EdgeInsets.fromLTRB(12, 4, editable ? 0 : 8, 4),
+      child: Row(
+        children: [
+          Expanded(flex: 10, child: cell(style)),
+          const SizedBox(width: 6),
+          Expanded(flex: 11, child: cell(operation)),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(52),
+            child: cell(pieces, label: piecesLabel),
+          ),
+          if (editable)
+            SizedBox(
+              width: 48,
+              child: onEdit == null
+                  ? null
+                  : IconButton(
+                      tooltip: '${l10n.editEntry} $operation',
+                      color: Brand.tealInk,
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      onPressed: onEdit,
+                    ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -645,23 +755,30 @@ class _TimeOutSheetState extends State<_TimeOutSheet> {
               ),
             ),
           ),
-          const Divider(color: Brand.line),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.totalLabel,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                ),
+          const SizedBox(height: 8),
+          TotalBox(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.totalLabel,
+                      style: t.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.piecesCount(day.totalPieces),
+                    style: t.titleSmall?.copyWith(
+                      color: Brand.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                l10n.piecesCount(day.totalPieces),
-                style: t.titleSmall?.copyWith(
-                  color: Brand.navy,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 14),
           PopupActions(

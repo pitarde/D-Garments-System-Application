@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../legal/legal_page.dart';
 import '../auth_controller.dart';
 import '../data/models.dart';
 
@@ -141,6 +142,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   validator: (v) =>
                       v == _password.text ? null : l10n.passwordsDontMatch,
                 ),
+                // An admin's account is made in the portal, without Sign up.
+                const SizedBox(height: 12),
+                LegalNotice(text: l10n.legalFirstUse),
               ],
             ),
           ),

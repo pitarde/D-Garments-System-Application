@@ -147,17 +147,22 @@ class _RequestReviewScreenState extends ConsumerState<RequestReviewScreen> {
                   r.isPaid ? l10n.reviewedBy : l10n.reviewerLabel,
                   r.reviewer ?? l10n.nobodyYet,
                 ),
-                const Divider(color: Brand.softBlueLine),
-                row(
-                  pending > 0 && !r.isPaid
-                      ? l10n.pricedSoFarLabel
-                      : l10n.requestTotalLabel,
-                  formatPeso(r.isPaid ? (r.paidAmount ?? 0) : r.total(catalog)),
-                  style: t.headlineSmall?.copyWith(
-                    color: r.isPaid ? context.statusColors.okFg : Brand.navy,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(height: 8),
+                TotalBox(
+                  child: row(
+                    pending > 0 && !r.isPaid
+                        ? l10n.pricedSoFarLabel
+                        : l10n.requestTotalLabel,
+                    formatPeso(
+                      r.isPaid ? (r.paidAmount ?? 0) : r.total(catalog),
+                    ),
+                    style: t.headlineSmall?.copyWith(
+                      color: r.isPaid ? context.statusColors.okFg : Brand.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
+                if (r.isPaid) const SizedBox(height: 6),
                 if (r.isPaid)
                   Text(
                     l10n.paidLine(

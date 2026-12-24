@@ -9,6 +9,7 @@ import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../legal/legal_page.dart';
 import '../data/device_store.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
@@ -228,6 +229,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+            LegalNotice(text: l10n.legalSignup),
           ],
         ),
       ),

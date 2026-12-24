@@ -12,12 +12,17 @@ abstract final class Brand {
   /// Darker teal of the redesigned Record Input: selected tab, Edit, links.
   static const tealInk = Color(0xFF106961);
 
-  /// The day card while the day is open.
+  /// The day card while the day is open, and behind every Total (Ken,
+  /// 2026-12-24).
   static const softBlue = Color(0xFFE8F0FA);
   static const softBlueLine = Color(0xFFCBDCED);
 
   /// A chosen option (payment method, language).
   static const softTeal = Color(0xFFE5F4F0);
+
+  /// The paid days inside a payment (History; Ken, 2026-12-24).
+  static const mint = Color(0xFFD5F5E6);
+  static const mintLine = Color(0xFFA9E2C8);
   static const gold = Color(0xFFD99A32);
   static const cream = Color(0xFFFFF8EA);
   static const background = Color(0xFFF5F7FA);

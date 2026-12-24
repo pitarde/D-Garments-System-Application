@@ -215,16 +215,26 @@ void main() {
     expect(find.textContaining('Boss'), findsNothing);
 
     // Edit the second entry.
-    await t.ensureVisible(find.bySemanticsLabel('Edit Side Close'));
+    await t.ensureVisible(find.byTooltip('Edit Side Close'));
     await t.pumpAndSettle();
-    await t.tap(find.bySemanticsLabel('Edit Side Close'));
+    await t.tap(find.byTooltip('Edit Side Close'));
     await t.pumpAndSettle();
     expect(find.text('Edit output'), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('pieces-field')), '36');
     await t.pump();
     await t.tap(find.text('Save output'));
     await t.pumpAndSettle();
-    expect(find.text('36 pieces'), findsOneWidget);
+    expect(find.text('36'), findsOneWidget);
+    // A table: the headings stand over their columns.
+    double left(String s) => t.getTopLeft(find.text(s).first).dx;
+    expect(left('Style'), left('Polo Straight'));
+    expect(left('Operation'), left('Side Close'));
+    expect(left('Pieces'), left('36'));
+    // The titles are bigger than the rows (Ken, 2026-12-24).
+    double size(String s) =>
+        t.widget<Text>(find.text(s).first).style!.fontSize!;
+    expect(size('Style'), greaterThan(size('Polo Straight')));
+    expect(left('Style'), lessThan(left('Operation')));
 
     // Time out: summary first; Keep working changes nothing.
     await tapText(t, 'Time out');
@@ -243,7 +253,7 @@ void main() {
     // Read-only now; no second session today.
     expect(find.text('Add output'), findsNothing);
     expect(find.text('Time in'), findsNothing);
-    expect(find.bySemanticsLabel('Edit Side Close'), findsNothing);
+    expect(find.byTooltip('Edit Side Close'), findsNothing);
     c.read(outputControllerProvider.notifier).timeIn();
     expect(c.read(outputControllerProvider).today.status, DayStatus.recorded);
     now = DateTime(2026, 12, 19, 8);
@@ -931,7 +941,7 @@ void main() {
       (line.style, line.operation, line.pieces),
       ('Polo Straight', 'Fold', 60),
     );
-    expect(find.text('60 pieces'), findsOneWidget);
+    expect(find.text('60'), findsOneWidget);
   });
 
   group('Operations by job role', () {

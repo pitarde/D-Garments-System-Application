@@ -209,7 +209,11 @@ class _PopupBoxState extends State<_PopupBox>
         alignment: sheet ? Alignment.bottomCenter : Alignment.center,
         insetPadding: sheet
             ? EdgeInsets.zero
-            : const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            // A list has a table with many columns: a little wider.
+            : EdgeInsets.symmetric(
+                horizontal: widget.list ? 12 : 20,
+                vertical: 16,
+              ),
         backgroundColor: Colors.white,
         elevation: 12,
         shadowColor: Brand.navy.withValues(alpha: .4),
@@ -224,7 +228,9 @@ class _PopupBoxState extends State<_PopupBox>
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: sheet || height < 500 ? kContentMaxWidth : 350,
+            maxWidth: sheet || height < 500
+                ? kContentMaxWidth
+                : (widget.list ? 384 : 350),
             // A phone held sideways needs nearly all of its height.
             maxHeight: math.min(
               height * (height < 500 ? .96 : .85),
@@ -245,7 +251,7 @@ class _PopupBoxState extends State<_PopupBox>
 }
 
 /// Pop-ups with a list (`list: true`) are as tall as their list, up to this
-/// (Ken, 2026-12-24): room for 3 of Dina's lines; with more, the size stays
+/// (Ken, 2026-12-24): with more lines, the size stays
 /// and the list scrolls. A short phone makes it smaller.
 const double kListPopupMaxHeight = 606;
 

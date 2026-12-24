@@ -6,6 +6,7 @@ import '../../features/auth/data/models.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../i18n/locale_provider.dart';
 import '../theme/app_theme.dart';
+import 'blinking_dot.dart';
 import 'popups.dart';
 
 /// The Dina's Garments logo (needle, thread and folded cloth).
@@ -41,9 +42,17 @@ enum BadgeKind { pending, ok, done, error, info }
 /// and a faint shadow. Peach = waiting, mint = paid or approved, lime =
 /// recorded, red = recording or declined, blue = information.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.label, {super.key, required this.kind});
+  const StatusBadge(
+    this.label, {
+    super.key,
+    required this.kind,
+    this.blinking = false,
+  });
   final String label;
   final BadgeKind kind;
+
+  /// A blinking dot before the text (Recording).
+  final bool blinking;
 
   @override
   Widget build(BuildContext context) {
@@ -68,13 +77,24 @@ class StatusBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: Color(fg),
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (blinking) ...[
+            BlinkingDot(color: Color(fg)),
+            const SizedBox(width: 7),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Color(fg),
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

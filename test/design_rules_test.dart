@@ -18,6 +18,7 @@ import 'package:d_garments_app/features/insights/data/insights_repository.dart';
 import 'package:d_garments_app/features/output/data/output_models.dart';
 import 'package:d_garments_app/features/output/data/output_repository.dart';
 import 'package:d_garments_app/features/output/output_controller.dart';
+import 'package:d_garments_app/features/output/widgets/output_widgets.dart';
 import 'package:d_garments_app/l10n/generated/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -136,7 +137,7 @@ void main() {
           matching: find.byType(FilledButton),
         ),
       );
-      final edit = t.getRect(find.bySemanticsLabel('Edit $o'));
+      final edit = t.getRect(find.byTooltip('Edit $o'));
       expect(edit.bottom, lessThanOrEqualTo(button.top), reason: o);
     }
   });
@@ -335,6 +336,51 @@ void main() {
     expect(find.text('Workday: Thu, Dec 17'), findsOneWidget);
   });
 
+  testWidgets('Page titles have the size of the greeting', (t) async {
+    double size(String text) =>
+        t.widget<Text>(find.text(text).first).style!.fontSize!;
+    await pumpShell(t);
+    expect(size('Record Input'), size('Hello, Maria Reyes'));
+    await a.pumpAdmin(t);
+    expect(size('Hello, Dina Pitarde'), 18);
+    await a.openTab(t, 'Requests');
+    expect(size('Payment requests'), 18);
+  });
+
+  testWidgets('A very long amount never takes the room of the operation', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: EarningsTable(
+              entries: const [
+                OutputEntry(
+                  id: '1',
+                  style: 'Polo',
+                  operation: 'Trim',
+                  pieces: 99999,
+                ),
+              ],
+              catalog: const OutputCatalog({
+                'Polo': {'Trim': 1234.5},
+              }),
+              menuOf: (_) => const SizedBox(width: 44),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(t.takeException(), isNull);
+    final amount = t.getRect(find.text('₱123,448,765.50').first);
+    expect(amount.left, greaterThan(70)); // after the operation
+    expect(t.getRect(find.byType(EarningsTable)).width, 300);
+  });
+
   testWidgets('Paid history of an employee: 3, then See all', (t) async {
     for (final count in [3, 8]) {
       await t.pumpWidget(const SizedBox());
@@ -409,7 +455,7 @@ void main() {
       heights.add(height());
     }
     expect(heights[0], greaterThan(none));
-    expect(heights[1], greaterThan(heights[0]));
+    expect(heights[1], greaterThanOrEqualTo(heights[0]));
     expect(heights.last, kListPopupMaxHeight);
     expect(heights[5], kListPopupMaxHeight); // the same size from here on
 

@@ -111,11 +111,11 @@ class _PaidRow extends StatelessWidget {
       fontWeight: FontWeight.w800,
     );
     return Material(
-      color: tinted ? Brand.background : Colors.white,
+      color: tinted ? Brand.mint : Colors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Brand.line),
+        side: BorderSide(color: tinted ? Brand.mintLine : Brand.line),
       ),
       child: InkWell(
         autofocus: autofocus,
@@ -189,9 +189,13 @@ class _PaymentPopupState extends ConsumerState<_PaymentPopup> {
   ) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final green = context.statusColors.okFg;
 
-    Widget row(String label, String value, {TextStyle? style}) => Padding(
+    Widget row(
+      String label,
+      String value, {
+      TextStyle? style,
+      Color? valueColor,
+    }) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +206,7 @@ class _PaymentPopupState extends ConsumerState<_PaymentPopup> {
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: style ?? t.bodyMedium,
+              style: (style ?? t.bodyMedium)?.copyWith(color: valueColor),
             ),
           ),
         ],
@@ -237,16 +241,16 @@ class _PaymentPopupState extends ConsumerState<_PaymentPopup> {
             ),
           ],
           const SizedBox(height: 14),
-          const Divider(height: 1, color: Brand.line),
-          const SizedBox(height: 6),
-          row(
-            l10n.requestTotal,
-            formatPeso(s.totalOf(r, s.catalog)),
-            style: t.titleSmall?.copyWith(
-              color: green,
-              fontWeight: FontWeight.w800,
+          TotalBox(
+            child: row(
+              l10n.requestTotal,
+              formatPeso(s.totalOf(r, s.catalog)),
+              // Like the Total of the Time out sheet (Ken, 2026-12-24).
+              style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              valueColor: Brand.navy,
             ),
           ),
+          const SizedBox(height: 6),
           row(l10n.paymentMethodLabel, _methodText(l10n, r.method)),
           if (r.note != null && r.note!.isNotEmpty)
             row(l10n.noteLabel, r.note!),

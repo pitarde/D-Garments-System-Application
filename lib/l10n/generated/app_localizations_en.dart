@@ -931,9 +931,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operationsRecorded => 'Operations recorded';
 
   @override
-  String get ratePerPiece => 'Rate / piece';
-
-  @override
   String lineActions(String operation) {
     return 'Actions for $operation';
   }
@@ -1529,6 +1526,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showFewer => 'Show fewer';
+
+  @override
+  String get legalTitle => 'Terms and Privacy';
+
+  @override
+  String get legalTerms => 'Terms';
+
+  @override
+  String get legalPrivacy => 'Privacy';
+
+  @override
+  String legalUpdated(Object date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get legalSignup => 'By sending this request, you agree to the';
+
+  @override
+  String get legalFirstUse => 'By using the app, you agree to the';
 
   @override
   String get loggingIn => 'Logging in…';

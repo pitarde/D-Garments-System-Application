@@ -119,18 +119,19 @@ class ScreenFrame extends StatelessWidget {
             style: (compact ? t.headlineSmall : t.headlineMedium)?.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w800,
-              fontSize: redesigned && !compact ? 33 : null,
-              letterSpacing: redesigned ? -1.2 : null,
-              height: redesigned ? 1.15 : null,
+              // The size of "Hello, ..." (Ken, 2026-12-24; before 33).
+              fontSize: redesigned ? 18 : null,
+              letterSpacing: redesigned ? -.2 : null,
+              height: redesigned ? 1.3 : null,
             ),
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: redesigned ? 2 : 6),
           Text(
             subtitle!,
             style: redesigned
-                ? t.bodyLarge?.copyWith(color: Brand.muted, fontSize: 17)
+                ? t.bodyMedium?.copyWith(color: Brand.muted)
                 : t.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],

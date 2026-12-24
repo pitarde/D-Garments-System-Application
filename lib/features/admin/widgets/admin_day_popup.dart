@@ -13,7 +13,7 @@ import '../admin_controller.dart';
 import 'admin_widgets.dart';
 
 /// One day of a request for Dina (GPT's Admin Requests draft, 2026-12-23):
-/// the day total, then one card per line. The ⋯ menu of a line has Edit,
+/// the day total, then the lines as a table. The ⋯ menu of a line has Edit,
 /// Delete and Add missing; the form and the delete question pop up in
 /// its place. Read-only when another admin is reviewing.
 Future<void> showAdminDay(
@@ -222,7 +222,8 @@ class _DayViewState extends ConsumerState<_DayView> {
     final total = Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Brand.softTeal,
+        color: Brand.softBlue,
+        border: Border.all(color: Brand.softBlueLine),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -319,19 +320,22 @@ class _DayViewState extends ConsumerState<_DayView> {
                           style: t.bodyMedium,
                         ),
                       ),
-                    for (final e in day.entries)
-                      _LineCard(
-                        entry: e,
-                        rate: catalog.rateOf(e),
-                        menu: editable
-                            ? _LineMenu(
+                    if (day.entries.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      EarningsTable(
+                        entries: day.entries,
+                        catalog: catalog,
+                        showTotal: false, // it is above the list
+                        menuOf: !editable
+                            ? null
+                            : (e) => _LineMenu(
                                 tooltip: l10n.lineActions(e.operation),
                                 onEdit: () => widget.onEdit(e),
                                 onDelete: () => widget.onDelete(e),
                                 onAdd: widget.onAdd,
-                              )
-                            : null,
+                              ),
                       ),
+                    ],
                     for (final x in day.removed)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -393,113 +397,6 @@ class _LineMenu extends StatelessWidget {
         if (onDelete != null) item(l10n.deleteLine, onDelete!, Brand.error),
         item(l10n.addMissingLine, onAdd),
       ],
-    );
-  }
-}
-
-/// One output line: operation, style, Pieces | Rate | Amount and the change
-/// note.
-class _LineCard extends StatelessWidget {
-  const _LineCard({
-    required this.entry,
-    required this.rate,
-    required this.menu,
-  });
-  final OutputEntry entry;
-  final double? rate;
-  final Widget? menu;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final e = entry;
-    final muted = t.bodySmall?.copyWith(color: Brand.muted);
-    Widget measure(String label, String value, {bool end = false}) => Expanded(
-      child: Column(
-        crossAxisAlignment: end
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        children: [
-          Text(label, style: muted),
-          Text(
-            value,
-            style: t.bodyMedium?.copyWith(
-              color: Brand.navy,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: EdgeInsets.fromLTRB(13, menu == null ? 9 : 2, 4, 9),
-      decoration: BoxDecoration(
-        color: Brand.background,
-        border: Border.all(color: Brand.line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // Name and style close together, beside the 48 dp menu.
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      e.operation,
-                      style: t.titleSmall?.copyWith(
-                        color: Brand.navy,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(e.style, style: muted),
-                  ],
-                ),
-              ),
-              ?menu,
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 9),
-            child: Column(
-              children: [
-                const Divider(height: 12, color: Brand.line),
-                Row(
-                  children: [
-                    measure(l10n.colPieces, '${e.pieces}'),
-                    measure(
-                      l10n.ratePerPiece,
-                      rate == null ? l10n.ratePending : formatRate(rate!),
-                    ),
-                    measure(
-                      l10n.colAmount,
-                      rate == null ? '—' : formatPeso(rate! * e.pieces),
-                      end: true,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          for (final n in reviewNotes(l10n, e))
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                n,
-                style: t.bodySmall?.copyWith(
-                  color: context.statusColors.pendingFg,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
