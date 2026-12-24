@@ -140,26 +140,38 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         appBar: const BrandBar(back: true),
         title: l10n.navReports,
         subtitle: l10n.reportsSubtitle,
-        primary: MainButton(
-          label: l10n.repShareIt,
-          busy: _busy == 'main-pdf',
-          onPressed: () => _share('main', current, pdf: true),
-        ),
-        secondary: [
-          OutlinedButton(
-            // White: the page scrolls behind it.
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white,
-              disabledBackgroundColor: Colors.white,
-            ),
-            onPressed: _busy != null
-                ? null
-                : () => _share('main', current, pdf: false),
-            child: Text(
-              _busy == 'main-xlsx' ? l10n.repMaking : l10n.repShareExcel,
-            ),
+        // Side by side: they float over the page, and stacked ones would show
+        // it in between.
+        primary: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    disabledBackgroundColor: Colors.white,
+                  ),
+                  onPressed: _busy != null
+                      ? null
+                      : () => _share('main', current, pdf: false),
+                  child: Text(
+                    _busy == 'main-xlsx' ? l10n.repMaking : l10n.repShareExcel,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MainButton(
+                  label: l10n.repShareIt,
+                  busy: _busy == 'main-pdf',
+                  onPressed: () => _share('main', current, pdf: true),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

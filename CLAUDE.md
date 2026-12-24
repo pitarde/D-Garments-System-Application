@@ -53,7 +53,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 - Switching tabs in the bottom bar pops the page in (94% to 100% + fade, 0.26 s; `TabPopIn`, inside `ScreenFrame`); the top bar and tabs stay still. Every animation is skipped with "Remove animations".
 
 ## Redesigned Record Input (GPT draft, 2026-12-22)
-- `record_input_screen.dart` + `core/widgets/popups.dart` (pop-up / bottom sheet, motion, 12 dp buttons and boxes: `redesignTheme`, `showRedesignPopup`, `RiseIn`) + `entry_form.dart` (Add/Edit output: ONE pop-up, the style and operation lists slide inside it; Dina's Edit line / Add missing line use it too) + `core/widgets/brand_bar.dart`. `ScreenFrame(redesigned: true)` = 33 dp title and flat action area. Reuse these for the next redesigned screens.
+- `record_input_screen.dart` + `core/widgets/popups.dart` (pop-up / bottom sheet, motion, 12 dp buttons and boxes: `redesignTheme`, `showRedesignPopup`, `RiseIn`) + `entry_form.dart` (Add/Edit output: ONE pop-up, the style and operation lists slide inside it; Dina's Edit line / Add missing line use it too) + `core/widgets/brand_bar.dart`. `ScreenFrame(redesigned: true)` = 33 dp title and floating actions. Reuse these for the next redesigned screens.
 - Navy Time in, Add output and Time out are all filled here (the draft): exception to "one filled button per screen".
 - Add/Edit output closes only with X, Cancel or Back (a stray tap must not lose typed work); the Time out sheets also go down when tapped outside. In a list, Back returns to the form.
 - Ken, 2026-12-23: the Time out sheet has one fixed size (its list scrolls); the Style and Operation lists have no search box, are numbered and scroll with a scroll bar.
@@ -95,6 +95,11 @@ Every new or changed screen, card or dialog must pass this check before it count
 - `lib/features/insights/`: `analytics_screen.dart`, `reports_screen.dart` (`BrandBar(back: true)`, opens with `openFullPage` and the period of Analytics), `style_popup.dart` (`StyleCard` and its pop-up), `output_chart.dart`, `insight_widgets.dart` (`PeriodPicker` = `SortMenu` with three periods, `InfoNote`, `whiteBox`).
 - Styles come from the database function `style_snapshot`; the operations with output from `analytics_snapshot`.
 - **Top bars stay solid white while scrolling (Ken, 2026-12-23):** no tint, shadow or blur. The theme sets `scrolledUnderElevation: 0`; never raise it on a screen.
+
+## Floating buttons, keyboard and cursor (Ken, 2026-12-24)
+- **No blank strip** around the bottom buttons of a redesigned page or above the keyboard. `ScreenFrame(redesigned: true)` lets the page scroll behind the actions and adds the room at its end; `actionsBar` is gone. Buttons there need a solid fill, and two of them go side by side (Reports).
+- `ScreenFrame` measures how much of the page the keyboard really covers (the tabs are covered first). Don't use `viewInsets.bottom` directly inside a page with tabs.
+- `KeyboardCloser` (`lib/core/widgets/keyboard_closer.dart`, around the whole app) takes the cursor out of any text box on a tap outside or the phone's Back. Nothing to add per text box. Tests: `test/keyboard_test.dart`.
 
 ## App start-up speed (Ken, 2026-12-17)
 - `main()` loads only SharedPreferences before `runApp`; Supabase starts in the background (`lib/core/startup/backend_ready.dart`, `backendReadyProvider`) while the loading screen shows. Anything that talks to Supabase at start must `await ref.read(backendReadyProvider.future)` first (AuthController._restore does). Never put slow work (network, Supabase) back before `runApp`: it keeps Android's logo screen up.

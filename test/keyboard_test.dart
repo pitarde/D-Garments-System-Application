@@ -61,6 +61,8 @@ void main() {
     await o.pumpShell(t);
     await a.openTab(t, 'Profile');
     final boxes = find.byType(EditableText);
+    await t.ensureVisible(boxes.first);
+    await t.pumpAndSettle();
     await t.tap(boxes.first);
     await keyboard(t, 200);
     // A password keyboard may close and open right after moving on.
