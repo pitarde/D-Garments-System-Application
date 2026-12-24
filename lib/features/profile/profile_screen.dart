@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,10 +49,11 @@ class ProfileScreen extends ConsumerStatefulWidget {
   final Widget? navigationBar;
 
   @override
-  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+  ConsumerState<ProfileScreen> createState() => ProfileScreenState();
 }
 
-class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+/// Public so the tabs can ask [confirmLeave] first.
+class ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _form = GlobalKey<FormState>();
   final _mobile = TextEditingController();
   final _address = TextEditingController();
@@ -131,6 +133,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  /// Whether the person may leave this page: at once when nothing changed,
+  /// else it asks first (Ken, 2026-12-24). Not while saving.
+  Future<bool> confirmLeave() async {
+    if (_saving) return false;
+    if (!_differs(widget.profile)) return true;
+    final l10n = AppLocalizations.of(context);
+    final leave = await confirmAction(
+      context,
+      title: l10n.leaveTitle,
+      body: l10n.leaveBody,
+      confirmLabel: l10n.leaveDiscard,
+    );
+    return leave && mounted;
+  }
+
+  /// The phone's Back, or the X of Dina's page, with unsaved changes.
+  Future<void> _backWithChanges() async {
+    if (!await confirmLeave() || !mounted) return;
+    final navigator = Navigator.of(context);
+    navigator.canPop() ? navigator.pop() : await SystemNavigator.pop();
+  }
+
   Future<void> _chooseLanguage() async {
     final picked = await showRedesignPopup<String>(
       context,
@@ -148,73 +172,78 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final p = widget.profile;
     final isAdmin = p.role == UserRole.admin;
 
-    return ScreenFrame(
-      redesigned: true,
-      appBar: widget.navigationBar == null
-          ? const CloseBar()
-          : BrandBar(
-              action: NoticesButton(
-                count: ref.watch(
-                  outputControllerProvider.select((s) => s.unreadNotices),
+    return PopScope(
+      canPop: !_saving && !_differs(p),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _backWithChanges();
+      },
+      child: ScreenFrame(
+        redesigned: true,
+        appBar: widget.navigationBar == null
+            ? const CloseBar()
+            : BrandBar(
+                action: NoticesButton(
+                  count: ref.watch(
+                    outputControllerProvider.select((s) => s.unreadNotices),
+                  ),
+                  round: true,
                 ),
-                round: true,
               ),
-            ),
-      bottomNavigationBar: widget.navigationBar,
-      // Not real time (Ken): pull down to get account changes.
-      onRefresh: () =>
-          ref.read(authControllerProvider.notifier).reloadProfile(),
-      title: l10n.profileTitle,
-      subtitle: isAdmin ? l10n.profileSubtitleAdmin : l10n.profileSubtitle,
-      body: Theme(
-        data: redesignTheme(base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _IdentityCard(profile: p),
-            const SizedBox(height: 14),
-            _WhiteCard(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 14, 15, 15),
-                child: _fields(l10n, isAdmin),
+        bottomNavigationBar: widget.navigationBar,
+        // Not real time (Ken): pull down to get account changes.
+        onRefresh: () =>
+            ref.read(authControllerProvider.notifier).reloadProfile(),
+        title: l10n.profileTitle,
+        body: Theme(
+          data: redesignTheme(base),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _IdentityCard(profile: p),
+              const SizedBox(height: 14),
+              _WhiteCard(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 14, 15, 15),
+                  child: _fields(l10n, isAdmin),
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            _WhiteCard(
-              child: Column(
-                children: [
-                  _ActionRow(
-                    label: l10n.languageLabel,
-                    value: _language == 'fil' ? l10n.filipino : l10n.english,
-                    onTap: _saving ? null : _chooseLanguage,
-                  ),
-                  const Divider(height: 1, color: Brand.line),
-                  _ActionRow(
-                    label: l10n.changePasswordTitle,
-                    onTap: () => showChangePassword(context, p.email),
-                  ),
-                  const Divider(height: 1, color: Brand.line),
-                  // Red, apart from the main button, and it always asks.
-                  _ActionRow(
-                    label: l10n.logout,
-                    color: Brand.error,
-                    onTap: () => confirmAndLogOut(
-                      context,
-                      ref.read(authControllerProvider.notifier).logOut,
+              const SizedBox(height: 14),
+              _WhiteCard(
+                child: Column(
+                  children: [
+                    _ActionRow(
+                      label: l10n.languageLabel,
+                      value: _language == 'fil' ? l10n.filipino : l10n.english,
+                      onTap: _saving ? null : _chooseLanguage,
                     ),
-                  ),
-                ],
+                    const Divider(height: 1, color: Brand.line),
+                    _ActionRow(
+                      label: l10n.changePasswordTitle,
+                      onTap: () => showChangePassword(context, p.email),
+                    ),
+                    const Divider(height: 1, color: Brand.line),
+                    // Red, apart from the main button, and it always asks.
+                    _ActionRow(
+                      label: l10n.logout,
+                      color: Brand.error,
+                      onTap: () => confirmAndLogOut(
+                        context,
+                        ref.read(authControllerProvider.notifier).logOut,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      primary: Theme(
-        data: redesignTheme(base, buttonHeight: 52),
-        child: MainButton(
-          label: l10n.saveChanges,
-          busy: _saving,
-          onPressed: _differs(p) ? _save : null,
+        primary: Theme(
+          data: redesignTheme(base, buttonHeight: 52),
+          child: MainButton(
+            label: l10n.saveChanges,
+            busy: _saving,
+            onPressed: _differs(p) ? _save : null,
+          ),
         ),
       ),
     );
@@ -273,10 +302,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           // profile has no payment method or GCash number.
           if (!isAdmin) ...[
             FieldLabel(l10n.paymentMethodLabel),
-            _PaymentChoice(
+            Semantics(
+              container: true,
               label: l10n.paymentMethodLabel,
-              value: _payment,
-              onChanged: _saving ? null : (v) => setState(() => _payment = v),
+              explicitChildNodes: true,
+              child: ChoiceSwitch<PaymentMethod>(
+                options: [
+                  (PaymentMethod.cash, l10n.paymentCash),
+                  (PaymentMethod.gcash, l10n.paymentGcash),
+                ],
+                icons: const {
+                  PaymentMethod.cash: Icons.payments_outlined,
+                  PaymentMethod.gcash: Icons.phone_android,
+                },
+                value: _payment,
+                onChanged: _saving ? null : (v) => setState(() => _payment = v),
+              ),
             ),
             if (_payment == PaymentMethod.gcash) ...[
               FieldLabel(l10n.gcashLabel),
@@ -431,85 +472,6 @@ class _IdentityCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Cash | GCash, each always with its own icon; the chosen one is teal.
-class _PaymentChoice extends StatelessWidget {
-  const _PaymentChoice({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-  final String label;
-  final PaymentMethod value;
-  final ValueChanged<PaymentMethod>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget option(PaymentMethod m, IconData icon, String text) {
-      final on = m == value;
-      final color = on ? Brand.tealInk : Brand.muted;
-      return Expanded(
-        child: Semantics(
-          inMutuallyExclusiveGroup: true,
-          checked: on,
-          child: Material(
-            color: on ? Brand.softTeal : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(9),
-              onTap: onChanged == null ? null : () => onChanged!(m),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 20, color: color),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        text,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Semantics(
-      container: true,
-      label: label,
-      explicitChildNodes: true,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: Brand.background,
-          border: Border.all(color: Brand.line),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            option(
-              PaymentMethod.cash,
-              Icons.payments_outlined,
-              l10n.paymentCash,
-            ),
-            const SizedBox(width: 4),
-            option(PaymentMethod.gcash, Icons.phone_android, l10n.paymentGcash),
-          ],
-        ),
       ),
     );
   }

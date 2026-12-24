@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/output_models.dart';
 import '../output_controller.dart';
@@ -82,8 +83,8 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final notices = [...ref.watch(outputControllerProvider).notices]
-      ..sort((a, b) => b.at.compareTo(a.at));
+    final s = ref.watch(outputControllerProvider);
+    final notices = [...s.notices]..sort((a, b) => b.at.compareTo(a.at));
     final groups = <DateTime, List<OutputNotice>>{};
     for (final n in notices) {
       (groups[DateTime(n.at.year, n.at.month, n.at.day)] ??= []).add(n);
@@ -144,7 +145,14 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (notices.isEmpty) EmptyCard(l10n.noticesNone),
+            LoadProblem(
+              show: !s.hasData && !s.loading,
+              onRetry: ref.read(outputControllerProvider.notifier).refresh,
+            ),
+            if (s.firstLoad)
+              const Skeleton(heights: [80, 80, 80], radius: 15)
+            else if (s.hasData && notices.isEmpty)
+              EmptyCard(l10n.noticesNone),
             for (final (i, g) in groups.entries.indexed) ...[
               if (i > 0) const SizedBox(height: 20),
               Semantics(
@@ -307,6 +315,7 @@ class _NoticeRow extends StatelessWidget {
             : () => showRedesignPopup<void>(
                 context,
                 dismissible: true,
+                list: true,
                 child: _NoticePopup(notice: notice),
               ),
         child: ColoredBox(
@@ -337,6 +346,12 @@ class _NoticeRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
+                      // Which day it is about, so rows can be told apart.
+                      Text(
+                        '${l10n.workday}: '
+                        '${formatDay(context, notice.workDate)}',
+                        style: t.bodyMedium?.copyWith(color: Brand.ink),
+                      ),
                       Text(
                         '${notice.by} · ${formatTime(context, notice.at)}',
                         style: t.bodySmall?.copyWith(color: Brand.muted),

@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestSentBody.
   ///
   /// In en, this message translates to:
-  /// **'The Super Admin will review your details. You will get an email at your Gmail when your account is ready.'**
+  /// **'The Super Admin will review your details. We will email you when your account is ready. Check your Spam folder too.'**
   String get requestSentBody;
 
   /// No description provided for @requestStatusTitle.
@@ -410,7 +410,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your account is ready. Sign in with the Gmail you used.'**
+  /// **'Your account is ready. Sign in with Google using this Gmail, then make your own password.'**
   String get requestApprovedBody;
 
   /// No description provided for @requestDeclinedBody.
@@ -562,12 +562,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My profile'**
   String get profileTitle;
-
-  /// No description provided for @profileSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your contact and payment details.'**
-  String get profileSubtitle;
 
   /// No description provided for @nameLabel.
   ///
@@ -884,7 +878,7 @@ abstract class AppLocalizations {
   /// No description provided for @mustChangeBody.
   ///
   /// In en, this message translates to:
-  /// **'You signed in with a temporary password from the Super Admin. Make your own password to continue. The temporary one then stops working.'**
+  /// **'You can use it with your Gmail the next time you log in.'**
   String get mustChangeBody;
 
   /// No description provided for @saveMyPassword.
@@ -904,12 +898,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current password'**
   String get oldPasswordLabel;
-
-  /// No description provided for @temporaryPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Temporary password (from the email)'**
-  String get temporaryPasswordLabel;
 
   /// No description provided for @wrongOldPassword.
   ///
@@ -1240,12 +1228,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sample data for testing the design: nothing is saved yet, and the rates are not final.'**
   String get sampleDataNote;
-
-  /// No description provided for @outputSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your work and earnings, day by day.'**
-  String get outputSubtitle;
 
   /// No description provided for @thisWeek.
   ///
@@ -2578,12 +2560,6 @@ abstract class AppLocalizations {
   /// **'No output recorded yet'**
   String get emptyOutputTitle;
 
-  /// No description provided for @emptyBeforeTimeIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Time in to start recording your work.'**
-  String get emptyBeforeTimeIn;
-
   /// No description provided for @emptyRecording.
   ///
   /// In en, this message translates to:
@@ -2668,6 +2644,60 @@ abstract class AppLocalizations {
   /// **'{amount} can be requested after Dina pays your open request.'**
   String availableAfterPayment(Object amount);
 
+  /// No description provided for @requestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} requested. Waiting for Dina to pay.'**
+  String requestWaiting(Object amount);
+
+  /// No description provided for @requestWaitingNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment requested. Waiting for Dina.'**
+  String get requestWaitingNoAmount;
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
+
+  /// No description provided for @showFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get showFewer;
+
+  /// No description provided for @loggingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in…'**
+  String get loggingIn;
+
+  /// No description provided for @loggingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out…'**
+  String get loggingOut;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get leaveTitle;
+
+  /// No description provided for @leaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes on this page will be lost.'**
+  String get leaveBody;
+
+  /// No description provided for @leaveDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get leaveDiscard;
+
   /// No description provided for @nothingAvailable.
   ///
   /// In en, this message translates to:
@@ -2745,12 +2775,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New'**
   String get newLabel;
-
-  /// No description provided for @profileSubtitleAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your contact details.'**
-  String get profileSubtitleAdmin;
 
   /// No description provided for @contactPreferences.
   ///

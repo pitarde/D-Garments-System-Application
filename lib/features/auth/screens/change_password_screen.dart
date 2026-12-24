@@ -3,15 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connection/connection.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
-import '../../../core/widgets/screen_frame.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../auth_controller.dart';
 import '../data/models.dart';
 
-/// Make your own password: shown right after signing in with a temporary
-/// password from the Super Admin – no way around it except Log out (Ken,
-/// 2026-12-17). Changing it later is a pop-up in Profile
+/// Make your own password: shown right after the first sign-in, which is with
+/// Google (Ken, 2026-12-24) – no way around it except Log out. Changing it later is a pop-up in Profile
 /// (`change_password_popup.dart`).
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -23,7 +22,6 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
 
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _form = GlobalKey<FormState>();
-  final _old = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _hide = true;
@@ -32,7 +30,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   void dispose() {
-    _old.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -40,7 +37,18 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
-    if (!_form.currentState!.validate()) return;
+    final wrong = _form.currentState!.validateGranularly();
+    if (wrong.isNotEmpty) {
+      // The box to correct may be below the edge of a small phone.
+      // Scroll once its error line is there too.
+      final box = wrong.first;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (box.mounted) {
+          Scrollable.ensureVisible(box.context, alignment: .5);
+        }
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -48,7 +56,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .changePassword(_old.text, _password.text);
+          .makeOwnPassword(_password.text);
       if (!mounted) return;
       // The app moves on to Home by itself (the mark is cleared).
       ref.read(toastProvider.notifier).show((l10n) => l10n.passwordChangedDone);
@@ -78,42 +86,20 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
     return PopScope(
       canPop: false,
-      child: ScreenFrame(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: Text(l10n.mustChangeTitle),
-          actions: const [LanguageSwitch()],
-        ),
+      child: AuthFrame(
+        shortHeader: true,
         title: l10n.mustChangeTitle,
+        subtitle: l10n.mustChangeBody,
         body: Form(
           key: _form,
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NoticeBox(l10n.mustChangeBody, kind: BadgeKind.pending),
-                const SizedBox(height: 16),
                 if (_error != null) ...[
                   NoticeBox(errorText(l10n, _error!), kind: BadgeKind.error),
                   const SizedBox(height: 16),
                 ],
-                // 1. Old password – checked before anything changes.
-                TextFormField(
-                  controller: _old,
-                  maxLength: FieldLimits.password,
-                  buildCounter: nearLimitCounter,
-                  obscureText: _hide,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    labelText: l10n.temporaryPasswordLabel,
-                    prefixIcon: const Icon(Icons.key_outlined),
-                    suffixIcon: eye(),
-                  ),
-                  validator: (v) =>
-                      (v ?? '').isEmpty ? l10n.oldPasswordRequired : null,
-                ),
-                const SizedBox(height: 8),
-                // 2. New password.
                 TextFormField(
                   controller: _password,
                   maxLength: FieldLimits.password,
@@ -123,6 +109,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   decoration: InputDecoration(
                     labelText: l10n.newPasswordLabel,
                     prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: eye(),
                   ),
                   onChanged: (_) => setState(() {}),
                   validator: (v) =>
@@ -166,6 +153,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         secondary: [
           TextButton(
             onPressed: _busy ? null : _logOut,
+            style: TextButton.styleFrom(foregroundColor: Brand.error),
             child: Text(l10n.logout),
           ),
         ],

@@ -74,8 +74,14 @@ class FakeAuth implements AuthRepository {
   }
 
   @override
-  Future<void> updatePassword(String password) async =>
-      newPassword = this.password = password;
+  Future<void> updatePassword(String password) async {
+    // Like Supabase: the same password again is refused.
+    if (password == newPassword) {
+      throw const AppException(AppError.samePassword);
+    }
+    newPassword = this.password = password;
+  }
+
   @override
   Future<void> signOut() async {
     signOuts++;
@@ -88,6 +94,7 @@ class FakeAuth implements AuthRepository {
   /// Temporary password from the Super Admin (server-side mark).
   bool mustChange = false;
   int passwordChangedCalls = 0;
+  bool failPasswordChanged = false;
   @override
   Future<Profile> loadProfile() async => Profile(
     id: profile.id,
@@ -118,6 +125,7 @@ class FakeAuth implements AuthRepository {
 
   @override
   Future<void> passwordChanged() async {
+    if (failPasswordChanged) throw const AppException(AppError.noInternet);
     passwordChangedCalls++;
     mustChange = false;
   }
@@ -944,7 +952,7 @@ void main() {
   );
 
   testWidgets(
-    'Approved request: "Sign in" returns to the login screen (password or Google)',
+    'Approved request: Sign in with Google, then make your own password',
     (t) async {
       final signup = FakeSignup()
         ..current = const RegistrationStatus(
@@ -952,21 +960,19 @@ void main() {
           fullName: 'Ana Santos',
           email: 'ana@gmail.com',
         );
-      await pumpApp(
+      final (_, _, sp) = await pumpApp(
         t,
+        auth: FakeAuth()..mustChange = true,
         signup: signup,
         prefs: {'signup_request': '{"id":"req1","token":"tok1"}'},
       );
       await tapOn(t, find.text('Check my sign-up request'));
       await t.pumpAndSettle();
       expect(find.text('Approved'), findsOneWidget);
-      await tapOn(t, find.widgetWithText(FilledButton, 'Sign in'));
+      await tapOn(t, find.widgetWithText(FilledButton, 'Sign in with Google'));
       await t.pumpAndSettle();
-      expect(logInButton, findsOneWidget); // the login screen
-      expect(
-        find.text('Check my sign-up request'),
-        findsNothing,
-      ); // request cleared
+      expect(find.text('Make your own password'), findsOneWidget);
+      expect(sp.getString('signup_request'), isNull); // request cleared
     },
   );
 
@@ -1036,20 +1042,18 @@ void main() {
     },
   );
 
-  testWidgets('Temporary password: must make your own password before Home', (
+  testWidgets('First sign-in with Google: make your own password, then Home', (
     t,
   ) async {
-    final auth = FakeAuth()
-      ..userId = 'u1'
-      ..mustChange = true
-      ..password = 'Temp-Pass2345';
+    final auth = FakeAuth()..mustChange = true;
     await pumpApp(t, auth: auth);
-    expect(find.text('Make your own password'), findsWidgets);
-    expect(find.text('Temporary password (from the email)'), findsOneWidget);
+    await tapOn(t, find.byTooltip('Sign in with Google'));
+    await t.pumpAndSettle();
+    expect(find.text('Make your own password'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2)); // no old password
     expect(find.text('Hello, Maria Reyes'), findsNothing); // no way around it
-    await t.enterText(find.byType(TextFormField).at(0), 'Temp-Pass2345');
+    await t.enterText(find.byType(TextFormField).at(0), 'short');
     await t.enterText(find.byType(TextFormField).at(1), 'short');
-    await t.enterText(find.byType(TextFormField).at(2), 'short');
     await tapOn(t, find.text('Save my password'));
     await t.pumpAndSettle();
     expect(
@@ -1058,8 +1062,14 @@ void main() {
     );
     expect(auth.newPassword, isNull);
 
+    await t.enterText(find.byType(TextFormField).at(0), 'My-Own-Pass123');
     await t.enterText(find.byType(TextFormField).at(1), 'My-Own-Pass123');
-    await t.enterText(find.byType(TextFormField).at(2), 'My-Own-Pass123');
+    // The internet drops after the password was saved: trying again works.
+    auth.failPasswordChanged = true;
+    await tapOn(t, find.text('Save my password'));
+    await t.pumpAndSettle();
+    expect(find.text('Make your own password'), findsOneWidget);
+    auth.failPasswordChanged = false;
     await tapOn(t, find.text('Save my password'));
     await t.pumpAndSettle();
     expect(auth.newPassword, 'My-Own-Pass123');
@@ -1067,7 +1077,7 @@ void main() {
     expect(find.text('Hello, Maria Reyes'), findsOneWidget); // now Home
   });
 
-  testWidgets('Temporary password screen still allows Log out', (t) async {
+  testWidgets('Make your own password still allows Log out', (t) async {
     final auth = FakeAuth()
       ..userId = 'u1'
       ..mustChange = true;

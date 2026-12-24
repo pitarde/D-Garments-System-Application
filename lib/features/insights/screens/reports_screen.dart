@@ -8,6 +8,7 @@ import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/models.dart';
@@ -182,7 +183,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(height: 12),
             LoadedPart(
               value: report,
-              label: l10n.navReports,
+              skeleton: const Skeleton(
+                heights: [70, 70],
+                columns: 2,
+                radius: 15,
+                gap: 10,
+                atOnce: true,
+              ),
               onRetry: () => ref.invalidate(data),
               builder: (r) {
                 num n(String k) => (r.summary[k] as num?) ?? 0;
@@ -219,7 +226,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(height: 8),
             LoadedPart(
               value: ref.watch(archives),
-              label: l10n.repArchives,
+              skeleton: const Skeleton(heights: [84], radius: 12, atOnce: true),
               onRetry: () => ref.invalidate(archives),
               builder: (list) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

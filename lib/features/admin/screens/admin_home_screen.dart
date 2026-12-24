@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../../output/data/output_models.dart';
@@ -58,49 +59,62 @@ class AdminHomeScreen extends ConsumerWidget {
         children: [
           LoadProblem(
             show: s.loadError,
-            onRetry: ref.read(adminControllerProvider.notifier).refresh,
+            onRetry: ref.read(adminControllerProvider.notifier).retry,
           ),
-          _WaitingCard(
-            count: waiting.length,
-            priced: priced,
-            onTap: onOpenRequests,
-          ),
-          const SizedBox(height: 24),
-          SectionHeading(l10n.todayAll),
-          const SizedBox(height: 9),
-          _TodayCard(
-            figures: [
-              (count(TodayStatus.recording), l10n.todayRecording),
-              (count(TodayStatus.timedOut), l10n.todayTimedOut),
-              (count(TodayStatus.notTimedIn), l10n.todayNotIn),
-            ],
-          ),
-          const SizedBox(height: 24),
-          SectionHeading(l10n.warningsTitle),
-          const SizedBox(height: 9),
-          if (warnings.unpricedRequests > 0)
-            _Notice(
-              l10n.ratePendingWarning(warnings.unpricedRequests),
-              icon: Icons.error_outline,
-              background: const Color(0xFFFFF1DF),
-              color: const Color(0xFF874400),
+          if (s.firstLoad) ...[
+            const Skeleton(heights: [118], radius: 16),
+            const SizedBox(height: 24),
+            SectionHeading(l10n.todayAll),
+            const SizedBox(height: 9),
+            const Skeleton(heights: [78], radius: 15),
+            const SizedBox(height: 24),
+            SectionHeading(l10n.warningsTitle),
+            const SizedBox(height: 9),
+            const Skeleton(heights: [44], radius: 12),
+          ],
+          if (s.hasData) ...[
+            _WaitingCard(
+              count: waiting.length,
+              priced: priced,
+              onTap: onOpenRequests,
             ),
-          if (warnings.unpricedRequests > 0 && warnings.zeroDays > 0)
-            const SizedBox(height: 8),
-          if (warnings.zeroDays > 0)
-            _Notice(
-              l10n.zeroDaysWarning(warnings.zeroDays),
-              icon: Icons.info_outline,
-              background: Brand.softBlue,
-              color: const Color(0xFF275278),
+            const SizedBox(height: 24),
+            SectionHeading(l10n.todayAll),
+            const SizedBox(height: 9),
+            _TodayCard(
+              figures: [
+                (count(TodayStatus.recording), l10n.todayRecording),
+                (count(TodayStatus.timedOut), l10n.todayTimedOut),
+                (count(TodayStatus.notTimedIn), l10n.todayNotIn),
+              ],
             ),
-          if (warnings.none)
-            _Notice(
-              l10n.noWarnings,
-              icon: Icons.check_circle_outline,
-              background: const Color(0xFFE8F5EB),
-              color: const Color(0xFF226341),
-            ),
+            const SizedBox(height: 24),
+            SectionHeading(l10n.warningsTitle),
+            const SizedBox(height: 9),
+            if (warnings.unpricedRequests > 0)
+              _Notice(
+                l10n.ratePendingWarning(warnings.unpricedRequests),
+                icon: Icons.error_outline,
+                background: const Color(0xFFFFF1DF),
+                color: const Color(0xFF874400),
+              ),
+            if (warnings.unpricedRequests > 0 && warnings.zeroDays > 0)
+              const SizedBox(height: 8),
+            if (warnings.zeroDays > 0)
+              _Notice(
+                l10n.zeroDaysWarning(warnings.zeroDays),
+                icon: Icons.info_outline,
+                background: Brand.softBlue,
+                color: const Color(0xFF275278),
+              ),
+            if (warnings.none)
+              _Notice(
+                l10n.noWarnings,
+                icon: Icons.check_circle_outline,
+                background: const Color(0xFFE8F5EB),
+                color: const Color(0xFF226341),
+              ),
+          ],
           if (s.isSample) ...[
             const SizedBox(height: 20),
             NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),

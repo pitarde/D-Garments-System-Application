@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -89,7 +91,8 @@ class _PopupRoute<T> extends RawDialogRoute<T> {
 /// Completes after the closing animation, so what changed on the page
 /// behind can then be seen moving. Sheets, and pop-ups that are
 /// [dismissible], also close with a tap outside. [fadeOnly] = no scaling
-/// (History); [fadeOut] = no scaling when closing (Profile).
+/// (History); [fadeOut] = no scaling when closing (Profile). [list] = it
+/// shows a list: it stops growing at [kListPopupMaxHeight].
 Future<T?> showRedesignPopup<T>(
   BuildContext context, {
   required Widget child,
@@ -97,6 +100,7 @@ Future<T?> showRedesignPopup<T>(
   bool dismissible = false,
   bool fadeOnly = false,
   bool fadeOut = false,
+  bool list = false,
 }) {
   final still = noMotion(context);
   final route = _PopupRoute<T>(
@@ -110,7 +114,7 @@ Future<T?> showRedesignPopup<T>(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     pageBuilder: (context, _, _) => Theme(
       data: redesignTheme(Theme.of(context)),
-      child: _PopupBox(sheet: sheet, child: child),
+      child: _PopupBox(sheet: sheet, list: list, child: child),
     ),
     transitionBuilder: (_, animation, _, child) => AnimatedBuilder(
       animation: animation,
@@ -152,8 +156,12 @@ void popInAgain(BuildContext context) =>
     context.findAncestorStateOfType<_PopupBoxState>()?._popIn();
 
 class _PopupBox extends StatefulWidget {
-  const _PopupBox({required this.sheet, required this.child});
-  final bool sheet;
+  const _PopupBox({
+    required this.sheet,
+    required this.list,
+    required this.child,
+  });
+  final bool sheet, list;
   final Widget child;
 
   @override
@@ -218,7 +226,10 @@ class _PopupBoxState extends State<_PopupBox>
           constraints: BoxConstraints(
             maxWidth: sheet || height < 500 ? kContentMaxWidth : 350,
             // A phone held sideways needs nearly all of its height.
-            maxHeight: height * (height < 500 ? .96 : .85),
+            maxHeight: math.min(
+              height * (height < 500 ? .96 : .85),
+              widget.list ? kListPopupMaxHeight : double.infinity,
+            ),
           ),
           child: SafeArea(
             top: false,
@@ -232,6 +243,11 @@ class _PopupBoxState extends State<_PopupBox>
     );
   }
 }
+
+/// Pop-ups with a list (`list: true`) are as tall as their list, up to this
+/// (Ken, 2026-12-24): room for 3 of Dina's lines; with more, the size stays
+/// and the list scrolls. A short phone makes it smaller.
+const double kListPopupMaxHeight = 606;
 
 /// Title and the round X.
 class PopupHeader extends StatelessWidget {
@@ -382,9 +398,13 @@ class ChoiceSwitch<T> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.icons = const {},
   });
   final List<(T, String)> options;
   final T value;
+
+  /// Optional icon before a choice's text (Cash, GCash).
+  final Map<T, IconData> icons;
 
   /// Null = off (while saving).
   final ValueChanged<T>? onChanged;
@@ -414,16 +434,31 @@ class ChoiceSwitch<T> extends StatelessWidget {
                     onTap: onChanged == null ? null : () => onChanged!(v),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
-                      child: Center(
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: v == value ? Colors.white : Brand.navy,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (icons[v] case final icon?) ...[
+                            Icon(
+                              icon,
+                              size: 20,
+                              color: v == value ? Colors.white : Brand.navy,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: v == value
+                                        ? Colors.white
+                                        : Brand.navy,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

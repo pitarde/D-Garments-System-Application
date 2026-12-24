@@ -6,6 +6,7 @@ import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/models.dart';
@@ -84,12 +85,22 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
           children: [
             LoadProblem(
               show: s.loadError,
-              onRetry: ref.read(adminControllerProvider.notifier).refresh,
+              onRetry: ref.read(adminControllerProvider.notifier).retry,
             ),
             ChoiceSwitch<bool>(
               options: [
-                (false, '${l10n.filterAwaiting} (${s.awaiting.length})'),
-                (true, '${l10n.statusPaid} (${paid.length})'),
+                (
+                  false,
+                  s.hasData
+                      ? '${l10n.filterAwaiting} (${s.awaiting.length})'
+                      : l10n.filterAwaiting,
+                ),
+                (
+                  true,
+                  s.hasData
+                      ? '${l10n.statusPaid} (${paid.length})'
+                      : l10n.statusPaid,
+                ),
               ],
               value: _paid,
               onChanged: (v) => setState(() => _paid = v),
@@ -111,7 +122,10 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (shown.isEmpty)
+            if (!s.hasData) ...[
+              if (s.firstLoad)
+                const Skeleton(heights: [128, 128, 128], radius: 15, gap: 10),
+            ] else if (shown.isEmpty)
               EmptyCard(
                 all.isEmpty
                     ? (_paid

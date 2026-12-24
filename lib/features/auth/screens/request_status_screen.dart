@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
-import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../auth_controller.dart';
 import '../data/device_store.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
@@ -35,14 +38,16 @@ class RequestStatusScreen extends ConsumerWidget {
     Widget primary;
     switch (s?.status) {
       case RequestStatus.approved:
-        // Back to the login screen, where both ways to sign in are
-        // (password or Google).
+        // The first sign-in is with Google (Ken, 2026-12-24): there is no
+        // password yet. The login screen is behind the account picker.
         primary = MainButton(
-          label: l10n.signIn,
+          label: l10n.signInWithGoogle,
           onPressed: () async {
+            final auth = ref.read(authControllerProvider.notifier);
             await store.clearSignupRequest();
             if (!context.mounted) return;
             backToStart();
+            await auth.signInWithGoogle();
           },
         );
       case RequestStatus.deleted:
@@ -58,20 +63,15 @@ class RequestStatusScreen extends ConsumerWidget {
           child: Text(l10n.newRequest),
         );
       default:
-        primary = FilledButton.icon(
-          icon: const Icon(Icons.refresh),
-          label: Text(l10n.refresh),
-          onPressed: status.isLoading
-              ? null
-              : () => ref.invalidate(requestStatusProvider),
+        primary = MainButton(
+          label: l10n.refresh,
+          busy: status.isLoading,
+          onPressed: () => ref.invalidate(requestStatusProvider),
         );
     }
 
-    return ScreenFrame(
-      appBar: AppBar(
-        title: Text(l10n.requestStatusTitle),
-        actions: const [LanguageSwitch()],
-      ),
+    return AuthFrame(
+      showBack: true,
       title: justSent ? l10n.requestSentTitle : l10n.requestStatusTitle,
       subtitle: justSent ? l10n.requestSentBody : null,
       body: switch (status) {
@@ -82,23 +82,31 @@ class RequestStatusScreen extends ConsumerWidget {
         AsyncData(value: final v)
             when v == null || v.status == RequestStatus.deleted =>
           NoticeBox(l10n.requestDeletedBody, kind: BadgeKind.info),
-        AsyncData(value: final v?) => _StatusCard(status: v),
-        _ => const SizedBox(
-          height: 160,
-          child: Center(child: CircularProgressIndicator()),
+        AsyncData(value: final v?) => _StatusCard(
+          status: v,
+          // "Request sent" already says what happens next.
+          explain: !justSent || v.status != RequestStatus.pending,
         ),
+        _ => const Skeleton(heights: [150]),
       },
       primary: primary,
       secondary: [
-        OutlinedButton(onPressed: backToStart, child: Text(l10n.backToStart)),
+        Center(
+          child: TextButton(
+            style: TextButton.styleFrom(foregroundColor: Brand.tealText),
+            onPressed: backToStart,
+            child: Text(l10n.backToStart),
+          ),
+        ),
       ],
     );
   }
 }
 
 class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.status});
+  const _StatusCard({required this.status, required this.explain});
   final RegistrationStatus status;
+  final bool explain;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +134,14 @@ class _StatusCard extends StatelessWidget {
       }
     }
 
-    return Card(
+    final t = Theme.of(context).textTheme;
+    final muted = t.bodyMedium?.copyWith(color: Brand.muted);
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Brand.line),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -137,8 +152,10 @@ class _StatusCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     status.fullName ?? '',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: t.titleMedium?.copyWith(
+                      color: Brand.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 StatusBadge(label, kind: kind),
@@ -146,17 +163,16 @@ class _StatusCard extends StatelessWidget {
             ),
             if (status.email != null) ...[
               const SizedBox(height: 4),
-              Text(status.email!),
+              Text(status.email!, style: muted),
             ],
             if (sent != null) ...[
               const SizedBox(height: 4),
-              Text(
-                l10n.submittedOn(sent),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(l10n.submittedOn(sent), style: muted),
             ],
-            const SizedBox(height: 14),
-            Text(body, style: Theme.of(context).textTheme.bodyLarge),
+            if (explain) ...[
+              const SizedBox(height: 14),
+              Text(body, style: t.bodyLarge),
+            ],
             if (status.status == RequestStatus.declined &&
                 status.declineReason != null) ...[
               const SizedBox(height: 12),

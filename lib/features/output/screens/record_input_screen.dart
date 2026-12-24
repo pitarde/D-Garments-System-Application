@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../data/output_models.dart';
@@ -49,6 +50,7 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
   String? _changedLine;
   int _changes = 0;
   final _changedRow = GlobalKey();
+  final _action = GlobalKey();
 
   OutputController get _c => ref.read(outputControllerProvider.notifier);
 
@@ -87,7 +89,8 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
     }
   }
 
-  /// Scrolls only when the changed line is outside the screen.
+  /// Scrolls only when the changed line is outside the screen or under the
+  /// floating Add output button.
   void _showChangedRow() {
     final row = _changedRow.currentContext;
     if (row == null) return;
@@ -97,6 +100,19 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
     ]) {
       Scrollable.ensureVisible(row, alignmentPolicy: policy);
     }
+    final line = row.findRenderObject();
+    final button = _action.currentContext?.findRenderObject();
+    if (line is! RenderBox || button is! RenderBox) return;
+    final a = line.localToGlobal(Offset.zero) & line.size;
+    final b = button.localToGlobal(Offset.zero) & button.size;
+    if (!a.overlaps(b)) return; // e.g. beside it, on a phone held sideways
+    final position = Scrollable.of(row).position;
+    position.jumpTo(
+      (position.pixels + a.bottom - b.top + 8).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      ),
+    );
   }
 
   Future<void> _timeIn() async {
@@ -203,6 +219,7 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
           : Theme(
               data: redesignTheme(base, buttonHeight: 52),
               child: _DayAction(
+                key: _action,
                 recording: recording,
                 animate: animate,
                 // Before 5:00 AM the button says when Time in opens (Ken).
@@ -218,14 +235,18 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LoadProblem(show: s.loadError, onRetry: _c.refresh),
-            RiseIn(
-              key: ValueKey(('card', day.status)),
-              play: animate,
-              child: _DayCard(
-                day: day,
-                onTimeOut: s.submitting ? null : _timeOut,
+            // Not "Not timed in yet" before that is known.
+            if (s.firstLoad)
+              const Skeleton(heights: [92], radius: 18)
+            else
+              RiseIn(
+                key: ValueKey(('card', day.status)),
+                play: animate,
+                child: _DayCard(
+                  day: day,
+                  onTimeOut: s.submitting ? null : _timeOut,
+                ),
               ),
-            ),
             if (paid) ...[
               const SizedBox(height: 10),
               NoticeBox(l10n.todayPaidNote, kind: BadgeKind.ok),
@@ -233,22 +254,25 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
             const SizedBox(height: 22),
             SectionHeading(
               l10n.todaysOutput,
-              trailing: l10n.entryCount(entries.length),
+              trailing: s.firstLoad ? null : l10n.entryCount(entries.length),
             ),
             const SizedBox(height: 9),
-            _WhiteCard(
-              child: entries.isEmpty
-                  ? _NoOutput(status: day.status)
-                  : Column(
-                      children: [
-                        for (final (i, e) in entries.indexed) ...[
-                          if (i > 0)
-                            const Divider(height: 1, color: Brand.line),
-                          _row(e, recording && !s.submitting),
+            if (s.firstLoad)
+              const Skeleton(heights: [66], radius: 16)
+            else
+              _WhiteCard(
+                child: entries.isEmpty
+                    ? _NoOutput(status: day.status)
+                    : Column(
+                        children: [
+                          for (final (i, e) in entries.indexed) ...[
+                            if (i > 0)
+                              const Divider(height: 1, color: Brand.line),
+                            _row(e, recording && !s.submitting),
+                          ],
                         ],
-                      ],
-                    ),
-            ),
+                      ),
+              ),
             if (note != null) ...[
               const SizedBox(height: 10),
               Text(
@@ -309,7 +333,7 @@ class _NoOutput extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final detail = switch (status) {
-      DayStatus.notStarted => l10n.emptyBeforeTimeIn,
+      DayStatus.notStarted => null, // the day card says to time in
       DayStatus.recording => l10n.emptyRecording,
       DayStatus.paid => null, // the green note says where it went
       _ => l10n.emptyDaySaved,
@@ -390,7 +414,9 @@ class _DayCard extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              DayStatusBadge(day.status),
+              // Before Time in the title already says it.
+              if (day.status != DayStatus.notStarted)
+                DayStatusBadge(day.status),
             ],
           ),
           const SizedBox(height: 8),
@@ -421,6 +447,7 @@ class _DayCard extends StatelessWidget {
 /// fades in and rises 5 dp (75 ms later).
 class _DayAction extends StatefulWidget {
   const _DayAction({
+    super.key,
     required this.recording,
     required this.animate,
     required this.timeInLabel,
@@ -558,9 +585,9 @@ class _RenderShrinkToFit extends RenderProxyBox {
   }
 }
 
-/// The Time out sheet is always the same size (Ken, 2026-12-23): room for
-/// about five outputs, however many there are; more scroll.
-const _outputsHeight = 270.0;
+/// The Time out sheet is as tall as its outputs, up to about five; with more
+/// the size stays and they scroll (Ken, 2026-12-24).
+const _outputsMaxHeight = 270.0;
 
 /// Summary of the day before it is saved (Keep working | Time out).
 class _TimeOutSheet extends StatefulWidget {
@@ -604,13 +631,14 @@ class _TimeOutSheetState extends State<_TimeOutSheet> {
           ),
           // On a phone held sideways it gets smaller to fit.
           Flexible(
-            child: SizedBox(
-              height: _outputsHeight,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: _outputsMaxHeight),
               child: Scrollbar(
                 controller: _scroll,
                 thumbVisibility: true,
                 child: ListView(
                   controller: _scroll,
+                  shrinkWrap: true,
                   padding: const EdgeInsets.only(right: 12),
                   children: [for (final e in day.entries) EntryTile(entry: e)],
                 ),

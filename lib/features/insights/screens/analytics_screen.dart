@@ -7,6 +7,7 @@ import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../output/widgets/output_widgets.dart';
@@ -97,7 +98,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
             const SizedBox(height: 12),
             LoadedPart(
               value: ref.watch(data),
-              label: l10n.analyticsTitle,
+              skeleton: const _LoadingDashboard(),
               onRetry: () => ref.invalidate(data),
               builder: (a) => _Dashboard(
                 key: ValueKey(_period.range),
@@ -109,6 +110,39 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The page while its numbers load: the real headings with grey shapes.
+class _LoadingDashboard extends StatelessWidget {
+  const _LoadingDashboard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Skeleton(
+          heights: [82, 82],
+          columns: 2,
+          radius: 15,
+          gap: 10,
+          atOnce: true,
+        ),
+        for (final (title, heights) in [
+          (l10n.anDo, const [56.0, 56.0]),
+          (l10n.anHappened, const [260.0]),
+          (l10n.anNextWeek, const [110.0]),
+          (l10n.anWhy, const [110.0]),
+        ]) ...[
+          const SizedBox(height: 24),
+          SectionHeading(title),
+          const SizedBox(height: 8),
+          Skeleton(heights: heights, radius: 15, atOnce: true),
+        ],
+      ],
     );
   }
 }

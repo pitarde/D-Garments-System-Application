@@ -119,6 +119,7 @@ Future<void> showDayDetails(
   context,
   dismissible: true,
   fadeOnly: forAdmin,
+  list: true,
   child: _DayDetails(day: day, catalog: catalog, forAdmin: forAdmin),
 );
 

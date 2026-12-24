@@ -56,7 +56,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 - `record_input_screen.dart` + `core/widgets/popups.dart` (pop-up / bottom sheet, motion, 12 dp buttons and boxes: `redesignTheme`, `showRedesignPopup`, `RiseIn`) + `entry_form.dart` (Add/Edit output: ONE pop-up, the style and operation lists slide inside it; Dina's Edit line / Add missing line use it too) + `core/widgets/brand_bar.dart`. `ScreenFrame(redesigned: true)` = 33 dp title and floating actions. Reuse these for the next redesigned screens.
 - Navy Time in, Add output and Time out are all filled here (the draft): exception to "one filled button per screen".
 - Add/Edit output closes only with X, Cancel or Back (a stray tap must not lose typed work); the Time out sheets also go down when tapped outside. In a list, Back returns to the form.
-- Ken, 2026-12-23: the Time out sheet has one fixed size (its list scrolls); the Style and Operation lists have no search box, are numbered and scroll with a scroll bar.
+- The Time out sheet grows with its outputs up to about five, then they scroll (Ken, 2026-12-24; before: one fixed size); the Style and Operation lists have no search box, are numbered and scroll with a scroll bar.
 - **Statuses:** always `StatusBadge` / `DayStatusBadge` (Ken's picture, 2026-12-23: very light fill, thin line, dark text, faint shadow, no dot): peach = waiting, mint = paid/approved, lime = recorded, red = recording/declined, blue = information.
 - Employees' tabs: Input, Output, History, Profile. The same navy bar as Dina's (Ken, 2026-12-23; `_TabBarStyle` in `home_shell.dart`): white icon, light teal label, no shape behind the tab.
 - Filipino plurals: always write `{count}` in the `=1{}` part too; Filipino uses that form for 2, 3, 5, 12 ... ("1 piraso" showed for 12).
@@ -75,7 +75,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 
 ## Redesigned Profile (GPT draft, 2026-12-23)
 - `profile_screen.dart` (employees and Dina; hers has no bell, payment method or GCash number). Mobile, address, payment, GCash number and language are one draft: Save changes is on only while something differs, and the app's language changes only after saving. A newer profile from the server never overwrites changes not saved yet.
-- Change password is a pop-up (`change_password_popup.dart`); `ChangePasswordScreen` is now only the forced one after a temporary password. `confirmAction` (Log out, Delete entry) uses the new pop-up with a red button.
+- Change password is a pop-up (`change_password_popup.dart`); `ChangePasswordScreen` is only the forced "Make your own password" after the first sign-in, which is with Google (Ken, 2026-12-24): it asks no old password (`AuthController.makeOwnPassword`, works only while `mustChangePassword`). `confirmAction` (Log out, Delete entry) uses the new pop-up with a red button.
 
 ## Redesigned admin Home (GPT draft, 2026-12-23)
 - `admin_home_screen.dart`; `HomeWarnings` counts the warnings (only requests waiting to be paid; a request without prices counts once, no-output days with a reason one by one). Warnings are text only.
@@ -100,6 +100,17 @@ Every new or changed screen, card or dialog must pass this check before it count
 - **No blank strip** around the bottom buttons of a redesigned page or above the keyboard. `ScreenFrame(redesigned: true)` lets the page scroll behind the actions and adds the room at its end; `actionsBar` is gone. Buttons there need a solid fill, and two of them go side by side (Reports).
 - `ScreenFrame` measures how much of the page the keyboard really covers (the tabs are covered first). Don't use `viewInsets.bottom` directly inside a page with tabs.
 - `KeyboardCloser` (`lib/core/widgets/keyboard_closer.dart`, around the whole app) takes the cursor out of any text box on a tap outside or the phone's Back. Nothing to add per text box. Tests: `test/keyboard_test.dart`.
+
+## Fixes from the design-rules review (Ken, 2026-12-24)
+- **Loading (Ken, 2026-12-24: every employee and admin screen):** grey shapes (`Skeleton`, `lib/core/widgets/skeleton.dart`; `columns: 2` for number cards) in the size of the real cards, never a spinner on a page. `OutputState` and `AdminState` have `hasData` (the data was read once) and `firstLoad`: until then no ₱0.00, no counts and no "nothing yet"; after a failed first read only the message and Try again. `LoadedPart` (Analytics, Reports) takes its own `skeleton`. There the shapes show at once and stay at least 0.7 s (`LoadedPart.atLeast`, `Skeleton(atOnce: true)`; Ken: they must be noticeable), also after choosing another period; pulling down or a live update keeps the numbers. A spinner stays only inside a working button.
+- **Unsaved Profile changes:** a tab, the phone's Back and the X of Dina's page ask first (`ProfileScreenState.confirmLeave`, the tabs through a GlobalKey in `home_shell.dart`).
+- A saved line scrolls above the floating Add output button (`_showChangedRow`). An open payment request always shows in the week card of Your Output.
+- `ChoiceSwitch` can have icons (Cash, GCash). Notifications name their work day.
+- Sign-up request status and "Make your own password" use `AuthFrame` (no GPT draft; designed by Claude); `shortHeader: true` = lower header for a long form.
+- **Pop-ups with a list, employees and admin (Ken, 2026-12-24):** as tall as the list, up to a fixed size; then the size stays and the list scrolls. Open them with `showRedesignPopup(list: true)` (`kListPopupMaxHeight`, 606 dp = 3 of Dina's lines or about 7 rows of an employee's day; smaller on a short phone). In a request's day the date, times and total stay (held sideways the total scrolls too). Forms don't use it.
+- **Loading screen of Log in and Log out (Ken, 2026-12-24):** `lib/features/auth/session_curtain.dart`, over every page and pop-up. `AuthController` runs the change behind it with `sessionCurtainProvider.notifier.cover(...)`, at least 1 second. It starts only after the password or Google was accepted; when Log out fails (offline) it goes away at once so the message shows.
+- Paid history on an employee's page shows the 3 newest payments, then See all / Show fewer (Ken, 2026-12-24). Cards with a ⋯ menu: name and style in one column beside the 48 dp menu, so no gap between them.
+- Tests: `test/design_rules_test.dart`.
 
 ## App start-up speed (Ken, 2026-12-17)
 - `main()` loads only SharedPreferences before `runApp`; Supabase starts in the background (`lib/core/startup/backend_ready.dart`, `backendReadyProvider`) while the loading screen shows. Anything that talks to Supabase at start must `await ref.read(backendReadyProvider.future)` first (AuthController._restore does). Never put slow work (network, Supabase) back before `runApp`: it keeps Android's logo screen up.

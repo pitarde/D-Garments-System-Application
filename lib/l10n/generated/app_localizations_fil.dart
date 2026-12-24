@@ -158,7 +158,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get requestSentBody =>
-      'Susuriin ng Super Admin ang iyong detalye. Makakatanggap ka ng email sa iyong Gmail kapag handa na ang iyong account.';
+      'Susuriin ng Super Admin ang iyong detalye. Mag-e-email kami kapag handa na ang iyong account. Tingnan din ang Spam folder.';
 
   @override
   String get requestStatusTitle => 'Kahilingan sa pag-sign up';
@@ -178,7 +178,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get requestApprovedBody =>
-      'Handa na ang iyong account. Mag-sign in gamit ang Gmail na ginamit mo.';
+      'Handa na ang iyong account. Mag-sign in gamit ang Google sa Gmail na ito, saka gumawa ng sarili mong password.';
 
   @override
   String get requestDeclinedBody =>
@@ -269,9 +269,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get profileTitle => 'Aking profile';
-
-  @override
-  String get profileSubtitle => 'Ayusin ang iyong contact at detalye ng bayad.';
 
   @override
   String get nameLabel => 'Pangalan';
@@ -440,7 +437,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get mustChangeBody =>
-      'Nag-sign in ka gamit ang pansamantalang password mula sa Super Admin. Gumawa ng sarili mong password para magpatuloy. Pagkatapos, hindi na gagana ang pansamantalang password.';
+      'Magagamit mo ito kasama ng iyong Gmail sa susunod mong pag-log in.';
 
   @override
   String get saveMyPassword => 'I-save ang aking password';
@@ -450,10 +447,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get oldPasswordLabel => 'Kasalukuyang password';
-
-  @override
-  String get temporaryPasswordLabel =>
-      'Pansamantalang password (mula sa email)';
 
   @override
   String get wrongOldPassword =>
@@ -655,9 +648,6 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get sampleDataNote =>
       'Sample na datos para subukan ang disenyo: wala pang nase-save, at hindi pa pinal ang mga presyo.';
-
-  @override
-  String get outputSubtitle => 'Ang iyong gawa at kita, araw-araw.';
 
   @override
   String thisWeek(String range) {
@@ -1486,9 +1476,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get emptyOutputTitle => 'Wala pang naitalang output';
 
   @override
-  String get emptyBeforeTimeIn => 'Mag-time in para makapagsimulang magtala.';
-
-  @override
   String get emptyRecording => 'Idagdag ang gawa mo pagkatapos mo ito.';
 
   @override
@@ -1541,6 +1528,36 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
+  String requestWaiting(Object amount) {
+    return 'Nahiling na ang $amount. Hinihintay ang bayad ni Dina.';
+  }
+
+  @override
+  String get requestWaitingNoAmount =>
+      'Nahiling na ang bayad. Hinihintay si Dina.';
+
+  @override
+  String get loadingLabel => 'Naglo-load';
+
+  @override
+  String get showFewer => 'Ipakita ang mas kaunti';
+
+  @override
+  String get loggingIn => 'Nagla-log in…';
+
+  @override
+  String get loggingOut => 'Nagla-log out…';
+
+  @override
+  String get leaveTitle => 'Umalis nang hindi nagse-save?';
+
+  @override
+  String get leaveBody => 'Mawawala ang mga binago mo sa page na ito.';
+
+  @override
+  String get leaveDiscard => 'Huwag i-save';
+
+  @override
   String get nothingAvailable => 'Walang araw ng trabaho na puwedeng hilingin.';
 
   @override
@@ -1578,9 +1595,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get newLabel => 'Bago';
-
-  @override
-  String get profileSubtitleAdmin => 'Ayusin ang iyong contact.';
 
   @override
   String get contactPreferences => 'Contact at bayad';

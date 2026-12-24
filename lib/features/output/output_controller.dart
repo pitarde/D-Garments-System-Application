@@ -23,6 +23,7 @@ class OutputState {
     this.allowTimeInAgain = false,
     this.loading = false,
     this.loadError = false,
+    this.hasData = true,
     this.isSample = false,
     this.lastStyle,
     this.submitting = false,
@@ -56,6 +57,13 @@ class OutputState {
 
   /// The last read failed (no internet); the screens offer Try again.
   final bool loadError;
+
+  /// False until this phone has read the account's data once: the screens
+  /// then show no amounts and no "nothing yet", which would be wrong.
+  final bool hasData;
+
+  /// Reading for the first time: the screens show grey shapes.
+  bool get firstLoad => !hasData && loading;
 
   /// In-memory sample data (tests): the screens say "sample data".
   final bool isSample;
@@ -145,6 +153,7 @@ class OutputState {
     bool? allowTimeInAgain,
     bool? loading,
     bool? loadError,
+    bool? hasData,
     bool? isSample,
     String? lastStyle,
     bool? submitting,
@@ -163,6 +172,7 @@ class OutputState {
     allowTimeInAgain: allowTimeInAgain ?? this.allowTimeInAgain,
     loading: loading ?? this.loading,
     loadError: loadError ?? this.loadError,
+    hasData: hasData ?? this.hasData,
     isSample: isSample ?? this.isSample,
     lastStyle: lastStyle ?? this.lastStyle,
     submitting: submitting ?? this.submitting,
@@ -249,6 +259,7 @@ class OutputController extends Notifier<OutputState> {
       ),
       history: const [],
       loading: true,
+      hasData: false,
       pendingCount: _queue.length,
     );
   }
@@ -300,8 +311,12 @@ class OutputController extends Notifier<OutputState> {
     }
   }
 
-  /// Kept for screens/tests that ask for a fresh read.
-  Future<void> refresh() => sync();
+  /// Pull-down and Try again. Without any data yet, the screens show that
+  /// they are loading again.
+  Future<void> refresh() {
+    if (!state.hasData) state = state.copyWith(loading: true, loadError: false);
+    return sync();
+  }
 
   /// Sends the waiting actions in order. Stops at the first one that can't
   /// reach the server (kept for later); an action the server refuses (its
@@ -466,6 +481,7 @@ class OutputController extends Notifier<OutputState> {
       isSample: _repo.isSample,
       loading: false,
       loadError: false,
+      hasData: _base != null,
       pendingCount: _queue.length,
     );
   }

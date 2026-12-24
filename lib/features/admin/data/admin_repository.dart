@@ -514,7 +514,7 @@ class SampleAdminRepository implements AdminRepository {
         mobile: '0921 000 1111',
         today: TodayStatus.timedOut,
         unrequestedDays: [
-          worked(0, DayStatus.recorded, [e('Packing', 120), e('QC', 120)]),
+          worked(0, DayStatus.recorded, [e('Fold', 120), e('QC', 120)]),
           worked(1, DayStatus.recorded, [e('Attach Sleeve', 60)]),
         ],
       ),
@@ -554,7 +554,7 @@ class SampleAdminRepository implements AdminRepository {
         requestedAt: at(day(0), 7, 45),
         reviewer: 'Rosa Cruz',
         days: [
-          worked(1, aw, [e('Trim', 120), e('Packing', 120)]),
+          worked(1, aw, [e('Trim', 120), e('Fold', 120)]),
           worked(
             2,
             aw,

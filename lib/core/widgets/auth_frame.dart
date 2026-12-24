@@ -19,14 +19,15 @@ class AuthFrame extends StatefulWidget {
   const AuthFrame({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.body,
     this.primary,
     this.secondary = const [],
     this.showBack = false,
+    this.shortHeader = false,
   });
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget body;
 
   /// The main button. Null when [body] has its own (Log in).
@@ -34,12 +35,16 @@ class AuthFrame extends StatefulWidget {
   final List<Widget> secondary;
   final bool showBack;
 
+  /// A lower header in portrait, for a long form that must fit a small phone.
+  final bool shortHeader;
+
   @override
   State<AuthFrame> createState() => _AuthFrameState();
 }
 
 class _AuthFrameState extends State<AuthFrame> {
   static const _heroHeight = 220.0;
+  static const _shortHeroHeight = 122.0;
   static const _overlap = 14.0;
   final _place = _ActionsPlace();
 
@@ -96,12 +101,14 @@ class _AuthFrameState extends State<AuthFrame> {
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          widget.subtitle,
-          textAlign: TextAlign.center,
-          style: t.bodyMedium?.copyWith(color: Brand.muted),
-        ),
+        if (widget.subtitle case final subtitle?) ...[
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: t.bodyMedium?.copyWith(color: Brand.muted),
+          ),
+        ],
       ],
     );
   }
@@ -145,7 +152,8 @@ class _AuthFrameState extends State<AuthFrame> {
   Widget _portrait(BuildContext context) {
     final mq = MediaQuery.of(context);
     final actions = _actions();
-    final hero = _heroHeight + mq.padding.top;
+    final hero =
+        (widget.shortHeader ? _shortHeroHeight : _heroHeight) + mq.padding.top;
     // viewPadding: stays the same while the keyboard is open (no jump).
     final bottom = 16 + mq.viewPadding.bottom;
     return CustomMultiChildLayout(
@@ -164,6 +172,7 @@ class _AuthFrameState extends State<AuthFrame> {
                   child: _Hero(
                     showBack: widget.showBack,
                     topInset: mq.padding.top,
+                    compact: widget.shortHeader,
                   ),
                 ),
                 Container(

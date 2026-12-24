@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/output_models.dart';
 import '../output_controller.dart';
@@ -41,8 +42,14 @@ class HistoryScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LoadProblem(show: s.loadError, onRetry: refresh),
-            if (paid.isEmpty)
+            LoadProblem(
+              show: s.loadError || (!s.hasData && !s.loading),
+              onRetry: refresh,
+            ),
+            if (!s.hasData) ...[
+              // Not read yet: never "no payments".
+              if (s.firstLoad) const Skeleton(heights: [68, 68, 68]),
+            ] else if (paid.isEmpty)
               EmptyCard(l10n.noRecentPayments(paidHistoryDays))
             else
               for (final (i, r) in paid.indexed) ...[
@@ -60,6 +67,7 @@ class HistoryScreen extends ConsumerWidget {
                     context,
                     dismissible: true,
                     fadeOnly: true,
+                    list: true,
                     child: _PaymentPopup(request: r),
                   ),
                 ),

@@ -52,6 +52,7 @@ class StyleCard extends StatelessWidget {
             context,
             dismissible: true,
             fadeOnly: true,
+            list: true,
             child: _StylePopup(card: this),
           ),
           child: Padding(

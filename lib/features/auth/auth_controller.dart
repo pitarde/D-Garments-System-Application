@@ -6,6 +6,7 @@ import '../../core/startup/backend_ready.dart';
 import 'data/device_store.dart';
 import 'data/models.dart';
 import 'data/repositories.dart';
+import 'session_curtain.dart';
 
 sealed class AuthState {
   const AuthState();
@@ -122,7 +123,7 @@ class AuthController extends Notifier<AuthState> {
       state = const SignedOut(AppError.generic);
       return;
     }
-    await _resolve(userId, fromSavedSession: false);
+    await _enter(userId);
   }
 
   /// Email + password. Wrong password, no internet etc. are thrown back to
@@ -132,7 +133,7 @@ class AuthController extends Notifier<AuthState> {
     await _auth.signInWithPassword(email, password);
     final userId = _auth.currentUserId();
     if (userId == null) throw const AppException(AppError.generic);
-    await _resolve(userId, fromSavedSession: false);
+    await _enter(userId);
   }
 
   Future<void> sendResetCode(String email) => _auth.sendResetCode(email);
@@ -157,13 +158,47 @@ class AuthController extends Notifier<AuthState> {
     await _auth.passwordChanged(); // their own password now
     final userId = _auth.currentUserId();
     if (userId == null) throw const AppException(AppError.generic);
-    await _resolve(userId, fromSavedSession: false);
+    await _enter(userId);
   }
 
-  /// Signed in: set a new password (Profile -> Change password, or the forced
-  /// screen after a temporary password). It replaces the old one – including
-  /// one the Super Admin generated – and clears the "temporary" mark.
-  /// The old password must be typed and is checked first (Ken, 2026-12-17).
+  /// The first sign-in (Ken, 2026-12-24): the person came in with Google and
+  /// has no password they know, so only the new one is asked. Works only while
+  /// the account is marked for it; later changes use [changePassword].
+  Future<void> makeOwnPassword(String newPassword) async {
+    if (!PasswordRules.ok(newPassword)) {
+      throw const AppException(AppError.weakPassword);
+    }
+    final s = state;
+    if (s is! SignedIn || !s.profile.mustChangePassword) {
+      throw const AppException(AppError.generic);
+    }
+    try {
+      await _auth.updatePassword(newPassword);
+      _ownPasswordSaved = s.profile.id;
+    } on AppException catch (e) {
+      // Saved a moment ago, but the internet dropped before the mark was
+      // cleared: trying again must not get stuck on "same password".
+      if (e.error != AppError.samePassword ||
+          _ownPasswordSaved != s.profile.id) {
+        rethrow;
+      }
+    }
+    await _ownPasswordDone();
+  }
+
+  /// Whose own password was saved in this run of the app.
+  String? _ownPasswordSaved;
+
+  /// Clears the "must make a password" mark and shows the fresh profile.
+  Future<void> _ownPasswordDone() async {
+    await _auth.passwordChanged();
+    final profile = await _auth.loadProfile();
+    await _store.cacheProfile(profile);
+    state = SignedIn(profile);
+  }
+
+  /// Signed in: set a new password (Profile -> Change password). The old
+  /// password must be typed and is checked first (Ken, 2026-12-17).
   Future<void> changePassword(String oldPassword, String newPassword) async {
     if (!PasswordRules.ok(newPassword)) {
       throw const AppException(AppError.weakPassword);
@@ -175,11 +210,17 @@ class AuthController extends Notifier<AuthState> {
     if (s is! SignedIn) throw const AppException(AppError.generic);
     await _auth.verifyPassword(s.profile.email, oldPassword);
     await _auth.updatePassword(newPassword);
-    await _auth.passwordChanged();
-    final profile = await _auth.loadProfile();
-    await _store.cacheProfile(profile);
-    state = SignedIn(profile);
+    await _ownPasswordDone();
   }
+
+  /// Accepted: opens the account behind the "Logging in" screen (Ken,
+  /// 2026-12-24). A wrong password never gets here, it stays on the form.
+  Future<void> _enter(String userId) => ref
+      .read(sessionCurtainProvider.notifier)
+      .cover(
+        SessionStep.loggingIn,
+        () => _resolve(userId, fromSavedSession: false),
+      );
 
   Future<void> _resolve(String userId, {required bool fromSavedSession}) async {
     try {
@@ -232,10 +273,13 @@ class AuthController extends Notifier<AuthState> {
   /// Facebook): offline it throws noInternet and they stay signed in, so
   /// nothing waiting to be uploaded (Sprint 3 output) is left behind.
   /// Automatic log-outs (15 days, deactivated) do not need internet.
-  Future<void> logOut() async {
-    await _auth.checkOnline();
-    await _end(const SignedOut());
-  }
+  Future<void> logOut() => ref.read(sessionCurtainProvider.notifier).cover(
+    SessionStep.loggingOut,
+    () async {
+      await _auth.checkOnline();
+      await _end(const SignedOut());
+    },
+  );
 
   Future<void> _end(SignedOut next) async {
     await _auth.signOut();

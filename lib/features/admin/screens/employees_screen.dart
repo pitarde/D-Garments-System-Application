@@ -8,6 +8,7 @@ import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/popups.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/models.dart';
@@ -98,7 +99,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           children: [
             LoadProblem(
               show: s.loadError,
-              onRetry: ref.read(adminControllerProvider.notifier).refresh,
+              onRetry: ref.read(adminControllerProvider.notifier).retry,
             ),
             Semantics(
               label: l10n.searchName,
@@ -143,7 +144,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        l10n.anWorkersCount(list.length),
+                        s.hasData ? l10n.anWorkersCount(list.length) : '',
                         style: t.bodyMedium?.copyWith(color: Brand.muted),
                       ),
                     ),
@@ -156,7 +157,10 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 ],
               ),
             ),
-            if (list.isEmpty)
+            if (!s.hasData) ...[
+              if (s.firstLoad)
+                const Skeleton(heights: [132, 132, 132], radius: 15, gap: 10),
+            ] else if (list.isEmpty)
               EmptyCard(l10n.noEmployeesMatch)
             else
               for (final (i, e) in list.indexed) ...[
@@ -404,18 +408,54 @@ class EmployeeDetailScreen extends ConsumerWidget {
             else ...[
               Text(l10n.paidHistoryNote(paidHistoryDays), style: muted),
               const SizedBox(height: 9),
-              for (final (i, r) in paid.indexed) ...[
-                if (i > 0) const SizedBox(height: 10),
-                AdminRequestCard(
-                  request: r,
-                  showName: false,
-                  onTap: () => openRequest(context, r.id, profile),
-                ),
-              ],
+              _PaidList(paid: paid, profile: profile),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The newest payments, then See all (Ken, 2026-12-24: the page was too long).
+class _PaidList extends StatefulWidget {
+  const _PaidList({required this.paid, required this.profile});
+  final List<AdminRequest> paid;
+  final Profile profile;
+
+  @override
+  State<_PaidList> createState() => _PaidListState();
+}
+
+class _PaidListState extends State<_PaidList> {
+  static const _first = 3;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paid = widget.paid;
+    final shown = _all ? paid : paid.take(_first);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, r) in shown.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
+          AdminRequestCard(
+            request: r,
+            showName: false,
+            onTap: () => openRequest(context, r.id, widget.profile),
+          ),
+        ],
+        if (paid.length > _first) ...[
+          const SizedBox(height: 10),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+            onPressed: () => setState(() => _all = !_all),
+            child: Text(_all ? l10n.showFewer : l10n.seeAllPaid(paid.length)),
+          ),
+        ],
+      ],
     );
   }
 }

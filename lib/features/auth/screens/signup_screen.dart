@@ -7,6 +7,7 @@ import '../../../core/startup/backend_ready.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/auth_frame.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/device_store.dart';
 import '../data/models.dart';
@@ -209,10 +210,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 onChanged: (v) => setState(() => _jobRoleId = v),
                 validator: (v) => v == null ? l10n.fieldRequired : null,
               ),
-              loading: () => const SizedBox(
-                height: 56,
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () => const Skeleton(heights: [56], radius: 12),
               error: (e, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

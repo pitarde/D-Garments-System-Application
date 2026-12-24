@@ -20,6 +20,7 @@ class AdminState {
     this.catalog = const OutputCatalog({}),
     this.loading = false,
     this.loadError = false,
+    this.hasData = true,
     this.isSample = false,
     this.paying = false,
     this.payFailed = false,
@@ -32,6 +33,14 @@ class AdminState {
   final OutputCatalog catalog;
   final bool loading;
   final bool loadError;
+
+  /// False until Dina's data was read once: the screens then show no counts,
+  /// no amounts and no "nothing waiting", which would be wrong.
+  final bool hasData;
+
+  /// Reading for the first time: the screens show grey shapes. After a
+  /// failure the message stays during the quiet retries.
+  bool get firstLoad => !hasData && !loadError;
   final bool isSample;
   final bool paying;
 
@@ -72,6 +81,7 @@ class AdminState {
     OutputCatalog? catalog,
     bool? loading,
     bool? loadError,
+    bool? hasData,
     bool? isSample,
     bool? paying,
     bool? payFailed,
@@ -81,6 +91,7 @@ class AdminState {
     catalog: catalog ?? this.catalog,
     loading: loading ?? this.loading,
     loadError: loadError ?? this.loadError,
+    hasData: hasData ?? this.hasData,
     isSample: isSample ?? this.isSample,
     paying: paying ?? this.paying,
     payFailed: payFailed ?? this.payFailed,
@@ -141,7 +152,12 @@ class AdminController extends Notifier<AdminState> {
       _unlisten = _repo.listen(_changedElsewhere);
       await refresh();
     });
-    return const AdminState(employees: [], requests: [], loading: true);
+    return const AdminState(
+      employees: [],
+      requests: [],
+      loading: true,
+      hasData: false,
+    );
   }
 
   /// A change arrived in real time (a new request, a Time in…): read again.
@@ -171,6 +187,12 @@ class AdminController extends Notifier<AdminState> {
     );
   }
 
+  /// Try again: shows that it is loading again.
+  Future<void> retry() {
+    if (!state.hasData) state = state.copyWith(loadError: false);
+    return refresh();
+  }
+
   Future<void> refresh() async {
     final gen = _gen;
     if (!state.loading) state = state.copyWith(loading: true);
@@ -185,12 +207,13 @@ class AdminController extends Notifier<AdminState> {
         isSample: _repo.isSample,
         loading: false,
         loadError: false,
+        hasData: true,
       );
     } catch (e) {
       if (gen != _gen) return;
       if (e is AppException && e.error == AppError.noInternet) _online(false);
       // Keep what is on screen; "Try again" only when there is nothing.
-      final error = state.employees.isEmpty && state.requests.isEmpty;
+      final error = !state.hasData;
       if (state.loading || state.loadError != error) {
         state = state.copyWith(loading: false, loadError: error);
       }

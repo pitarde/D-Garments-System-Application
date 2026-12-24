@@ -155,7 +155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestSentBody =>
-      'The Super Admin will review your details. You will get an email at your Gmail when your account is ready.';
+      'The Super Admin will review your details. We will email you when your account is ready. Check your Spam folder too.';
 
   @override
   String get requestStatusTitle => 'Sign-up request';
@@ -175,7 +175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestApprovedBody =>
-      'Your account is ready. Sign in with the Gmail you used.';
+      'Your account is ready. Sign in with Google using this Gmail, then make your own password.';
 
   @override
   String get requestDeclinedBody =>
@@ -266,9 +266,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTitle => 'My profile';
-
-  @override
-  String get profileSubtitle => 'Manage your contact and payment details.';
 
   @override
   String get nameLabel => 'Name';
@@ -434,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mustChangeBody =>
-      'You signed in with a temporary password from the Super Admin. Make your own password to continue. The temporary one then stops working.';
+      'You can use it with your Gmail the next time you log in.';
 
   @override
   String get saveMyPassword => 'Save my password';
@@ -444,9 +441,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oldPasswordLabel => 'Current password';
-
-  @override
-  String get temporaryPasswordLabel => 'Temporary password (from the email)';
 
   @override
   String get wrongOldPassword =>
@@ -648,9 +642,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sampleDataNote =>
       'Sample data for testing the design: nothing is saved yet, and the rates are not final.';
-
-  @override
-  String get outputSubtitle => 'Your work and earnings, day by day.';
 
   @override
   String thisWeek(String range) {
@@ -1476,9 +1467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyOutputTitle => 'No output recorded yet';
 
   @override
-  String get emptyBeforeTimeIn => 'Time in to start recording your work.';
-
-  @override
   String get emptyRecording => 'Add your work as you finish it.';
 
   @override
@@ -1529,6 +1517,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String requestWaiting(Object amount) {
+    return '$amount requested. Waiting for Dina to pay.';
+  }
+
+  @override
+  String get requestWaitingNoAmount => 'Payment requested. Waiting for Dina.';
+
+  @override
+  String get loadingLabel => 'Loading';
+
+  @override
+  String get showFewer => 'Show fewer';
+
+  @override
+  String get loggingIn => 'Logging in…';
+
+  @override
+  String get loggingOut => 'Logging out…';
+
+  @override
+  String get leaveTitle => 'Leave without saving?';
+
+  @override
+  String get leaveBody => 'Your changes on this page will be lost.';
+
+  @override
+  String get leaveDiscard => 'Discard changes';
+
+  @override
   String get nothingAvailable => 'No work days available to request.';
 
   @override
@@ -1566,9 +1583,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newLabel => 'New';
-
-  @override
-  String get profileSubtitleAdmin => 'Manage your contact details.';
 
   @override
   String get contactPreferences => 'Contact & preferences';

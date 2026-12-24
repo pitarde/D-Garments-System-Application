@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -113,35 +115,76 @@ final whiteBox = BoxDecoration(
   borderRadius: BorderRadius.circular(15),
 );
 
-/// Loading, error (plain message + Try again) or the content.
-class LoadedPart<T> extends StatelessWidget {
+/// Loading, error (plain message + Try again) or the content. The grey shapes
+/// show at once and stay at least [LoadedPart.atLeast], so people notice the
+/// loading and a fast answer does not flash (Ken, 2026-12-24). Pulling down
+/// or a live update keeps the content on screen.
+class LoadedPart<T> extends StatefulWidget {
   const LoadedPart({
     super.key,
     required this.value,
-    required this.label,
+    required this.skeleton,
     required this.onRetry,
     required this.builder,
   });
   final AsyncValue<T> value;
-  final String label;
+
+  /// Grey shapes like the content, while it loads.
+  final Widget skeleton;
   final VoidCallback onRetry;
   final Widget Function(T) builder;
 
+  static const atLeast = Duration(milliseconds: 700);
+
   @override
-  Widget build(BuildContext context) => value.when(
+  State<LoadedPart<T>> createState() => _LoadedPartState<T>();
+}
+
+class _LoadedPartState<T> extends State<LoadedPart<T>> {
+  /// Runs while the shapes must stay.
+  Timer? _hold;
+
+  static bool _empty(AsyncValue<Object?> v) =>
+      v.isLoading && !v.hasValue && !v.hasError;
+
+  void _start() {
+    _hold?.cancel();
+    _hold = Timer(LoadedPart.atLeast, () {
+      if (mounted) setState(() => _hold = null);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_empty(widget.value)) _start();
+  }
+
+  @override
+  void didUpdateWidget(LoadedPart<T> old) {
+    super.didUpdateWidget(old);
+    // Another period: its numbers are not there yet.
+    if (_empty(widget.value) && !_empty(old.value)) _start();
+  }
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.value.when(
     skipLoadingOnReload: true,
-    data: builder,
-    loading: () => SizedBox(
-      height: 160,
-      child: Center(child: CircularProgressIndicator(semanticsLabel: label)),
-    ),
+    data: (v) => _hold == null ? widget.builder(v) : widget.skeleton,
+    loading: () => widget.skeleton,
     error: (e, _) {
       final l10n = AppLocalizations.of(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NoticeBox(errorOf(l10n, e), kind: BadgeKind.error),
-          TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+          TextButton(onPressed: widget.onRetry, child: Text(l10n.retry)),
         ],
       );
     },

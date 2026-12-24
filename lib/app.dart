@@ -12,6 +12,7 @@ import 'core/widgets/popups.dart';
 import 'core/widgets/toast_host.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/data/models.dart';
+import 'features/auth/session_curtain.dart';
 import 'features/auth/screens/welcome_screen.dart';
 import 'features/auth/screens/change_password_screen.dart';
 import 'features/home/home_shell.dart';
@@ -43,7 +44,8 @@ class DGarmentsApp extends ConsumerWidget {
       builder: (context, child) => KeyboardCloser(
         child: ToastHost(
           showOffline: ref.watch(authControllerProvider) is SignedIn,
-          child: child ?? const SizedBox.shrink(),
+          // Loading screen of Log in and Log out, over pages and pop-ups.
+          child: SessionCurtain(child: child ?? const SizedBox.shrink()),
         ),
       ),
       // Animated opening screen first, then the right screen for sign-in.

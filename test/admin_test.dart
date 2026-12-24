@@ -42,6 +42,7 @@ DateTime now = DateTime(2026, 12, 19, 8);
 ProviderContainer makeContainer([
   List<Override> more = const [],
   AuthController Function()? auth,
+  SampleAdminRepository? repo,
 ]) => ProviderContainer(
   retry: (_, _) => null,
   overrides: [
@@ -51,7 +52,7 @@ ProviderContainer makeContainer([
       (ref) => SampleOutputRepository(clock: ref.read(clockProvider)),
     ),
     adminRepositoryProvider.overrideWith(
-      (ref) => SampleAdminRepository(clock: ref.read(clockProvider)),
+      (ref) => repo ?? SampleAdminRepository(clock: ref.read(clockProvider)),
     ),
     badgeRepositoryProvider.overrideWith((ref) => SampleBadgeRepository()),
     authControllerProvider.overrideWith(auth ?? () => o.SignedInAs(dina)),
@@ -65,11 +66,13 @@ Future<ProviderContainer> pumpAdmin(
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
   AuthController Function()? auth,
+  SampleAdminRepository? repo,
+  bool settle = true,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final container = makeContainer(overrides, auth);
+  final container = makeContainer(overrides, auth, repo);
   addTearDown(container.dispose);
   await t.pumpWidget(
     UncontrolledProviderScope(
@@ -90,7 +93,7 @@ Future<ProviderContainer> pumpAdmin(
       ),
     ),
   );
-  await t.pumpAndSettle();
+  if (settle) await t.pumpAndSettle();
   return container;
 }
 

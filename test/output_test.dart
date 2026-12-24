@@ -608,7 +608,11 @@ void main() {
     expect(find.text('Sort by: Awaiting'), findsOneWidget);
     expect(find.text('Awaiting'), findsNWidgets(3));
     expect(find.text('₱294.00'), findsOneWidget); // still unpaid
-    expect(find.text('No work days available to request.'), findsOneWidget);
+    expect(
+      find.text('₱294.00 requested. Waiting for Dina to pay.'),
+      findsOneWidget,
+    );
+    expect(find.text('No work days available to request.'), findsNothing);
     expect(isOn(), isFalse);
 
     // Dina (sample stand-in) lowers Thu's Collar Prep to Body 30 -> 28. The
@@ -718,7 +722,7 @@ void main() {
     expect(ctrl.canRequest, isFalse); // wait for Dina to pay
   });
 
-  testWidgets('Time out sheet: one size for 1 or 20 outputs; it scrolls', (
+  testWidgets('Time out sheet: grows with its outputs, then they scroll', (
     t,
   ) async {
     final c = await pumpShell(t, size: const Size(412, 915));
@@ -756,10 +760,23 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     expect(c.read(outputControllerProvider).today.status, DayStatus.recording);
 
-    for (var i = 2; i <= 20; i++) {
+    Future<void> close() async {
+      await t.tap(find.text('Keep working'));
+      await t.pumpAndSettle();
+    }
+
+    await add(2);
+    expect(await openedHeight(), greaterThan(one));
+    await close();
+    for (var i = 3; i <= 10; i++) {
       await add(i);
     }
-    expect(await openedHeight(), one);
+    final most = await openedHeight();
+    await close();
+    for (var i = 11; i <= 20; i++) {
+      await add(i);
+    }
+    expect(await openedHeight(), most); // the size stays from here on
     expect(find.text('20 entries'), findsWidgets);
     final last = find.descendant(
       of: find.byType(Dialog),
@@ -870,13 +887,60 @@ void main() {
     );
   }
 
-  group('Operations by job role (Ken, 2026-12-19)', () {
+  testWidgets('A Trimmer/Folder adds output like the other employees', (
+    t,
+  ) async {
+    final c = await pumpShell(
+      t,
+      profile: const Profile(
+        id: 'u2',
+        fullName: 'Ana Santos',
+        email: 'ana@gmail.com',
+        role: UserRole.employee,
+        workerType: WorkerType.inside,
+        jobRoleName: 'Trimmer/Folder',
+      ),
+    );
+    await t.tap(find.text('Time in'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Add output'));
+    await t.pumpAndSettle();
+    await pick(t, 'Style', 'Polo Straight');
+    await t.tap(find.bySemanticsLabel(RegExp('^Operation: ')));
+    await t.pumpAndSettle();
+    final list = find.byKey(const ValueKey('pick-list'));
+    for (final op in ['Fold', 'Marking', 'QC', 'Trim']) {
+      expect(
+        find.descendant(of: list, matching: find.text(op)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(of: list, matching: find.text('4.')),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: list, matching: find.text('5.')), findsNothing);
+    await t.tap(find.text('Fold'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('pieces-field')), '60');
+    await t.pump();
+    await t.tap(find.text('Save output'));
+    await t.pumpAndSettle();
+    final line = c.read(outputControllerProvider).today.entries.single;
+    expect(
+      (line.style, line.operation, line.pieces),
+      ('Polo Straight', 'Fold', 60),
+    );
+    expect(find.text('60 pieces'), findsOneWidget);
+  });
+
+  group('Operations by job role', () {
     List<String> ops(String? role) =>
         sampleCatalog.forJobRole(role).operationsFor('Polo Straight');
 
-    test('Trimmer/Folder sees only Marking, Trim, Packing and QC', () {
+    test('Trimmer/Folder sees only Trim, Fold, QC and Marking', () {
       // A–Z (Ken's M3-17 note).
-      expect(ops('Trimmer/Folder'), ['Marking', 'Packing', 'QC', 'Trim']);
+      expect(ops('Trimmer/Folder'), ['Fold', 'Marking', 'QC', 'Trim']);
     });
     test('Sewer sees the other 10, never the Trimmer/Folder ones', () {
       expect(ops('Sewer'), hasLength(10));

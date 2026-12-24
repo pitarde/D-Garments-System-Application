@@ -260,6 +260,8 @@ void main() {
         'Selecting fits ${size.width.toInt()}x${size.height.toInt()} fil',
         (t) async {
           await openNotices(t, size: size, locale: const Locale('fil'));
+          await t.ensureVisible(find.text('Binago ang output'));
+          await t.pumpAndSettle();
           await t.longPress(find.text('Binago ang output'));
           await t.pumpAndSettle();
           expect(find.text('1 ang napili'), findsOneWidget);

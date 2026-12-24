@@ -35,6 +35,7 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   int _tab = 0;
+  final _profile = GlobalKey<ProfileScreenState>();
 
   /// The person switched tabs: the next screen pops in.
   bool _switched = false;
@@ -62,7 +63,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     page == null ? badges.leave() : badges.open(page);
   }
 
-  void _select(int i) {
+  Future<void> _select(int i) async {
+    // Unsaved Profile changes: ask before they are lost (Ken, 2026-12-24).
+    final profile = _profile.currentState;
+    if (i != _tab && profile != null) {
+      if (!await profile.confirmLeave() || !mounted) return;
+    }
     setState(() {
       _switched = _switched || i != _tab;
       _tab = i;
@@ -207,7 +213,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         0 => RecordInputScreen(profile: widget.profile, navigationBar: nav),
         1 => YourOutputScreen(profile: widget.profile, navigationBar: nav),
         2 => HistoryScreen(navigationBar: nav),
-        _ => ProfileScreen(profile: widget.profile, navigationBar: nav),
+        _ => ProfileScreen(
+          key: _profile,
+          profile: widget.profile,
+          navigationBar: nav,
+        ),
       };
     }
     return TabSwitchScope(animate: _switched, child: screen);

@@ -24,6 +24,7 @@ Future<void> showAdminDay(
 }) => showRedesignPopup<void>(
   context,
   fadeOnly: true,
+  list: true,
   child: _AdminDay(requestId: requestId, dayIndex: dayIndex, me: me),
 );
 
@@ -216,6 +217,37 @@ class _DayViewState extends ConsumerState<_DayView> {
       fontWeight: FontWeight.w700,
     );
 
+    // Held sideways there is no room to keep the total in place.
+    final short = MediaQuery.sizeOf(context).height < 500;
+    final total = Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Brand.softTeal,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(r.isPaid ? l10n.paidForDay : l10n.pricedForDay, style: muted),
+          Text(
+            formatPeso(earnings.total),
+            style: t.headlineSmall?.copyWith(
+              color: Brand.navy,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            [
+              l10n.piecesCount(earnings.pieces),
+              if (pending > 0) l10n.ratePendingCount(pending),
+            ].join(' · '),
+            style: muted,
+          ),
+        ],
+      ),
+    );
+
+    // The date, times and total stay; only the lines scroll.
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 6, 14),
       child: Column(
@@ -244,6 +276,10 @@ class _DayViewState extends ConsumerState<_DayView> {
               ),
             ),
           const SizedBox(height: 12),
+          if (!short) ...[
+            Padding(padding: const EdgeInsets.only(right: 12), child: total),
+            const SizedBox(height: 14),
+          ],
           Flexible(
             child: Scrollbar(
               controller: _scroll,
@@ -254,38 +290,7 @@ class _DayViewState extends ConsumerState<_DayView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Day total first.
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Brand.softTeal,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            r.isPaid ? l10n.paidForDay : l10n.pricedForDay,
-                            style: muted,
-                          ),
-                          Text(
-                            formatPeso(earnings.total),
-                            style: t.headlineSmall?.copyWith(
-                              color: Brand.navy,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            [
-                              l10n.piecesCount(earnings.pieces),
-                              if (pending > 0) l10n.ratePendingCount(pending),
-                            ].join(' · '),
-                            style: muted,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
+                    if (short) ...[total, const SizedBox(height: 14)],
                     Row(
                       children: [
                         Expanded(
@@ -430,7 +435,7 @@ class _LineCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      padding: EdgeInsets.fromLTRB(13, menu == null ? 11 : 4, 4, 11),
+      padding: EdgeInsets.fromLTRB(13, menu == null ? 9 : 2, 4, 9),
       decoration: BoxDecoration(
         color: Brand.background,
         border: Border.all(color: Brand.line),
@@ -441,24 +446,30 @@ class _LineCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Name and style close together, beside the 48 dp menu.
               Expanded(
-                child: Text(
-                  e.operation,
-                  style: t.titleSmall?.copyWith(
-                    color: Brand.navy,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      e.operation,
+                      style: t.titleSmall?.copyWith(
+                        color: Brand.navy,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(e.style, style: muted),
+                  ],
                 ),
               ),
               ?menu,
             ],
           ),
-          Text(e.style, style: muted),
           Padding(
             padding: const EdgeInsets.only(right: 9),
             child: Column(
               children: [
-                const Divider(height: 18, color: Brand.line),
+                const Divider(height: 12, color: Brand.line),
                 Row(
                   children: [
                     measure(l10n.colPieces, '${e.pieces}'),

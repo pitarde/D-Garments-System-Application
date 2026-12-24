@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_bar.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/screen_frame.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../data/output_models.dart';
@@ -92,7 +93,6 @@ class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
       ),
       bottomNavigationBar: widget.navigationBar,
       title: l10n.navYourOutput,
-      subtitle: l10n.outputSubtitle,
       primary: Theme(
         data: redesignTheme(base),
         child: Align(
@@ -110,48 +110,64 @@ class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LoadProblem(
-            show: s.loadError,
+            show: s.loadError || (!s.hasData && !s.loading),
             onRetry: ref.read(outputControllerProvider.notifier).refresh,
           ),
-          _WeekCard(state: s, days: days, catalog: catalog),
-          const SizedBox(height: 24),
-          SectionHeading(l10n.workDays, trailing: l10n.dayCount(shown.length)),
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SortMenu<DayStatus>(
-              all: l10n.allStatuses,
-              options: [
-                for (final f in const [
-                  DayStatus.recording,
-                  DayStatus.recorded,
-                  DayStatus.awaiting,
-                ])
-                  (f, dayStatusText(l10n, f, short: true)),
-              ],
-              value: _filter,
-              focusNode: _sortFocus,
-              onSelected: (f) {
-                setState(() => _filter = f);
-                SemanticsService.sendAnnouncement(
-                  View.of(context),
-                  l10n.dayCount(
-                    f == null
-                        ? days.length
-                        : days.where((d) => d.status == f).length,
-                  ),
-                  Directionality.of(context),
-                );
-              },
+          // Nothing read yet: no amount, and never "₱0.00".
+          if (s.firstLoad) ...[
+            const Skeleton(heights: [158], radius: 18),
+            const SizedBox(height: 24),
+            const Skeleton(heights: [82, 82, 82]),
+          ],
+          if (s.hasData) ...[
+            _WeekCard(state: s, days: days, catalog: catalog),
+            const SizedBox(height: 24),
+          ],
+          // Work recorded on this phone still shows without internet.
+          if (s.hasData || (!s.loading && days.isNotEmpty)) ...[
+            SectionHeading(
+              l10n.workDays,
+              trailing: l10n.dayCount(shown.length),
             ),
-          ),
-          const SizedBox(height: 6),
-          DayList(
-            days: shown,
-            catalog: catalog,
-            changed: _sent,
-            emptyText: _filter == null ? l10n.noDaysYet : l10n.noDaysForFilter,
-          ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SortMenu<DayStatus>(
+                all: l10n.allStatuses,
+                options: [
+                  for (final f in const [
+                    DayStatus.recording,
+                    DayStatus.recorded,
+                    DayStatus.awaiting,
+                  ])
+                    (f, dayStatusText(l10n, f, short: true)),
+                ],
+                value: _filter,
+                focusNode: _sortFocus,
+                onSelected: (f) {
+                  setState(() => _filter = f);
+                  SemanticsService.sendAnnouncement(
+                    View.of(context),
+                    l10n.dayCount(
+                      f == null
+                          ? days.length
+                          : days.where((d) => d.status == f).length,
+                    ),
+                    Directionality.of(context),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 6),
+            DayList(
+              days: shown,
+              catalog: catalog,
+              changed: _sent,
+              emptyText: _filter == null
+                  ? l10n.noDaysYet
+                  : l10n.noDaysForFilter,
+            ),
+          ],
           if (s.isSample) ...[
             const SizedBox(height: 16),
             NoticeBox(l10n.sampleDataNote, icon: Icons.science_outlined),
@@ -191,9 +207,11 @@ class _WeekCard extends StatelessWidget {
 
     final ready = state.requestableDays;
     final amount = formatPeso(totalOfDays(ready, catalog));
+    final open = state.openRequest;
+    final asked = open == null ? 0.0 : state.totalOf(open, catalog);
     final available = ready.isEmpty
         ? l10n.nothingAvailable
-        : state.openRequest != null
+        : open != null
         ? l10n.availableAfterPayment(amount)
         : ready.any((d) => d.date.isBefore(monday))
         ? l10n.availableWithEarlier(amount)
@@ -241,7 +259,32 @@ class _WeekCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(available, style: muted),
+          // A sent request always shows here, not only on the days.
+          if (open != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.schedule,
+                  size: 18,
+                  color: context.statusColors.pendingFg,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    asked > 0
+                        ? l10n.requestWaiting(formatPeso(asked))
+                        : l10n.requestWaitingNoAmount,
+                    style: muted?.copyWith(
+                      color: context.statusColors.pendingFg,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          if (open != null && ready.isNotEmpty) const SizedBox(height: 4),
+          if (open == null || ready.isNotEmpty) Text(available, style: muted),
         ],
       ),
     );

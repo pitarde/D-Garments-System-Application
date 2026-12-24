@@ -324,11 +324,11 @@ class OutputCatalog {
   double? rateOf(OutputEntry e) =>
       e.price != null ? e.price!.rate : rateFor(e.style, e.operation);
 
-  /// Operations only a Trimmer/Folder records (Ken, 2026-12-19). A Sewer
+  /// Operations only a Trimmer/Folder records (Ken, 2026-12-24). A Sewer
   /// records every other one; an All Around records all of them. This is
   /// sample logic only: the real list will come from the server's
   /// job role -> operation assignments.
-  static const trimmerFolderOperations = {'Marking', 'Trim', 'Packing', 'QC'};
+  static const trimmerFolderOperations = {'Trim', 'Fold', 'QC', 'Marking'};
 
   /// The catalog as an employee with [jobRole] sees it in Add output.
   /// An unknown job role sees nothing to record rather than everything.
@@ -366,7 +366,7 @@ const sampleCatalog = OutputCatalog({
     'Marking': 0.33,
     'Button Sew': 1,
     'Trim': 0.83,
-    'Packing': 0.83,
+    'Fold': 0.83,
     'QC': 0.42,
   },
   'Polo Jack': {
