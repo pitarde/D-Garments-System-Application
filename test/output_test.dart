@@ -1,5 +1,6 @@
 // Module 2 – Record Input and Your Output (UI test version with sample data).
 import 'package:d_garments_app/features/home/badges.dart';
+import 'package:d_garments_app/core/widgets/keyboard_closer.dart';
 import 'package:d_garments_app/core/widgets/toast_host.dart';
 import 'package:d_garments_app/core/theme/app_theme.dart';
 import 'package:d_garments_app/features/admin/data/admin_repository.dart';
@@ -72,7 +73,8 @@ Future<ProviderContainer> pumpShell(
       container: container,
       child: MaterialApp(
         theme: AppTheme.light(),
-        builder: (context, child) => ToastHost(child: child!),
+        builder: (context, child) =>
+            KeyboardCloser(child: ToastHost(child: child!)),
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [

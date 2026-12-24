@@ -127,6 +127,9 @@ void main() {
         )
         .opacity;
 
+    // The page scrolls behind Add output.
+    await t.ensureVisible(find.bySemanticsLabel('Edit Pocket'));
+    await t.pumpAndSettle();
     await t.tap(find.bySemanticsLabel('Edit Pocket'));
     await t.pumpAndSettle();
     await t.enterText(pieces, '20');
