@@ -37,10 +37,7 @@ class LeftRepository extends SampleAdminRepository {
       requests: s.requests,
       employees: [
         for (final e in s.employees)
-          if (e.id != gone)
-            e
-          else if (listed)
-            e.copyWith(active: false),
+          if (e.id != gone) e else if (listed) e.copyWith(active: false),
       ],
     );
   }
@@ -164,15 +161,15 @@ void main() {
         expect(t.takeException(), isNull);
         final s = c.read(adminControllerProvider);
         final ctrl = c.read(adminControllerProvider.notifier);
-        final r = s.awaiting.firstWhere((r) => !s.employee(r.employeeId).active);
+        final r = s.awaiting.firstWhere(
+          (r) => !s.employee(r.employeeId).active,
+        );
         expect(ctrl.canPay(r, 'Dina Pitarde'), r.pendingLines(s.catalog) == 0);
       },
     );
   }
 
-  testWidgets('A deactivated employee: badge and note', (
-    t,
-  ) async {
+  testWidgets('A deactivated employee: badge and note', (t) async {
     final repo = LeftRepository(listed: true);
     final c = await a.pumpAdmin(t, repo: repo);
     final s = c.read(adminControllerProvider);
@@ -190,11 +187,14 @@ void main() {
     expect(c.read(outputControllerProvider).hasData, isTrue);
   });
 
-  test('Deactivated: the work waits on the phone, nothing is dropped', () async {
-    final c = await offlineDay(RefusingRepository('NOT_EMPLOYEE'));
-    expect(c.read(outputControllerProvider).pendingCount, 3);
-    expect(c.read(onlineProvider), isTrue);
-  });
+  test(
+    'Deactivated: the work waits on the phone, nothing is dropped',
+    () async {
+      final c = await offlineDay(RefusingRepository('NOT_EMPLOYEE'));
+      expect(c.read(outputControllerProvider).pendingCount, 3);
+      expect(c.read(onlineProvider), isTrue);
+    },
+  );
 
   test('Another admin may continue when the reviewer left', () async {
     final c = a.makeContainer();
@@ -372,9 +372,8 @@ void main() {
       );
       Future<Object?> submit(Map<String, dynamic> row) async {
         try {
-          return await SupabaseSignupRepository(
-            server((_, _) => [row]),
-          ).submit(form);
+          return await SupabaseSignupRepository(server((_, _) => [row]))
+              .submit(form);
         } on AppException catch (e) {
           return e.error;
         }

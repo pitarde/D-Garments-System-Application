@@ -137,6 +137,9 @@ Every new or changed screen, card or dialog must pass this check before it count
 ## Switched-off or deleted operations (Ken, 2026-12-26)
 - A saved line keeps its own `operationId`: always use it for that line, never look it up by name (a new operation can have the name of a deleted one). Dina's Add missing line uses `AdminEmployee.catalogOn(day)` = in use now + what was still on when that day started. Tests: `test/switched_off_test.dart`.
 
+## Images of styles and operations (Ken, 2026-12-26)
+- `lib/features/catalog_image/`: `ViewImageButton` at the left of every row of the Style and Operation lists (also Dina's), always there; without an image it opens "No image yet". `CatalogImagePage` = pinch, + / -, double tap, drag. `CatalogImageStore` downloads an image at the first View only and keeps it on the phone (one per style or operation). Paths come with the catalog (`OutputCatalog.styleImages`, `images`). Tests: `test/catalog_image_test.dart`.
+
 ## Check for updates (Ken, 2026-12-26)
 - Profile (employees and Dina) > Check for updates: `lib/features/update/`. It reads `version.json` of the website (written by the website's workflow with every release), never GitHub's API: that allows only 60 questions an hour per internet address, and homes and phones here share one.
 - Only the app file of `pitarde/dinas-garments` is ever opened, in the phone's browser; the person installs it over the old app.

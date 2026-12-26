@@ -139,14 +139,23 @@ DayStatus _status(Object? v) => switch (v) {
 OutputCatalog catalogFromJson(Object? json) {
   final styles = <String, Map<String, double?>>{};
   final ids = <String, Map<String, String>>{};
+  final styleImages = <String, String?>{};
+  final images = <String, Map<String, String?>>{};
   for (final row in (json as List? ?? const [])) {
     final m = row as Map<String, dynamic>;
     final style = m['style'] as String;
     final op = m['operation'] as String;
     (styles[style] ??= {})[op] = _num(m['rate']);
     (ids[style] ??= {})[op] = m['operation_id'] as String;
+    styleImages[style] = m['style_image'] as String?;
+    (images[style] ??= {})[op] = m['image'] as String?;
   }
-  return OutputCatalog(styles, ids: ids);
+  return OutputCatalog(
+    styles,
+    ids: ids,
+    styleImages: styleImages,
+    images: images,
+  );
 }
 
 /// Reads one server day (with its lines) and collects the line prices into

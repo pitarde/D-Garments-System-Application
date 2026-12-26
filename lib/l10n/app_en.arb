@@ -991,5 +991,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "viewImage": "View",
+  "viewImageOf": "View image of {name}",
+  "@viewImageOf": {"placeholders": {"name": {"type": "String"}}},
+  "imageOf": "Image of {name}",
+  "@imageOf": {"placeholders": {"name": {"type": "String"}}},
+  "imageLoading": "Loading the image",
+  "noImageYet": "No image yet.",
+  "imageNoInternet": "Connect to the internet to see this image the first time. After that it opens without internet.",
+  "imageFailed": "The image could not be opened.",
+  "zoomHint": "Pinch to zoom, drag to move.",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out"
 }

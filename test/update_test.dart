@@ -183,7 +183,9 @@ void main() {
     expect(find.text('New version available'), findsOneWidget);
   });
 
-  testWidgets('The website can not answer: a plain message, never "newest"', (t) async {
+  testWidgets('The website can not answer: a plain message, never "newest"', (
+    t,
+  ) async {
     await openPopup(t, answers({'message': 'limit'}, status: 403));
     expect(find.textContaining('Could not check'), findsOneWidget);
     expect(find.textContaining('newest version'), findsNothing);

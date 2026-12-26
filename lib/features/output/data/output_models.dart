@@ -283,13 +283,23 @@ class Earnings {
 /// STYLE and the operation – the same for everyone, no boss. Each style has
 /// its own operations and prices; only the Super Admin sets them.
 class OutputCatalog {
-  const OutputCatalog(this.styles, {this.ids = const {}});
+  const OutputCatalog(
+    this.styles, {
+    this.ids = const {},
+    this.styleImages = const {},
+    this.images = const {},
+  });
 
   /// Style -> operation -> per-piece rate (null = rate pending).
   final Map<String, Map<String, double?>> styles;
 
   /// Style -> operation -> server operation id (empty for sample data).
   final Map<String, Map<String, String>> ids;
+
+  /// Where the image of a style is, and of a style's operation (null or
+  /// missing = no image; Ken, 2026-12-26).
+  final Map<String, String?> styleImages;
+  final Map<String, Map<String, String?>> images;
 
   String? idFor(String style, String operation) => ids[style]?[operation];
 
@@ -302,6 +312,11 @@ class OutputCatalog {
     ids: {
       for (final k in {...ids.keys, ...other.ids.keys})
         k: {...?ids[k], ...?other.ids[k]},
+    },
+    styleImages: {...styleImages, ...other.styleImages},
+    images: {
+      for (final k in {...images.keys, ...other.images.keys})
+        k: {...?images[k], ...?other.images[k]},
     },
   );
 
@@ -340,13 +355,18 @@ class OutputCatalog {
       'Trimmer/Folder' => trimmerFolderOperations.contains(operation),
       _ => false,
     };
-    return OutputCatalog({
-      for (final MapEntry(key: style, value: ops) in styles.entries)
-        style: {
-          for (final MapEntry(key: op, value: rate) in ops.entries)
-            if (allowed(op)) op: rate,
-        },
-    }, ids: ids);
+    return OutputCatalog(
+      {
+        for (final MapEntry(key: style, value: ops) in styles.entries)
+          style: {
+            for (final MapEntry(key: op, value: rate) in ops.entries)
+              if (allowed(op)) op: rate,
+          },
+      },
+      ids: ids,
+      styleImages: styleImages,
+      images: images,
+    );
   }
 }
 

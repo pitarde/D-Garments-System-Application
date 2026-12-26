@@ -1782,4 +1782,39 @@ class AppLocalizationsFil extends AppLocalizations {
   String paidHistoryNote(int days) {
     return 'Mga bayad sa nakaraang $days araw.';
   }
+
+  @override
+  String get viewImage => 'Tingnan';
+
+  @override
+  String viewImageOf(String name) {
+    return 'Tingnan ang larawan ng $name';
+  }
+
+  @override
+  String imageOf(String name) {
+    return 'Larawan ng $name';
+  }
+
+  @override
+  String get imageLoading => 'Nilo-load ang larawan';
+
+  @override
+  String get noImageYet => 'Wala pang larawan.';
+
+  @override
+  String get imageNoInternet =>
+      'Kumonekta sa internet para makita ang larawang ito sa unang beses. Pagkatapos, bubukas ito kahit walang internet.';
+
+  @override
+  String get imageFailed => 'Hindi mabuksan ang larawan.';
+
+  @override
+  String get zoomHint => 'I-pinch para palakihin, i-drag para igalaw.';
+
+  @override
+  String get zoomIn => 'Palakihin';
+
+  @override
+  String get zoomOut => 'Paliitin';
 }

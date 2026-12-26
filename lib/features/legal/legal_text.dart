@@ -51,7 +51,7 @@ const List<LegalSection> _privacyEn = [
     title: 'Where it is kept',
     points: [
       'In an online database run by Supabase, protected by sign-in and access rules.',
-      'On your phone: a copy of your own data so the app works without internet, and the names and Gmails that signed in on it.',
+      'On your phone: a copy of your own data so the app works without internet, the names and Gmails that signed in on it, and the images of styles and operations that were opened.',
       'If you sign in with Google, Google gives the sign-in service your name, Gmail and a link to your profile picture. We never see your Google password.',
       'The sign-in service also keeps technical records, such as the time and internet address of a sign-in.',
       'When you send a sign-up request, a scrambled form of your internet address is kept for about a day, to stop too many requests.',
@@ -172,7 +172,7 @@ const List<LegalSection> _privacyFil = [
     title: 'Saan ito nakatago',
     points: [
       'Sa online na database ng Supabase, na protektado ng sign-in at mga tuntunin kung sino ang puwedeng makakita.',
-      'Sa iyong cellphone: kopya ng sarili mong data para gumana ang app kahit walang internet, at ang mga pangalan at Gmail na nag-sign in dito.',
+      'Sa iyong cellphone: kopya ng sarili mong data para gumana ang app kahit walang internet, ang mga pangalan at Gmail na nag-sign in dito, at ang mga larawan ng estilo at operasyon na binuksan.',
       'Kung mag-sign in ka gamit ang Google, ibinibigay ng Google sa sign-in service ang iyong pangalan, Gmail at link ng iyong profile picture. Hindi namin nakikita ang password mo sa Google.',
       'May mga teknikal na tala rin ang sign-in service, gaya ng oras at internet address ng pag-sign in.',
       'Kapag nagpadala ka ng hiling sa pag-sign up, itinatago nang mga isang araw ang naka-code na anyo ng iyong internet address, para mapigilan ang sobrang daming hiling.',

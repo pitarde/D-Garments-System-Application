@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../catalog_image/catalog_image_view.dart';
 import '../data/output_models.dart';
 import '../../../core/widgets/popups.dart';
 
@@ -222,6 +223,7 @@ class _EntryFormState extends State<EntryForm>
               key: const ValueKey(_View.style),
               title: l10n.chooseStyle,
               options: widget.catalog.styleNames,
+              imageOf: (style) => widget.catalog.styleImages[style],
               noOptionsText: l10n.pickerNoStyles,
               onChoose: _choose,
               onBack: _backToForm,
@@ -230,6 +232,7 @@ class _EntryFormState extends State<EntryForm>
               key: const ValueKey(_View.operation),
               title: l10n.chooseOperation,
               options: widget.catalog.operationsFor(_style),
+              imageOf: (operation) => widget.catalog.images[_style]?[operation],
               noOptionsText: l10n.pickerNoOperations,
               onChoose: _choose,
               onBack: _backToForm,
@@ -418,18 +421,23 @@ class _PickerField extends StatelessWidget {
 }
 
 /// The numbered list inside the pop-up (no search box – Ken, 2026-12-23).
-/// It scrolls, with a scroll bar, when there are more rows than fit.
+/// It scrolls, with a scroll bar, when there are more rows than fit. View at
+/// the left opens the image; the rest of the row chooses it.
 class _PickList extends StatefulWidget {
   const _PickList({
     super.key,
     required this.title,
     required this.options,
+    required this.imageOf,
     required this.noOptionsText,
     required this.onChoose,
     required this.onBack,
   });
   final String title;
   final List<String> options;
+
+  /// Where the image of an option is; null = none.
+  final String? Function(String option) imageOf;
   final String noOptionsText;
   final ValueChanged<String> onChoose;
   final VoidCallback onBack;
@@ -452,10 +460,9 @@ class _PickListState extends State<_PickList> {
     final option = widget.options[i];
     return ListTile(
       title: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 32),
+            constraints: const BoxConstraints(minWidth: 28),
             child: Text(
               '${i + 1}.',
               style: t.bodyLarge?.copyWith(
@@ -464,6 +471,8 @@ class _PickListState extends State<_PickList> {
               ),
             ),
           ),
+          ViewImageButton(name: option, path: widget.imageOf(option)),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               option,

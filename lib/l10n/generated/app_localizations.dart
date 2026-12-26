@@ -3087,6 +3087,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payments of the last {days} days.'**
   String paidHistoryNote(int days);
+
+  /// No description provided for @viewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewImage;
+
+  /// No description provided for @viewImageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'View image of {name}'**
+  String viewImageOf(String name);
+
+  /// No description provided for @imageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Image of {name}'**
+  String imageOf(String name);
+
+  /// No description provided for @imageLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the image'**
+  String get imageLoading;
+
+  /// No description provided for @noImageYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No image yet.'**
+  String get noImageYet;
+
+  /// No description provided for @imageNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to see this image the first time. After that it opens without internet.'**
+  String get imageNoInternet;
+
+  /// No description provided for @imageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The image could not be opened.'**
+  String get imageFailed;
+
+  /// No description provided for @zoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, drag to move.'**
+  String get zoomHint;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
 }
 
 class _AppLocalizationsDelegate

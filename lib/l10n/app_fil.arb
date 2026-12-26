@@ -497,5 +497,15 @@
   "anIdle": "Mga operasyong walang output",
   "repNextTitle": "Susunod na archive",
   "repNextDates": "{from} – {to} · Mase-save sa {on}",
-  "paidHistoryNote": "Mga bayad sa nakaraang {days} araw."
+  "paidHistoryNote": "Mga bayad sa nakaraang {days} araw.",
+  "viewImage": "Tingnan",
+  "viewImageOf": "Tingnan ang larawan ng {name}",
+  "imageOf": "Larawan ng {name}",
+  "imageLoading": "Nilo-load ang larawan",
+  "noImageYet": "Wala pang larawan.",
+  "imageNoInternet": "Kumonekta sa internet para makita ang larawang ito sa unang beses. Pagkatapos, bubukas ito kahit walang internet.",
+  "imageFailed": "Hindi mabuksan ang larawan.",
+  "zoomHint": "I-pinch para palakihin, i-drag para igalaw.",
+  "zoomIn": "Palakihin",
+  "zoomOut": "Paliitin"
 }

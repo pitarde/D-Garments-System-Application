@@ -1782,4 +1782,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String paidHistoryNote(int days) {
     return 'Payments of the last $days days.';
   }
+
+  @override
+  String get viewImage => 'View';
+
+  @override
+  String viewImageOf(String name) {
+    return 'View image of $name';
+  }
+
+  @override
+  String imageOf(String name) {
+    return 'Image of $name';
+  }
+
+  @override
+  String get imageLoading => 'Loading the image';
+
+  @override
+  String get noImageYet => 'No image yet.';
+
+  @override
+  String get imageNoInternet =>
+      'Connect to the internet to see this image the first time. After that it opens without internet.';
+
+  @override
+  String get imageFailed => 'The image could not be opened.';
+
+  @override
+  String get zoomHint => 'Pinch to zoom, drag to move.';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
 }
