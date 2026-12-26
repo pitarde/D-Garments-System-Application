@@ -60,6 +60,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 - **Recording blinks everywhere (Ken, 2026-12-24):** a red `BlinkingDot` left of "Recording" for employees and Dina: `DayStatusBadge`, `StatusBadge(blinking: true)` on the Employees list, Today on an employee's page, and the Recording count on Home (only when someone records). All dots follow one beat. It uses a timer with short fades, not an endless animation, so `pumpAndSettle` still works in tests. Other statuses keep no dot.
 - **Today's output is a table (Ken, 2026-12-24):** Style | Operation | Pieces and a pencil for Edit (`_OutputRow`, heading and rows share the column widths). Heading navy like the bottom bar with white text, all text bold, every column left-aligned. The Time out sheet keeps the list (`EntryTile`).
 - `record_input_screen.dart` + `core/widgets/popups.dart` (pop-up / bottom sheet, motion, 12 dp buttons and boxes: `redesignTheme`, `showRedesignPopup`, `RiseIn`) + `entry_form.dart` (Add/Edit output: ONE pop-up, the style and operation lists slide inside it; Dina's Edit line / Add missing line use it too) + `core/widgets/brand_bar.dart`. `ScreenFrame(redesigned: true)` = floating actions (title size: see below). Reuse these for the next redesigned screens.
+- **Time in and Time out are ONE button in the day card (Ken, 2026-12-26):** `_DayButton`; Time in turns into Time out in exactly the same place (0.4 s, no taps meanwhile). The card keeps room for the taller of its two texts, so the button never moves. Add output stays at the bottom right and appears after Time in. Exception to "main button at the bottom".
 - Navy Time in, Add output and Time out are all filled here (the draft): exception to "one filled button per screen".
 - Add/Edit output closes only with X, Cancel or Back (a stray tap must not lose typed work); the Time out sheets also go down when tapped outside. In a list, Back returns to the form.
 - The Time out sheet grows with its outputs up to about five, then they scroll (Ken, 2026-12-24; before: one fixed size); the Style and Operation lists have no search box, are numbered and scroll with a scroll bar.
@@ -69,6 +70,7 @@ Every new or changed screen, card or dialog must pass this check before it count
 
 ## Redesigned Your Output (GPT draft, 2026-12-23)
 - `your_output_screen.dart`, `day_widgets.dart` (day rows and the day details pop-up, also used by History and Dina's Employee page) and `request_payment.dart`. Compact Request payment button at the right (`compactActionStyle`; the round buttons are gone), off when nothing can be requested; the week card says why.
+- **A request needs output (Ken, 2026-12-26):** at least one waiting day has a recorded line (`OutputState.hasOutputToRequest`; the database refuses it too). Days without output go along, so Dina sees them with their reason. It counts output, not pesos: work without a price can be requested.
 - `OutputController.requestPayment()` returns null when sent, else the error, which the pop-up shows so the person can try again. The page holds its old data while the pop-up is open (`_held`), so the days change after it closes.
 - "Awaiting" (`short: true`) on Your Output, day rows and details; "Awaiting Dina" elsewhere.
 - Pop-ups without anything typed (`dismissible: true`) also close with a tap outside.
@@ -131,6 +133,16 @@ Every new or changed screen, card or dialog must pass this check before it count
 - A paid line keeps its paid price. The snapshots hold only payments of the last 10 days (`paidHistoryDays`; the server's `paid_shown_from()` must follow it).
 - Nothing of the app goes into a Google backup (`data_extraction_rules.xml`). Release builds need `android/key.properties` (README, "Release signing key"); never the debug key.
 - Tests: `test/audit_fixes_test.dart` (also the real repositories against a pretend server).
+
+## Switched-off or deleted operations (Ken, 2026-12-26)
+- A saved line keeps its own `operationId`: always use it for that line, never look it up by name (a new operation can have the name of a deleted one). Dina's Add missing line uses `AdminEmployee.catalogOn(day)` = in use now + what was still on when that day started. Tests: `test/switched_off_test.dart`.
+
+## Check for updates (Ken, 2026-12-26)
+- Profile (employees and Dina) > Check for updates: `lib/features/update/`. It reads `version.json` of the website (written by the website's workflow with every release), never GitHub's API: that allows only 60 questions an hour per internet address, and homes and phones here share one.
+- Only the app file of `pitarde/dinas-garments` is ever opened, in the phone's browser; the person installs it over the old app.
+- Every new version: raise `version:` in `pubspec.yaml` (also the number after `+`) and rewrite `release-notes.md` (short lines for employees, English, a line with `---`, Filipino). The release tag is `v` + the version.
+- While it checks, the pop-up shows a loading circle, not grey shapes (Ken, 2026-12-26; exception to the skeleton rule).
+- Tests: `test/update_test.dart`.
 
 ## Project rules
 - **Terms and Privacy (Ken, 2026-12-24):** `lib/features/legal/` (`legal_text.dart` = the text in English and Filipino, not in the ARB files). Linked from Log in, Sign up, Make your own password and Profile (employees and Dina). The text must stay TRUE: when the app starts to keep, show or send something else, change both languages and `legalUpdated`. Tests: `test/legal_test.dart`.

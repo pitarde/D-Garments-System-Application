@@ -433,14 +433,16 @@ class SupabaseOutputRepository implements OutputRepository {
 /// [failNextRequest] make the next Time out / Request payment fail once.
 class SampleOutputRepository implements OutputRepository {
   SampleOutputRepository({required this.clock, this.delay = Duration.zero}) {
-    final now = clock();
-    _today = DateTime(now.year, now.month, now.day);
     _sample(_today);
   }
 
   final DateTime Function() clock;
   final Duration delay;
-  late final DateTime _today;
+  DateTime get _today {
+    final now = clock();
+    return DateTime(now.year, now.month, now.day);
+  }
+
   final _days = <WorkDay>[];
   final _requests = <PaymentRequest>[];
   final _notices = <OutputNotice>[];
@@ -608,7 +610,9 @@ class SampleOutputRepository implements OutputRepository {
       throw const AppException(AppError.requestOpen);
     }
     final days = _days.where((d) => d.status == DayStatus.recorded).toList();
-    if (days.isEmpty) throw const AppException(AppError.nothingToRequest);
+    if (days.every((d) => d.entries.isEmpty)) {
+      throw const AppException(AppError.nothingToRequest);
+    }
     _requests.insert(
       0,
       PaymentRequest(

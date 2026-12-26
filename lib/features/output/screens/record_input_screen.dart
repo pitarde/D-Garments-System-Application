@@ -1,5 +1,3 @@
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +20,9 @@ import '../../../core/widgets/popups.dart';
 /// as needed, editable) → Time out. Time out saves and locks the day in the
 /// employee's record; asking to be paid is on Your Output (Ken, 2026-12-19).
 ///
-/// "Time in" fills the action area and shrinks into "Add output" once timed
-/// in; "Time out" ends the day, so it sits in the day card and asks first.
+/// "Time in" sits in the day card and turns into "Time out" in the same place
+/// (Ken, 2026-12-26); Time out ends the day, so it asks first. "Add output"
+/// floats at the bottom right while the day is open.
 class RecordInputScreen extends ConsumerStatefulWidget {
   const RecordInputScreen({
     super.key,
@@ -214,18 +213,13 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
       ),
       title: l10n.navRecordInput,
       subtitle: l10n.todayDate(formatDay(context, day.date)),
-      primary: started && !recording
+      primary: !recording
           ? null
           : Theme(
               data: redesignTheme(base, buttonHeight: 52),
-              child: _DayAction(
+              child: _AddOutput(
                 key: _action,
-                recording: recording,
                 animate: animate,
-                // Before 5:00 AM the button says when Time in opens (Ken).
-                timeInLabel: _c.timeInOpen ? l10n.timeIn : l10n.timeInOpensAt5,
-                busy: s.loading,
-                onTimeIn: _timeIn,
                 onAdd: s.submitting ? null : _openForm,
               ),
             ),
@@ -237,13 +231,21 @@ class _RecordInputScreenState extends ConsumerState<RecordInputScreen> {
             LoadProblem(show: s.loadError, onRetry: _c.refresh),
             // Not "Not timed in yet" before that is known.
             if (s.firstLoad)
-              const Skeleton(heights: [92], radius: 18)
+              const Skeleton(heights: [154], radius: 18)
             else
               RiseIn(
-                key: ValueKey(('card', day.status)),
-                play: animate,
+                // The same card before and after Time in, so its button stays.
+                key: ValueKey(('card', started && !recording)),
+                play: animate && !recording,
                 child: _DayCard(
                   day: day,
+                  animate: animate,
+                  busy: s.loading,
+                  // Before 5:00 AM the button says when Time in opens (Ken).
+                  timeInLabel: _c.timeInOpen
+                      ? l10n.timeIn
+                      : l10n.timeInOpensAt5,
+                  onTimeIn: _timeIn,
                   onTimeOut: s.submitting ? null : _timeOut,
                 ),
               ),
@@ -474,32 +476,81 @@ class _NoOutput extends StatelessWidget {
   }
 }
 
-/// Today's session: state, status badge, times and the Time out button.
-/// Soft blue until the day is saved, then white.
+/// Today's session: state, status badge, times and the button that times in
+/// and then out. Soft blue until the day is saved, then white.
 class _DayCard extends StatelessWidget {
-  const _DayCard({required this.day, required this.onTimeOut});
+  const _DayCard({
+    required this.day,
+    required this.animate,
+    required this.busy,
+    required this.timeInLabel,
+    required this.onTimeIn,
+    required this.onTimeOut,
+  });
   final WorkDay day;
+  final bool animate, busy;
+  final String timeInLabel;
+  final VoidCallback onTimeIn;
   final VoidCallback? onTimeOut;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Title, badge and times as they are in [status].
+  Widget _head(BuildContext context, DayStatus status) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final open =
-        day.status == DayStatus.notStarted || day.status == DayStatus.recording;
-    final title = switch (day.status) {
+    final timeIn = formatTime(context, day.timeIn ?? day.date);
+    final title = switch (status) {
       DayStatus.notStarted => l10n.notTimedIn,
       DayStatus.recording => l10n.recordingToday,
       _ => l10n.daySubmitted,
     };
-    final times = switch (day.status) {
+    final times = switch (status) {
       DayStatus.notStarted => l10n.notTimedInHelp,
-      DayStatus.recording => l10n.timedInAt(formatTime(context, day.timeIn!)),
-      _ => l10n.timeInOut(
-        formatTime(context, day.timeIn!),
-        formatTime(context, day.timeOut!),
-      ),
+      DayStatus.recording => l10n.timedInAt(timeIn),
+      _ => l10n.timeInOut(timeIn, formatTime(context, day.timeOut!)),
     };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The badge moves under the title when both don't fit.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            Text(
+              title,
+              style: t.titleMedium?.copyWith(
+                color: Brand.navy,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            // Before Time in the title already says it.
+            if (status != DayStatus.notStarted) DayStatusBadge(status),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Icon(Icons.schedule, size: 18, color: Brand.muted),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                times,
+                style: t.bodyMedium?.copyWith(color: Brand.muted),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final recording = day.status == DayStatus.recording;
+    final open = recording || day.status == DayStatus.notStarted;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -510,41 +561,33 @@ class _DayCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The badge moves under the title when both don't fit.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Text(
-                title,
-                style: t.titleMedium?.copyWith(
-                  color: Brand.navy,
-                  fontWeight: FontWeight.w800,
-                ),
+          if (open)
+            RiseIn(
+              key: ValueKey(day.status),
+              play: animate && recording,
+              // As tall as the taller of the two, so the button under it
+              // stays in the same place in every language and text size.
+              child: IndexedStack(
+                index: recording ? 1 : 0,
+                sizing: StackFit.passthrough,
+                children: [
+                  _head(context, DayStatus.notStarted),
+                  _head(context, DayStatus.recording),
+                ],
               ),
-              // Before Time in the title already says it.
-              if (day.status != DayStatus.notStarted)
-                DayStatusBadge(day.status),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.schedule, size: 18, color: Brand.muted),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  times,
-                  style: t.bodyMedium?.copyWith(color: Brand.muted),
-                ),
-              ),
-            ],
-          ),
-          if (day.status == DayStatus.recording) ...[
+            )
+          else
+            _head(context, day.status),
+          if (open) ...[
             const SizedBox(height: 14),
-            FilledButton(onPressed: onTimeOut, child: Text(l10n.timeOutSubmit)),
+            _DayButton(
+              recording: recording,
+              animate: animate,
+              busy: busy,
+              timeInLabel: timeInLabel,
+              onTimeIn: onTimeIn,
+              onTimeOut: onTimeOut,
+            ),
           ],
         ],
       ),
@@ -552,43 +595,47 @@ class _DayCard extends StatelessWidget {
   }
 }
 
-/// "Time in" across the action area; after a successful Time in it shrinks
-/// toward its right edge into "+ Add output" (300 ms) while the new label
-/// fades in and rises 5 dp (75 ms later).
-class _DayAction extends StatefulWidget {
-  const _DayAction({
-    super.key,
+/// One button for the whole day (Ken, 2026-12-26): "Time in" turns into "Time
+/// out" without moving. The old label leaves upward while the new one rises
+/// (0.4 s); until then it takes no taps, so a double tap on Time in never
+/// opens Time out.
+class _DayButton extends StatefulWidget {
+  const _DayButton({
     required this.recording,
     required this.animate,
-    required this.timeInLabel,
     required this.busy,
+    required this.timeInLabel,
     required this.onTimeIn,
-    required this.onAdd,
+    required this.onTimeOut,
   });
   final bool recording, animate, busy;
   final String timeInLabel;
   final VoidCallback onTimeIn;
-  final VoidCallback? onAdd;
+  final VoidCallback? onTimeOut;
 
   @override
-  State<_DayAction> createState() => _DayActionState();
+  State<_DayButton> createState() => _DayButtonState();
 }
 
-class _DayActionState extends State<_DayAction>
+class _DayButtonState extends State<_DayButton>
     with SingleTickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 375),
+    duration: const Duration(milliseconds: 400),
     value: 1,
   );
 
+  /// What the button said before the change.
+  String _before = '';
+
   @override
-  void didUpdateWidget(_DayAction old) {
+  void didUpdateWidget(_DayButton old) {
     super.didUpdateWidget(old);
     if (widget.recording &&
         !old.recording &&
         widget.animate &&
         !noMotion(context)) {
+      _before = old.timeInLabel;
       _c.forward(from: 0);
     }
   }
@@ -599,6 +646,14 @@ class _DayActionState extends State<_DayAction>
     super.dispose();
   }
 
+  Widget _label(String text, double opacity, double dy) => Opacity(
+    opacity: opacity,
+    child: Transform.translate(
+      offset: Offset(0, dy),
+      child: Text(text, textAlign: TextAlign.center),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (!widget.recording) {
@@ -608,91 +663,65 @@ class _DayActionState extends State<_DayAction>
         onPressed: widget.onTimeIn,
       );
     }
-    final label = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.add, size: 20),
-        const SizedBox(width: 6),
-        Flexible(child: Text(AppLocalizations.of(context).addOutput)),
-      ],
-    );
-    return Align(
-      alignment: Alignment.centerRight,
-      heightFactor: 1,
-      child: AnimatedBuilder(
-        animation: _c,
-        child: label,
-        builder: (_, label) {
-          final text = const Interval(
-            .2,
-            1,
-            curve: kPopCurve,
-          ).transform(_c.value).clamp(0.0, 1.0);
-          return _ShrinkToFit(
-            progress: const Interval(
-              0,
-              .8,
-              curve: kPopCurve,
-            ).transform(_c.value).clamp(0.0, 1.0),
-            child: FilledButton(
-              style: compactActionStyle,
-              onPressed: widget.onAdd,
-              child: Opacity(
-                opacity: text,
-                child: Transform.translate(
-                  offset: Offset(0, 5 * (1 - text)),
-                  child: label,
-                ),
-              ),
+    final timeOut = AppLocalizations.of(context).timeOutSubmit;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) {
+        final moving = _c.isAnimating;
+        final out = Curves.easeIn.transform((_c.value / .4).clamp(0.0, 1.0));
+        final into = Curves.easeOut.transform(
+          ((_c.value - .3) / .7).clamp(0.0, 1.0),
+        );
+        return IgnorePointer(
+          ignoring: moving,
+          child: FilledButton(
+            onPressed: widget.onTimeOut,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (moving && out < 1)
+                  ExcludeSemantics(child: _label(_before, 1 - out, -8 * out)),
+                _label(timeOut, into, 8 * (1 - into)),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
-/// As wide as allowed at [progress] 0, as wide as its child needs at 1.
-class _ShrinkToFit extends SingleChildRenderObjectWidget {
-  const _ShrinkToFit({required this.progress, required super.child});
-  final double progress;
+/// "+ Add output" at the bottom right while the day is open; it rises in
+/// right after Time in.
+class _AddOutput extends StatelessWidget {
+  const _AddOutput({super.key, required this.animate, required this.onAdd});
+  final bool animate;
+  final VoidCallback? onAdd;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderShrinkToFit(progress);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderShrinkToFit box) =>
-      box.progress = progress;
-}
-
-class _RenderShrinkToFit extends RenderProxyBox {
-  _RenderShrinkToFit(this._progress);
-  double _progress;
-  set progress(double v) {
-    if (v == _progress) return;
-    _progress = v;
-    markNeedsLayout();
-  }
-
-  BoxConstraints _inner(BoxConstraints c) {
-    final needed = child!.getMaxIntrinsicWidth(double.infinity);
-    final width = needed >= c.maxWidth
-        ? c.maxWidth
-        : lerpDouble(c.maxWidth, needed, _progress)!;
-    return c.tighten(width: width);
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      child!.getDryLayout(_inner(constraints));
-
-  @override
-  void performLayout() {
-    child!.layout(_inner(constraints), parentUsesSize: true);
-    size = child!.size;
-  }
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    heightFactor: 1,
+    child: RiseIn(
+      play: animate,
+      from: 0,
+      distance: 12,
+      duration: const Duration(milliseconds: 300),
+      child: FilledButton(
+        style: compactActionStyle,
+        onPressed: onAdd,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.add, size: 20),
+            const SizedBox(width: 6),
+            Flexible(child: Text(AppLocalizations.of(context).addOutput)),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// The Time out sheet is as tall as its outputs, up to about five; with more

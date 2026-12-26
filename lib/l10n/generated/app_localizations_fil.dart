@@ -142,6 +142,43 @@ class AppLocalizationsFil extends AppLocalizations {
   String get errorGeneric => 'May nangyaring mali. Pakisubukang muli.';
 
   @override
+  String get updateCheck => 'Tingnan kung may update';
+
+  @override
+  String get updateChecking => 'Tinitingnan kung may bagong bersyon';
+
+  @override
+  String updateNone(String version) {
+    return 'Nasa iyo na ang pinakabagong bersyon ($version).';
+  }
+
+  @override
+  String get updateNewTitle => 'May bagong bersyon';
+
+  @override
+  String get updateNewVersion => 'Bagong bersyon';
+
+  @override
+  String get updateYourVersion => 'Iyong bersyon';
+
+  @override
+  String get updateWhatsNew => 'Ano ang bago';
+
+  @override
+  String get updateHow =>
+      'Ida-download ng browser mo ang bagong app. Buksan ang file para i-install ito sa ibabaw ng app na ito. Huwag munang i-uninstall ang app na ito: mawawala ang gawang hindi pa naipadala.';
+
+  @override
+  String get updateDownload => 'I-download';
+
+  @override
+  String get updateLater => 'Mamaya na';
+
+  @override
+  String get updateFailed =>
+      'Hindi masuri ngayon kung may bagong bersyon. Subukan muli mamaya.';
+
+  @override
   String get errNotAccepted => 'Hindi ito na-save. Sabihin ito kay Dina.';
 
   @override
@@ -761,7 +798,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get nothingToRequest =>
-      'Wala pang mahihiling. Mag-time out muna ng isang araw.';
+      'Wala pang mahihiling. Mag-record muna ng gawa at mag-time out.';
 
   @override
   String get todayNotIncluded =>
@@ -1580,6 +1617,9 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get nothingAvailable => 'Walang araw ng trabaho na puwedeng hilingin.';
+
+  @override
+  String get noOutputToRequest => 'Wala pang gawa na puwedeng hilingin.';
 
   @override
   String get paymentSentTitle => 'Naipadala ang hiling na bayad';

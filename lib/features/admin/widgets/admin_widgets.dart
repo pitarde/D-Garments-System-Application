@@ -143,6 +143,7 @@ class AdminRequestCard extends ConsumerWidget {
 }
 
 /// The catalog Dina picks from for [employee]: that job role's operations
-/// only (same rule as the employee's own Add output; from the server).
-OutputCatalog catalogFor(WidgetRef ref, AdminEmployee employee) =>
-    employee.catalog;
+/// only (same rule as the employee's own Add output; from the server), and
+/// what was switched off after [day] started.
+OutputCatalog catalogFor(AdminEmployee employee, WorkDay day) =>
+    employee.catalogOn(day);

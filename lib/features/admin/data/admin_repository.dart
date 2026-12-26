@@ -147,6 +147,13 @@ class SupabaseAdminRepository implements AdminRepository {
               dayFromJson(d as Map<String, dynamic>, rates),
           ],
           catalog: own,
+          switchedOff: [
+            for (final x in (m['catalog_off'] as List? ?? const []))
+              (
+                catalog: catalogFromJson([x]),
+                offAt: _time((x as Map)['off_at'])!,
+              ),
+          ],
           active: m['active'] as bool? ?? true,
         ),
       );

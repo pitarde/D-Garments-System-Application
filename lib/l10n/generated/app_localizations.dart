@@ -347,6 +347,72 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
 
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for a new version'**
+  String get updateChecking;
+
+  /// No description provided for @updateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the newest version ({version}).'**
+  String updateNone(String version);
+
+  /// No description provided for @updateNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available'**
+  String get updateNewTitle;
+
+  /// No description provided for @updateNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get updateNewVersion;
+
+  /// No description provided for @updateYourVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version'**
+  String get updateYourVersion;
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser downloads the new app. Open the file to install it over this one. Don\'t uninstall this app first: work that was not sent yet would be lost.'**
+  String get updateHow;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for a new version now. Try again later.'**
+  String get updateFailed;
+
   /// No description provided for @errNotAccepted.
   ///
   /// In en, this message translates to:
@@ -1406,7 +1472,7 @@ abstract class AppLocalizations {
   /// No description provided for @nothingToRequest.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to request yet. Time out a day first.'**
+  /// **'Nothing to request yet. Record output and time out first.'**
   String get nothingToRequest;
 
   /// No description provided for @todayNotIncluded.
@@ -2739,6 +2805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No work days available to request.'**
   String get nothingAvailable;
+
+  /// No description provided for @noOutputToRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'No output to request yet.'**
+  String get noOutputToRequest;
 
   /// No description provided for @paymentSentTitle.
   ///

@@ -139,6 +139,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
+  String get updateCheck => 'Check for updates';
+
+  @override
+  String get updateChecking => 'Checking for a new version';
+
+  @override
+  String updateNone(String version) {
+    return 'You have the newest version ($version).';
+  }
+
+  @override
+  String get updateNewTitle => 'New version available';
+
+  @override
+  String get updateNewVersion => 'New version';
+
+  @override
+  String get updateYourVersion => 'Your version';
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateHow =>
+      'Your browser downloads the new app. Open the file to install it over this one. Don\'t uninstall this app first: work that was not sent yet would be lost.';
+
+  @override
+  String get updateDownload => 'Download';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateFailed =>
+      'Could not check for a new version now. Try again later.';
+
+  @override
   String get errNotAccepted => 'This could not be saved. Tell Dina about it.';
 
   @override
@@ -755,7 +792,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingToRequest =>
-      'Nothing to request yet. Time out a day first.';
+      'Nothing to request yet. Record output and time out first.';
 
   @override
   String get todayNotIncluded => 'Today is not included until you time out.';
@@ -1568,6 +1605,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingAvailable => 'No work days available to request.';
+
+  @override
+  String get noOutputToRequest => 'No output to request yet.';
 
   @override
   String get paymentSentTitle => 'Payment request sent';

@@ -42,6 +42,24 @@
   "jobRolesLoadFailed": "Could not load the job roles. Check your internet and try again.",
   "errorNoInternet": "No internet connection. Check your connection and try again.",
   "errorGeneric": "Something went wrong. Please try again.",
+  "updateCheck": "Check for updates",
+  "updateChecking": "Checking for a new version",
+  "updateNone": "You have the newest version ({version}).",
+  "updateNewTitle": "New version available",
+  "updateNewVersion": "New version",
+  "updateYourVersion": "Your version",
+  "updateWhatsNew": "What's new",
+  "updateHow": "Your browser downloads the new app. Open the file to install it over this one. Don't uninstall this app first: work that was not sent yet would be lost.",
+  "updateDownload": "Download",
+  "updateLater": "Later",
+  "updateFailed": "Could not check for a new version now. Try again later.",
+  "@updateNone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "errNotAccepted": "This could not be saved. Tell Dina about it.",
   "tooManySignups": "Too many sign-up requests right now. Try again in an hour.",
   "deactivatedBadge": "Deactivated",
@@ -339,7 +357,7 @@
   "requestPayment": "Request payment",
   "requestTitle": "Request payment?",
   "requestBody": "Send these days to Dina for review. You can't cancel the request after sending.",
-  "nothingToRequest": "Nothing to request yet. Time out a day first.",
+  "nothingToRequest": "Nothing to request yet. Record output and time out first.",
   "todayNotIncluded": "Today is not included until you time out.",
   "waitForPayment": "You can request again after Dina pays this one.",
   "requestFailed": "Not sent. Check your internet and try again.",
@@ -858,6 +876,7 @@
   "leaveBody": "Your changes on this page will be lost.",
   "leaveDiscard": "Discard changes",
   "nothingAvailable": "No work days available to request.",
+  "noOutputToRequest": "No output to request yet.",
   "paymentSentTitle": "Payment request sent",
   "paymentSentBody": "Dina will review your request.",
   "notifications": "Notifications",

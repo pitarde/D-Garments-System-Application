@@ -1,4 +1,6 @@
 // The redesigned Your Output (GPT's draft, 2026-12-23).
+import 'package:d_garments_app/features/auth/data/models.dart';
+import 'package:d_garments_app/features/auth/auth_controller.dart';
 import 'package:d_garments_app/features/output/data/output_models.dart';
 import 'package:d_garments_app/features/output/data/output_repository.dart';
 import 'package:d_garments_app/features/output/output_controller.dart';
@@ -95,6 +97,92 @@ void main() {
     await t.tap(find.text('Request payment'));
     await t.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing); // the button is off
+  });
+
+  for (final (locale, button, text) in const [
+    (Locale('en'), 'Request payment', 'No output to request yet.'),
+    (Locale('fil'), 'Humingi ng bayad', 'Wala pang gawa na puwedeng hilingin.'),
+  ]) {
+    testWidgets('Only a day without output: no request ($locale)', (t) async {
+      final c = await open(t, locale: locale);
+      final ctrl = c.read(outputControllerProvider.notifier);
+      final repo = c.read(outputRepositoryProvider) as SampleOutputRepository;
+      await ctrl.requestPayment();
+      await ctrl.timeIn();
+      await ctrl.timeOut(zeroReason: 'Accidentally clicked time in');
+      await t.pumpAndSettle();
+      // While a request is open: no "P0.00 can be requested after ...".
+      expect(find.textContaining('₱0.00 can be requested'), findsNothing);
+      repo.sampleDinaPays(method: PayMethod.cash);
+      await ctrl.refresh();
+      await t.pumpAndSettle();
+      expect(c.read(outputControllerProvider).requestableDays, hasLength(1));
+      expect(find.text(text), findsOneWidget);
+      await t.tap(find.text(button));
+      await t.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing); // the button is off
+      expect(await ctrl.requestPayment(), AppError.nothingToRequest);
+      expect(c.read(outputControllerProvider).openRequest, isNull);
+    });
+  }
+
+  test('Yesterday 0 output, today output: both go in the request', () async {
+    var clock = DateTime(2026, 12, 19, 9);
+    final c = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        clockProvider.overrideWithValue(() => clock),
+        submitDelayProvider.overrideWithValue(Duration.zero),
+        outputRepositoryProvider.overrideWith(
+          (ref) => SampleOutputRepository(clock: () => clock),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    final ctrl = c.read(outputControllerProvider.notifier);
+    final repo = c.read(outputRepositoryProvider) as SampleOutputRepository;
+    OutputState s() => c.read(outputControllerProvider);
+    await ctrl.refresh();
+    await ctrl.requestPayment();
+    repo.sampleDinaPays(method: PayMethod.cash);
+    await ctrl.timeIn();
+    await ctrl.timeOut(zeroReason: 'Accidentally clicked time in');
+    await ctrl.refresh();
+    expect(ctrl.canRequest, isFalse);
+
+    clock = DateTime(2026, 12, 20, 9);
+    await ctrl.refresh();
+    await ctrl.timeIn();
+    await ctrl.saveEntry(
+      style: 'Polo Straight',
+      operation: 'Pocket',
+      pieces: 10,
+    );
+    expect(ctrl.canRequest, isFalse); // today is still recording
+    await ctrl.timeOut();
+    expect(ctrl.canRequest, isTrue);
+    expect(await ctrl.requestPayment(), isNull);
+    final days = s().daysOf(s().openRequest!);
+    expect(days, hasLength(2));
+    final empty = days.singleWhere((d) => d.entries.isEmpty);
+    expect(empty.date.day, 19);
+    expect(empty.zeroReason, 'Accidentally clicked time in');
+    expect(empty.status, DayStatus.awaiting);
+  });
+
+  test('Work without a price can be requested', () {
+    final day = WorkDay(
+      id: 'd',
+      date: DateTime(2026, 12, 19),
+      status: DayStatus.recorded,
+      entries: const [
+        OutputEntry(id: 'e', style: 'New', operation: 'No price', pieces: 5),
+      ],
+    );
+    expect(
+      OutputState(today: day, history: const []).hasOutputToRequest,
+      isTrue,
+    );
   });
 
   testWidgets('Day details: X or a tap outside closes; no Close button', (

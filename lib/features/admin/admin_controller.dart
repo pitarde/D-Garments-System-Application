@@ -306,7 +306,7 @@ class AdminController extends Notifier<AdminState> {
         operation: operation,
         operationId:
             operationId ??
-            emp.catalog.idFor(style, operation) ??
+            emp.catalogOn(r.days[dayIndex]).idFor(style, operation) ??
             state.catalog.idFor(style, operation),
         pieces: pieces,
       ),

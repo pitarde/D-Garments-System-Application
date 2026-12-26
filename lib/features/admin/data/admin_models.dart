@@ -15,6 +15,9 @@ enum TodayStatus { notTimedIn, recording, timedOut }
 
 /// One employee as Dina sees them. Account fields are read-only here: the
 /// Super Admin (Ken) edits accounts in the portal.
+/// One operation that is off, with the moment it went off.
+typedef SwitchedOff = ({OutputCatalog catalog, DateTime offAt});
+
 class AdminEmployee {
   const AdminEmployee({
     required this.id,
@@ -28,6 +31,7 @@ class AdminEmployee {
     this.today = TodayStatus.notTimedIn,
     this.unrequestedDays = const [],
     this.catalog = const OutputCatalog({}),
+    this.switchedOff = const [],
     this.active = true,
   });
 
@@ -57,6 +61,20 @@ class AdminEmployee {
   /// Dina's Edit line / Add missing line use it.
   final OutputCatalog catalog;
 
+  /// Operations of their job role that were switched off or deleted lately.
+  final List<SwitchedOff> switchedOff;
+
+  /// What Dina can add to [day]: also what was still on when it started
+  /// (Ken, 2026-12-26; the server checks it too). The same name in use wins.
+  OutputCatalog catalogOn(WorkDay day) {
+    final start = day.timeIn;
+    var off = const OutputCatalog({});
+    for (final x in switchedOff) {
+      if (start != null && x.offAt.isAfter(start)) off = off.merge(x.catalog);
+    }
+    return off.merge(catalog);
+  }
+
   AdminEmployee copyWith({OutputCatalog? catalog, bool? active}) =>
       AdminEmployee(
         id: id,
@@ -70,6 +88,7 @@ class AdminEmployee {
         today: today,
         unrequestedDays: unrequestedDays,
         catalog: catalog ?? this.catalog,
+        switchedOff: switchedOff,
         active: active ?? this.active,
       );
 }

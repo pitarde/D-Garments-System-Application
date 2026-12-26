@@ -114,6 +114,11 @@ class OutputState {
   List<WorkDay> get requestableDays =>
       allDays.where((d) => d.status == DayStatus.recorded).toList();
 
+  /// A request needs at least one recorded line; days without output go along
+  /// (Ken, 2026-12-26). Output, not pesos: work without a price counts too.
+  bool get hasOutputToRequest =>
+      requestableDays.any((d) => d.entries.isNotEmpty);
+
   /// Days of [request], newest first.
   List<WorkDay> daysOf(PaymentRequest request) => allDays
       .where(
@@ -443,6 +448,7 @@ class OutputController extends Notifier<OutputState> {
             style: a['style'] as String,
             operation: a['operation'] as String,
             pieces: a['pieces'] as int,
+            operationId: a['operation_id'] as String?,
           );
           final j = entries.indexWhere((e) => e.id == line.id);
           if (j < 0) {
@@ -529,13 +535,26 @@ class OutputController extends Notifier<OutputState> {
     final day = state.today;
     if (!day.isEditable || day.id == null || pieces <= 0) return false;
     state = state.copyWith(lastStyle: style);
+    // A saved line keeps its own operation, also when it was switched off or
+    // deleted since: its pieces can still be corrected (Ken, 2026-12-26).
+    String? own;
+    for (final e in day.entries) {
+      if (e.id == id && e.style == style && e.operation == operation) {
+        own = e.operationId;
+      }
+    }
+    final operationId = own ?? state.catalog.idFor(style, operation);
     // Ken (M2-11): one line per style + operation in a day. Saving the same
     // style and operation again adds the pieces to the line already there
     // (Button Hole 30 + 24 = one Button Hole 54). A different style stays a
     // separate line. Lines above the server's limit stay apart.
     OutputEntry? twin;
     for (final e in day.entries) {
-      if (e.id != id && e.style == style && e.operation == operation) {
+      if (e.id != id &&
+          e.style == style &&
+          e.operation == operation &&
+          // A new operation can have the name of a deleted one.
+          (e.operationId == null || e.operationId == operationId)) {
         twin = e;
         break;
       }
@@ -547,7 +566,7 @@ class OutputController extends Notifier<OutputState> {
         'day': day.id,
         'style': style,
         'operation': operation,
-        'operation_id': state.catalog.idFor(style, operation),
+        'operation_id': operationId,
         'pieces': twin.pieces + pieces,
       });
       // An edited line that now matches another one is folded into it.
@@ -560,7 +579,7 @@ class OutputController extends Notifier<OutputState> {
       'day': day.id,
       'style': style,
       'operation': operation,
-      'operation_id': state.catalog.idFor(style, operation),
+      'operation_id': operationId,
       'pieces': pieces,
     });
     return true;
@@ -594,7 +613,7 @@ class OutputController extends Notifier<OutputState> {
   bool get canRequest =>
       state.openRequest == null &&
       !state.requesting &&
-      state.requestableDays.isNotEmpty;
+      state.hasOutputToRequest;
 
   /// Sends every timed-out unpaid day to Dina in one request. Needs the
   /// internet. Returns null when sent, else what went wrong. Only one open request at a

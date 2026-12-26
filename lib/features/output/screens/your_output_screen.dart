@@ -84,7 +84,7 @@ class _YourOutputScreenState extends ConsumerState<YourOutputScreen> {
     final shown = _filter == null
         ? days
         : days.where((d) => d.status == _filter).toList();
-    final canRequest = s.openRequest == null && s.requestableDays.isNotEmpty;
+    final canRequest = s.openRequest == null && s.hasOutputToRequest;
 
     return ScreenFrame(
       redesigned: true,
@@ -211,6 +211,8 @@ class _WeekCard extends StatelessWidget {
     final asked = open == null ? 0.0 : state.totalOf(open, catalog);
     final available = ready.isEmpty
         ? l10n.nothingAvailable
+        : !state.hasOutputToRequest
+        ? l10n.noOutputToRequest
         : open != null
         ? l10n.availableAfterPayment(amount)
         : ready.any((d) => d.date.isBefore(monday))
@@ -283,8 +285,10 @@ class _WeekCard extends StatelessWidget {
                 ),
               ],
             ),
-          if (open != null && ready.isNotEmpty) const SizedBox(height: 4),
-          if (open == null || ready.isNotEmpty) Text(available, style: muted),
+          if (open != null && state.hasOutputToRequest)
+            const SizedBox(height: 4),
+          if (open == null || state.hasOutputToRequest)
+            Text(available, style: muted),
         ],
       ),
     );

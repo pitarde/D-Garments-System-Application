@@ -31,22 +31,51 @@ void main() {
   bool enabled(WidgetTester t, String text) =>
       t.widget<ButtonStyleButton>(button(text).first).enabled;
 
-  testWidgets('Time in shrinks to the right into Add output', (t) async {
+  for (final locale in ['en', 'fil']) {
+    for (final size in const [Size(360, 640), Size(424, 900), Size(640, 360)]) {
+      testWidgets(
+        'Time in turns into Time out in the same place ($locale, $size)',
+        (t) async {
+          final l = lookupAppLocalizations(Locale(locale));
+          final c = await pumpShell(t, size: size, locale: Locale(locale));
+          expect(find.text(l.addOutput), findsNothing); // after Time in
+          final before = t.getRect(button(l.timeIn));
+          expect(before.bottom, lessThan(size.height)); // no scrolling needed
+          await t.tap(button(l.timeIn));
+          for (var i = 0; i < 12; i++) {
+            await t.pump(const Duration(milliseconds: 40));
+            if (find.text(l.timeOutSubmit).evaluate().isEmpty) continue;
+            expect(t.getRect(button(l.timeOutSubmit)), before);
+          }
+          await t.pumpAndSettle();
+          expect(t.getRect(button(l.timeOutSubmit)), before);
+          expect(find.text(l.timeIn), findsNothing);
+          // Add output is where it always was: at the bottom right.
+          final add = t.getRect(button(l.addOutput));
+          expect(add.top, greaterThan(size.height / 2));
+          expect(
+            c.read(outputControllerProvider).today.status,
+            DayStatus.recording,
+          );
+        },
+      );
+    }
+  }
+
+  testWidgets('A double tap on Time in does not open Time out', (t) async {
     await pumpShell(t);
-    final full = t.getRect(button('Time in'));
-    expect(full.width, 320);
-    await t.tap(find.text('Time in'));
+    final at = t.getCenter(button('Time in'));
+    await t.tapAt(at);
     await t.pump();
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 40));
-    final moving = t.getRect(button('Add output'));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tapAt(at);
     await t.pumpAndSettle();
-    final small = t.getRect(button('Add output'));
-    expect(moving.width, lessThan(full.width));
-    expect(moving.width, greaterThan(small.width));
-    expect(small.width, lessThan(full.width * .7));
-    expect(small.right, full.right);
-    expect(small.bottom, full.bottom);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Recording today'), findsOneWidget);
+    // Once it stands still it works.
+    await t.tapAt(at);
+    await t.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   testWidgets('Recording has a blinking dot; still with Remove animations', (

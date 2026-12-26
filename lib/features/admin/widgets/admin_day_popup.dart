@@ -128,7 +128,10 @@ class _AdminDayState extends ConsumerState<_AdminDay> {
           onAdd: () => _show(_View.edit),
         ),
         _View.edit => EntryForm(
-          catalog: catalogFor(ref, s.employee(r.employeeId)),
+          catalog: catalogFor(
+            s.employee(r.employeeId),
+            r.days[widget.dayIndex],
+          ),
           entry: _entry,
           title: _entry == null ? l10n.addMissingTitle : l10n.editOutput,
           note: l10n.lineFormNote,

@@ -16,6 +16,8 @@ import '../auth/screens/change_password_popup.dart';
 import '../legal/legal_page.dart';
 import '../output/output_controller.dart';
 import '../output/widgets/output_widgets.dart';
+import '../update/app_update.dart';
+import '../update/update_popup.dart';
 
 /// Dina's Profile, opened from the round button over her tabs. It follows
 /// her saved profile and closes itself when she is logged out.
@@ -226,6 +228,12 @@ class ProfileScreenState extends ConsumerState<ProfileScreen> {
                     _ActionRow(
                       label: l10n.legalTitle,
                       onTap: () => showLegal(context),
+                    ),
+                    const Divider(height: 1, color: Brand.line),
+                    _ActionRow(
+                      label: l10n.updateCheck,
+                      value: ref.watch(installedVersionProvider).value,
+                      onTap: () => showUpdateCheck(context),
                     ),
                     const Divider(height: 1, color: Brand.line),
                     // Red, apart from the main button, and it always asks.
