@@ -52,3 +52,6 @@ env.json
 
 # The signed app file (goes to GitHub Releases of the website, not in Git)
 /release/
+
+# Temporary files of the Kotlin compiler
+/android/.kotlin/
