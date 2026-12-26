@@ -7,6 +7,7 @@ import '../../core/widgets/popups.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/data/models.dart';
 import 'app_update.dart';
+import 'update_controller.dart';
 
 /// Check for updates, from Profile (Ken, 2026-12-26).
 Future<void> showUpdateCheck(BuildContext context) => showRedesignPopup<void>(
@@ -51,22 +52,25 @@ class _UpdatePopupState extends ConsumerState<UpdatePopup> {
     }
   }
 
-  Future<void> _download() async {
-    final opened = await ref
-        .read(openUpdateProvider)(_update!.url)
-        .catchError((Object _) => false);
-    if (!mounted) return;
-    if (opened) {
-      Navigator.pop(context);
+  /// The strip at the top of the app takes over from here.
+  void _go() {
+    final c = ref.read(updateControllerProvider.notifier);
+    final now = ref.read(updateControllerProvider);
+    if (now is UpdateReady && now.version == _update!.version) {
+      c.install();
     } else {
-      setState(() => _error = AppError.generic);
+      c.download(_update!);
     }
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final update = _update;
+    final now = ref.watch(updateControllerProvider);
+    final running = now is UpdateDownloading || now is UpdateInstalling;
+    final ready = now is UpdateReady && now.version == update?.version;
     final newer = update != null && update.newerThan(_installed!);
     final title = _error == null && newer
         ? l10n.updateNewTitle
@@ -113,11 +117,11 @@ class _UpdatePopupState extends ConsumerState<UpdatePopup> {
               label: l10n.tryAgain,
               onPressed: _check,
             )
-          else if (newer)
+          else if (newer && !running)
             PopupActions(
               cancelLabel: l10n.updateLater,
-              label: l10n.updateDownload,
-              onPressed: _download,
+              label: ready ? l10n.updateNow : l10n.updateDownload,
+              onPressed: _go,
             )
           else
             FilledButton(

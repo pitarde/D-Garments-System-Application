@@ -166,7 +166,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get updateHow =>
-      'Ida-download ng browser mo ang bagong app. Buksan ang file para i-install ito sa ibabaw ng app na ito. Huwag munang i-uninstall ang app na ito: mawawala ang gawang hindi pa naipadala.';
+      'Ida-download ito ng app habang nagtatrabaho ka. Kapag handa na, pindutin ang I-update: magsasara ang app, i-install ito, at buksan mo itong muli.';
 
   @override
   String get updateDownload => 'I-download';
@@ -1817,4 +1817,43 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get zoomOut => 'Paliitin';
+
+  @override
+  String updateDownloading(String version) {
+    return 'Dina-download ang update $version';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Handa na ang update $version.';
+  }
+
+  @override
+  String get updateNow => 'I-update';
+
+  @override
+  String get updateCancel => 'Itigil ang pag-download';
+
+  @override
+  String get updateStopped => 'Huminto ang pag-download.';
+
+  @override
+  String get updateStoppedOffline =>
+      'Huminto ang pag-download. Suriin ang internet mo.';
+
+  @override
+  String get updateInstalling => 'Ini-install. Kusang magsasara ang app.';
+
+  @override
+  String get updateAllow =>
+      'Isang beses lang: payagan ang app na ito na mag-install ng update nito.';
+
+  @override
+  String get updateAllowButton => 'Payagan';
+
+  @override
+  String get updateNoSpace => 'Kulang ang libreng espasyo sa cellphone.';
+
+  @override
+  String get updateNotInstalled => 'Hindi na-install ang update. Subukan muli.';
 }

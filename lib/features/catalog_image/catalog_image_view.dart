@@ -10,8 +10,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/data/models.dart';
 import 'catalog_image_store.dart';
 
-/// The View button at the left of a style or operation. It is always there;
-/// without an image it opens "No image yet" (Ken, 2026-12-26).
+/// View at the right of a style or operation: only the green word (Ken,
+/// 2026-12-26). It is always there; without an image it opens "No image yet".
 class ViewImageButton extends StatelessWidget {
   const ViewImageButton({super.key, required this.name, required this.path});
   final String name;
@@ -22,48 +22,20 @@ class ViewImageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = path == null ? Brand.muted : Brand.tealInk;
-    return Semantics(
-      button: true,
-      label: l10n.viewImageOf(name),
-      onTap: () => showCatalogImage(context, name: name, path: path),
-      excludeSemantics: true,
-      child: Material(
-        color: path == null ? Brand.background : const Color(0xFFE2F3F1),
-        borderRadius: BorderRadius.circular(10),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => showCatalogImage(context, name: name, path: path),
-          child: SizedBox(
-            width: 62,
-            height: 48,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  path == null
-                      ? Icons.image_not_supported_outlined
-                      : Icons.image_outlined,
-                  size: 20,
-                  color: color,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: FittedBox(
-                    child: Text(
-                      l10n.viewImage,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(52, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        foregroundColor: Brand.tealInk,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      onPressed: () => showCatalogImage(context, name: name, path: path),
+      // Large text must leave room for the name.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 76),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(l10n.viewImage, semanticsLabel: l10n.viewImageOf(name)),
         ),
       ),
     );

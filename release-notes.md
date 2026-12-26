@@ -1,7 +1,7 @@
-- New View button beside each style and operation: see its image, zoom in and move it.
-- An image you opened once also opens without internet.
+- Updates inside the app: it downloads while you work, then tap Update.
+- View is now at the right of each style and operation.
 
 ---
 
-- Bagong button na Tingnan sa tabi ng bawat estilo at operasyon: makikita ang larawan, puwedeng palakihin at igalaw.
-- Ang larawang nabuksan mo na ay bubukas din kahit walang internet.
+- Update sa loob ng app: dina-download habang nagtatrabaho ka, tapos pindutin ang I-update.
+- Nasa kanan na ng bawat estilo at operasyon ang Tingnan.

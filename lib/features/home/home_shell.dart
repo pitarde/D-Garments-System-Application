@@ -19,6 +19,7 @@ import '../output/screens/history_screen.dart';
 import '../output/screens/record_input_screen.dart';
 import '../output/screens/your_output_screen.dart';
 import '../profile/profile_screen.dart';
+import '../update/update_controller.dart';
 import 'badges.dart';
 
 /// Signed-in area. Employees: Record Input, Your Output (with the round
@@ -53,7 +54,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     super.initState();
     // The first tab is on screen: it is seen.
     Future.microtask(() {
-      if (mounted) _seen(_tab);
+      if (!mounted) return;
+      _seen(_tab);
+      // An update that was downloaded but not installed yet.
+      ref.read(updateControllerProvider.notifier).restore();
     });
   }
 

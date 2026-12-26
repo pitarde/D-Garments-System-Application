@@ -277,6 +277,19 @@ void main() {
         expect(find.byType(ViewImageButton), findsNWidgets(2));
         final button = t.getSize(find.byType(ViewImageButton).first);
         expect(button.height, greaterThanOrEqualTo(48));
+        expect(button.width, greaterThanOrEqualTo(48));
+        // At the right of the name, and only the green word.
+        expect(
+          t.getTopLeft(find.byType(ViewImageButton).first).dx,
+          greaterThan(t.getTopLeft(find.text('Polo Jack')).dx),
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ViewImageButton),
+            matching: find.byType(Icon),
+          ),
+          findsNothing,
+        );
         await tapAndSettle(
           t,
           find.bySemanticsLabel(

@@ -56,7 +56,7 @@ const List<LegalSection> _privacyEn = [
       'The sign-in service also keeps technical records, such as the time and internet address of a sign-in.',
       'When you send a sign-up request, a scrambled form of your internet address is kept for about a day, to stop too many requests.',
       'Emails about your account are sent through Gmail.',
-      'When you tap Check for updates, the app asks GitHub for the newest version. GitHub sees your internet address, but none of your data.',
+      'When you tap Check for updates, the app asks GitHub for the newest version, and gets the new app there when you download it. GitHub sees your internet address, but none of your data.',
     ],
   ),
   (
@@ -177,7 +177,7 @@ const List<LegalSection> _privacyFil = [
       'May mga teknikal na tala rin ang sign-in service, gaya ng oras at internet address ng pag-sign in.',
       'Kapag nagpadala ka ng hiling sa pag-sign up, itinatago nang mga isang araw ang naka-code na anyo ng iyong internet address, para mapigilan ang sobrang daming hiling.',
       'Ipinapadala sa pamamagitan ng Gmail ang mga email tungkol sa iyong account.',
-      'Kapag pinindot mo ang Tingnan kung may update, tinatanong ng app sa GitHub ang pinakabagong bersyon. Nakikita ng GitHub ang iyong internet address, pero wala sa iyong data.',
+      'Kapag pinindot mo ang Tingnan kung may update, tinatanong ng app sa GitHub ang pinakabagong bersyon, at doon din kinukuha ang bagong app kapag dina-download mo. Nakikita ng GitHub ang iyong internet address, pero wala sa iyong data.',
     ],
   ),
   (

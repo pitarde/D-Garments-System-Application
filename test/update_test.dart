@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:d_garments_app/features/update/app_update.dart';
+import 'package:d_garments_app/features/update/update_controller.dart';
 import 'package:d_garments_app/features/update/update_popup.dart';
 import 'package:d_garments_app/core/theme/app_theme.dart';
 import 'package:d_garments_app/core/widgets/skeleton.dart';
@@ -37,6 +38,14 @@ Map<String, dynamic> release({
   ],
 };
 
+/// Only remembers what should be downloaded.
+class _Started extends UpdateController {
+  _Started(this.opened);
+  final List<Uri> opened;
+  @override
+  Future<void> download(AppUpdate update) async => opened.add(update.url);
+}
+
 Future<List<Uri>> openPopup(
   WidgetTester t,
   http.Client client, {
@@ -54,10 +63,7 @@ Future<List<Uri>> openPopup(
       overrides: [
         installedVersionProvider.overrideWith((ref) async => '1.0.1'),
         updateHttpProvider.overrideWithValue(client),
-        openUpdateProvider.overrideWithValue((u) async {
-          opened.add(u);
-          return true;
-        }),
+        updateControllerProvider.overrideWith(() => _Started(opened)),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -117,6 +123,7 @@ void main() {
       release(url: _file.replaceFirst('https', 'http')),
       release(name: 'other.apk'),
       release(tag: 'test'),
+      release(tag: 'v1.0.2/../x'),
       {...release(), 'assets': <Object>[]},
     ]) {
       expect(AppUpdate.fromJson(bad), isNull);
@@ -133,7 +140,7 @@ void main() {
       expect(find.text('1.0.1'), findsOneWidget);
       expect(find.text('Faster Home'), findsOneWidget);
       expect(find.text('Mas mabilis na Home'), findsNothing);
-      expect(find.textContaining("Don't uninstall"), findsOneWidget);
+      expect(find.textContaining('while you keep working'), findsOneWidget);
       expect(t.takeException(), isNull);
       await t.tap(find.text('Download'));
       await t.pumpAndSettle();

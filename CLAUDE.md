@@ -138,14 +138,16 @@ Every new or changed screen, card or dialog must pass this check before it count
 - A saved line keeps its own `operationId`: always use it for that line, never look it up by name (a new operation can have the name of a deleted one). Dina's Add missing line uses `AdminEmployee.catalogOn(day)` = in use now + what was still on when that day started. Tests: `test/switched_off_test.dart`.
 
 ## Images of styles and operations (Ken, 2026-12-26)
-- `lib/features/catalog_image/`: `ViewImageButton` at the left of every row of the Style and Operation lists (also Dina's), always there; without an image it opens "No image yet". `CatalogImagePage` = pinch, + / -, double tap, drag. `CatalogImageStore` downloads an image at the first View only and keeps it on the phone (one per style or operation). Paths come with the catalog (`OutputCatalog.styleImages`, `images`). Tests: `test/catalog_image_test.dart`.
+- `lib/features/catalog_image/`: `ViewImageButton` at the RIGHT of every row of the Style and Operation lists (also Dina's), only the green word View (Ken, 2026-12-26), always there; without an image it opens "No image yet". `CatalogImagePage` = pinch, + / -, double tap, drag. `CatalogImageStore` downloads an image at the first View only and keeps it on the phone (one per style or operation). Paths come with the catalog (`OutputCatalog.styleImages`, `images`). Tests: `test/catalog_image_test.dart`.
 
 ## Check for updates (Ken, 2026-12-26)
 - Profile (employees and Dina) > Check for updates: `lib/features/update/`. It reads `version.json` of the website (written by the website's workflow with every release), never GitHub's API: that allows only 60 questions an hour per internet address, and homes and phones here share one.
-- Only the app file of `pitarde/dinas-garments` is ever opened, in the phone's browser; the person installs it over the old app.
+- **Inside the app, never the browser (Ken, 2026-12-26; from 1.0.3):** `UpdateController` downloads the file of `pitarde/dinas-garments` (goes on where it stopped) while the person works; `UpdateStrip` (around the whole app, pushes the page down, covers nothing) shows the progress, then Update; `UpdateInstaller.kt` = Android's own installer: the app closes and is replaced. The phone asks once to allow it; before Android 12 it also asks before each update. The app does not open by itself afterwards (Android forbids it).
+- The strip lies outside the pages: no tooltips or dialogs in it.
+- To try it for real: a release build with a lower `--build-name` on an emulator (`-read-only`), it then installs the newest release.
 - Every new version: raise `version:` in `pubspec.yaml` (also the number after `+`) and rewrite `release-notes.md` (short lines for employees, English, a line with `---`, Filipino). The release tag is `v` + the version.
 - While it checks, the pop-up shows a loading circle, not grey shapes (Ken, 2026-12-26; exception to the skeleton rule).
-- Tests: `test/update_test.dart`.
+- Tests: `test/update_test.dart`, `test/update_download_test.dart`.
 
 ## Project rules
 - **Terms and Privacy (Ken, 2026-12-24):** `lib/features/legal/` (`legal_text.dart` = the text in English and Filipino, not in the ARB files). Linked from Log in, Sign up, Make your own password and Profile (employees and Dina). The text must stay TRUE: when the app starts to keep, show or send something else, change both languages and `legalUpdated`. Tests: `test/legal_test.dart`.

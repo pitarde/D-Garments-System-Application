@@ -49,7 +49,7 @@
   "updateNewVersion": "Bagong bersyon",
   "updateYourVersion": "Iyong bersyon",
   "updateWhatsNew": "Ano ang bago",
-  "updateHow": "Ida-download ng browser mo ang bagong app. Buksan ang file para i-install ito sa ibabaw ng app na ito. Huwag munang i-uninstall ang app na ito: mawawala ang gawang hindi pa naipadala.",
+  "updateHow": "Ida-download ito ng app habang nagtatrabaho ka. Kapag handa na, pindutin ang I-update: magsasara ang app, i-install ito, at buksan mo itong muli.",
   "updateDownload": "I-download",
   "updateLater": "Mamaya na",
   "updateFailed": "Hindi masuri ngayon kung may bagong bersyon. Subukan muli mamaya.",
@@ -507,5 +507,16 @@
   "imageFailed": "Hindi mabuksan ang larawan.",
   "zoomHint": "I-pinch para palakihin, i-drag para igalaw.",
   "zoomIn": "Palakihin",
-  "zoomOut": "Paliitin"
+  "zoomOut": "Paliitin",
+  "updateDownloading": "Dina-download ang update {version}",
+  "updateReady": "Handa na ang update {version}.",
+  "updateNow": "I-update",
+  "updateCancel": "Itigil ang pag-download",
+  "updateStopped": "Huminto ang pag-download.",
+  "updateStoppedOffline": "Huminto ang pag-download. Suriin ang internet mo.",
+  "updateInstalling": "Ini-install. Kusang magsasara ang app.",
+  "updateAllow": "Isang beses lang: payagan ang app na ito na mag-install ng update nito.",
+  "updateAllowButton": "Payagan",
+  "updateNoSpace": "Kulang ang libreng espasyo sa cellphone.",
+  "updateNotInstalled": "Hindi na-install ang update. Subukan muli."
 }

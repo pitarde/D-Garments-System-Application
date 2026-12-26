@@ -18,6 +18,7 @@ import 'features/auth/screens/change_password_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/splash/first_launch_screen.dart';
 import 'features/splash/startup_splash.dart';
+import 'features/update/update_strip.dart';
 import 'l10n/generated/app_localizations.dart';
 
 class DGarmentsApp extends ConsumerWidget {
@@ -42,10 +43,12 @@ class DGarmentsApp extends ConsumerWidget {
       ],
       // Toasts and the offline pill float at the top, over every screen.
       builder: (context, child) => KeyboardCloser(
-        child: ToastHost(
-          showOffline: ref.watch(authControllerProvider) is SignedIn,
-          // Loading screen of Log in and Log out, over pages and pop-ups.
-          child: SessionCurtain(child: child ?? const SizedBox.shrink()),
+        child: UpdateStrip(
+          child: ToastHost(
+            showOffline: ref.watch(authControllerProvider) is SignedIn,
+            // Loading screen of Log in and Log out, over pages and pop-ups.
+            child: SessionCurtain(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       // Animated opening screen first, then the right screen for sign-in.

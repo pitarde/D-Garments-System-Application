@@ -422,7 +422,7 @@ class _PickerField extends StatelessWidget {
 
 /// The numbered list inside the pop-up (no search box – Ken, 2026-12-23).
 /// It scrolls, with a scroll bar, when there are more rows than fit. View at
-/// the left opens the image; the rest of the row chooses it.
+/// the right opens the image; the rest of the row chooses it.
 class _PickList extends StatefulWidget {
   const _PickList({
     super.key,
@@ -471,14 +471,14 @@ class _PickListState extends State<_PickList> {
               ),
             ),
           ),
-          ViewImageButton(name: option, path: widget.imageOf(option)),
-          const SizedBox(width: 10),
           Expanded(
             child: Text(
               option,
               style: t.bodyLarge?.copyWith(color: Brand.navy),
             ),
           ),
+          const SizedBox(width: 6),
+          ViewImageButton(name: option, path: widget.imageOf(option)),
         ],
       ),
       minTileHeight: 48,

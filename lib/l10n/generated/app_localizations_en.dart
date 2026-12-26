@@ -163,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateHow =>
-      'Your browser downloads the new app. Open the file to install it over this one. Don\'t uninstall this app first: work that was not sent yet would be lost.';
+      'The app downloads it while you keep working. When it is ready, tap Update: the app closes, installs it, and you open it again.';
 
   @override
   String get updateDownload => 'Download';
@@ -1817,4 +1817,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zoomOut => 'Zoom out';
+
+  @override
+  String updateDownloading(String version) {
+    return 'Downloading update $version';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Update $version is ready.';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateCancel => 'Stop the download';
+
+  @override
+  String get updateStopped => 'The download stopped.';
+
+  @override
+  String get updateStoppedOffline =>
+      'The download stopped. Check your internet.';
+
+  @override
+  String get updateInstalling => 'Installing. The app closes by itself.';
+
+  @override
+  String get updateAllow =>
+      'One time only: allow this app to install its updates.';
+
+  @override
+  String get updateAllowButton => 'Allow';
+
+  @override
+  String get updateNoSpace => 'Not enough free space on this phone.';
+
+  @override
+  String get updateNotInstalled => 'The update was not installed. Try again.';
 }

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../auth/data/models.dart';
 import '../auth/data/repositories.dart' show mapError;
@@ -52,7 +51,7 @@ class AppUpdate {
   /// file of our own repository is ever opened.
   static AppUpdate? fromJson(Map<String, dynamic> j) {
     final version = '${j['tag_name'] ?? ''}'.replaceFirst(RegExp('^v'), '');
-    if (_numbers(version) == null) return null;
+    if (!_exact.hasMatch(version)) return null;
     for (final a in (j['assets'] as List? ?? const [])) {
       final m = a as Map<String, dynamic>;
       final url = Uri.tryParse('${m['browser_download_url']}');
@@ -71,20 +70,27 @@ class AppUpdate {
     return null;
   }
 
-  static List<int>? _numbers(String v) {
-    final m = RegExp(r'^(\d+)\.(\d+)\.(\d+)').firstMatch(v);
-    return m == null ? null : [for (var i = 1; i <= 3; i++) int.parse(m[i]!)];
-  }
-
   /// Whether this is newer than [installed] (1.0.10 is newer than 1.0.9).
-  bool newerThan(String installed) {
-    final a = _numbers(version)!;
-    final b = _numbers(installed) ?? const [0, 0, 0];
-    for (var i = 0; i < 3; i++) {
-      if (a[i] != b[i]) return a[i] > b[i];
-    }
-    return false;
+  bool newerThan(String installed) => isNewer(version, installed);
+}
+
+/// The version is part of a file name, so it holds nothing but numbers.
+final _exact = RegExp(r'^\d+\.\d+\.\d+$');
+
+List<int>? _numbers(String v) {
+  final m = RegExp(r'^(\d+)\.(\d+)\.(\d+)').firstMatch(v);
+  return m == null ? null : [for (var i = 1; i <= 3; i++) int.parse(m[i]!)];
+}
+
+/// Whether version [a] is newer than [b]; false when [a] is no version.
+bool isNewer(String a, String b) {
+  final x = _numbers(a);
+  final y = _numbers(b) ?? const [0, 0, 0];
+  if (x == null) return false;
+  for (var i = 0; i < 3; i++) {
+    if (x[i] != y[i]) return x[i] > y[i];
   }
+  return false;
 }
 
 /// The version of the app on this phone, "1.0.1".
@@ -118,10 +124,4 @@ final latestUpdateProvider = Provider<Future<AppUpdate> Function()>(
       throw mapError(e);
     }
   },
-);
-
-/// Opens the app file in the phone's browser, which downloads it.
-final openUpdateProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) =>
-      (url) => launchUrl(url, mode: LaunchMode.externalApplication),
 );

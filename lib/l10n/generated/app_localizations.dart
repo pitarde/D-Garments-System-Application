@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateHow.
   ///
   /// In en, this message translates to:
-  /// **'Your browser downloads the new app. Open the file to install it over this one. Don\'t uninstall this app first: work that was not sent yet would be lost.'**
+  /// **'The app downloads it while you keep working. When it is ready, tap Update: the app closes, installs it, and you open it again.'**
   String get updateHow;
 
   /// No description provided for @updateDownload.
@@ -3147,6 +3147,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Zoom out'**
   String get zoomOut;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update {version}'**
+  String updateDownloading(String version);
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {version} is ready.'**
+  String updateReady(String version);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @updateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the download'**
+  String get updateCancel;
+
+  /// No description provided for @updateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped.'**
+  String get updateStopped;
+
+  /// No description provided for @updateStoppedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Check your internet.'**
+  String get updateStoppedOffline;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing. The app closes by itself.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'One time only: allow this app to install its updates.'**
+  String get updateAllow;
+
+  /// No description provided for @updateAllowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get updateAllowButton;
+
+  /// No description provided for @updateNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on this phone.'**
+  String get updateNoSpace;
+
+  /// No description provided for @updateNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'The update was not installed. Try again.'**
+  String get updateNotInstalled;
 }
 
 class _AppLocalizationsDelegate
