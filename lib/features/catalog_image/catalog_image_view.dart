@@ -10,8 +10,9 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/data/models.dart';
 import 'catalog_image_store.dart';
 
-/// View at the right of a style or operation: only the green word (Ken,
-/// 2026-12-26). It is always there; without an image it opens "No image yet".
+/// View at the right of a style or operation: only a small word, green with
+/// an image and grey without (Ken, 2026-12-26). It is always there; without an
+/// image it opens "No image yet".
 class ViewImageButton extends StatelessWidget {
   const ViewImageButton({super.key, required this.name, required this.path});
   final String name;
@@ -26,8 +27,8 @@ class ViewImageButton extends StatelessWidget {
       style: TextButton.styleFrom(
         minimumSize: const Size(52, 48),
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        foregroundColor: Brand.tealInk,
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        foregroundColor: path == null ? Brand.muted : Brand.tealInk,
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
       onPressed: () => showCatalogImage(context, name: name, path: path),
       // Large text must leave room for the name.

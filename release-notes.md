@@ -1,7 +1,7 @@
-- Updates inside the app: it downloads while you work, then tap Update.
-- View is now at the right of each style and operation.
+- Style and operation names are bold and easier to read.
+- View is smaller: green when there is an image, grey when there is none.
 
 ---
 
-- Update sa loob ng app: dina-download habang nagtatrabaho ka, tapos pindutin ang I-update.
-- Nasa kanan na ng bawat estilo at operasyon ang Tingnan.
+- Mas makapal at mas madaling basahin ang mga pangalan ng estilo at operasyon.
+- Mas maliit ang Tingnan: berde kapag may larawan, abo kapag wala.

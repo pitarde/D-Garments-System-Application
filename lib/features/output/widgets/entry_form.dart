@@ -474,7 +474,11 @@ class _PickListState extends State<_PickList> {
           Expanded(
             child: Text(
               option,
-              style: t.bodyLarge?.copyWith(color: Brand.navy),
+              // Bold, the number before it not (Ken, 2026-12-26).
+              style: t.bodyLarge?.copyWith(
+                color: Brand.navy,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: 6),

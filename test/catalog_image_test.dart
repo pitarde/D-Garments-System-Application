@@ -179,6 +179,26 @@ void main() {
     expect((results.single as EntrySaved).operation, 'Attach Sleeve');
   });
 
+  testWidgets('View: green with an image, grey without; only names are bold', (
+    t,
+  ) async {
+    await openForm(t, FakeStore(() async => logo));
+    await tapAndSettle(t, find.text('Choose a style').first);
+    TextStyle look(Finder f) => t
+        .widget<RichText>(
+          find.descendant(of: f, matching: find.byType(RichText)).first,
+        )
+        .text
+        .style!;
+    // Polo Jack (no image) comes first.
+    final views = find.byType(ViewImageButton);
+    expect(look(views.at(0)).color, Brand.muted);
+    expect(look(views.at(1)).color, Brand.tealInk);
+    expect(look(views.at(1)).fontSize, 13);
+    expect(look(find.text('Polo Jack')).fontWeight, FontWeight.w700);
+    expect(look(find.text('1.')).fontWeight, isNot(FontWeight.w700));
+  });
+
   testWidgets('Without an image: "No image yet", nothing is downloaded', (
     t,
   ) async {
